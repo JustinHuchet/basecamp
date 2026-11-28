@@ -45,9 +45,8 @@
     .bc-topbar {
       position: sticky;
       top: 0;
-      z-index: 45;
-      background-color: rgba(9, 9, 11, 0.9);
-      backdrop-filter: blur(12px);
+      z-index: 40;
+      background-color: #09090b;
       border-bottom: 1px solid #27272a;
     }
 
@@ -282,20 +281,7 @@
     </header>
 
     <!-- Splash Launcher Page (#/) -->
-    <main id="bc-splash-page" class="max-w-4xl mx-auto px-4 py-12 sm:py-16">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400 mb-4">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>BASECAMP • ISOLATED LOCAL STORAGE</span>
-        </div>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
-          BASECAMP
-        </h1>
-        <p class="mt-3 text-sm sm:text-base text-zinc-400">
-          Choose a workspace below. Each app maintains its own state and data reset independently.
-        </p>
-      </div>
-
+    <main id="bc-splash-page" class="max-w-4xl mx-auto px-4 py-8 sm:py-10">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- APEX // LIFT Splash Card -->
         <a href="#/lift" class="bc-launcher-card p-6 flex flex-col justify-between group">
@@ -379,7 +365,7 @@
       <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
       <!-- Top Navigation Header -->
-      <header class="sticky top-0 z-30 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80">
+      <header class="sticky top-0 z-40 bg-[#09090b] border-b border-zinc-800/80">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
@@ -3145,7 +3131,9 @@
         const mainHeader = document.getElementById('pq-mainHeader');
         const wrap = document.getElementById('pq-app-container');
         if (mainHeader && wrap) {
-          wrap.style.setProperty('--pq-header-height', mainHeader.offsetHeight + 'px');
+          const rect = mainHeader.getBoundingClientRect();
+          const stickyHeight = Math.max(48, Math.round(rect.bottom > 0 ? rect.bottom : mainHeader.offsetHeight));
+          wrap.style.setProperty('--pq-header-height', stickyHeight + 'px');
         }
         captureInitialGapIfNeeded();
       }
