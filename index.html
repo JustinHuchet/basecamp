@@ -74,7 +74,7 @@
       font-family: 'Inter', sans-serif;
       background-color: #09090b;
       color: #fafafa;
-      min-height: calc(100vh - 53px);
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -126,7 +126,7 @@
       font-family: 'Inter', sans-serif;
       background-color: #070a13;
       color: #f8fafc;
-      min-height: calc(100vh - 53px);
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
       overflow-anchor: none;
     }
@@ -244,143 +244,193 @@
 
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500 selection:text-zinc-950">
   <div id="bc-shell" class="bc-shell">
-    <!-- ==================== SECTION 0: SHARED TOP BAR & SPLASH LAUNCHER (bc-) ==================== -->
-    <header id="bc-topbar" class="bc-topbar px-4 py-2.5">
-      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <a
-            id="bc-home-btn"
-            href="#/"
-            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-800 transition shrink-0"
-          >
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-            </svg>
-            <span>BASECAMP</span>
+    <!-- ==================== SECTION 0: SPLASH LAUNCHER & ROUTER (bc-) ==================== -->
+    <div id="bc-splash-view">
+      <header id="bc-topbar" class="bc-topbar px-4 py-3">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <a
+              id="bc-home-btn"
+              href="#/"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-800 transition shrink-0"
+            >
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+              </svg>
+              <span>BASECAMP</span>
+            </a>
+            <span id="bc-route-label" class="text-xs font-mono text-zinc-400 truncate">#/</span>
+          </div>
+
+          <nav class="flex items-center gap-1.5 shrink-0">
+            <a
+              id="bc-link-lift"
+              href="#/lift"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition"
+            >
+              APEX // LIFT
+            </a>
+            <a
+              id="bc-link-habits"
+              href="#/habits"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition"
+            >
+              PointQuest
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Splash Launcher Main (No extra fluff text above cards) -->
+      <main id="bc-splash-page" class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        <!-- Active Sub-Apps Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- APEX // LIFT Splash Card -->
+          <a href="#/lift" class="bc-launcher-card p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                  <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
+                  </svg>
+                </div>
+                <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">
+                  #/lift
+                </span>
+              </div>
+              <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
+                APEX <span class="text-emerald-400">//</span> LIFT
+              </h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                Smart workout splits, supersets, exercise form cues, and estimated 1RM progression charts.
+              </p>
+
+              <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
+                  <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
+                </div>
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Logged 1RM Sets</span>
+                  <span id="bc-summary-lift-logs" class="text-xs font-bold font-mono text-white mt-0.5 block">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
+              <span>Open APEX // LIFT</span>
+              <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
           </a>
-          <span id="bc-route-label" class="text-xs font-mono text-zinc-400 truncate">#/</span>
+
+          <!-- PointQuest Splash Card -->
+          <a href="#/habits" class="bc-launcher-card p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-black text-sm">
+                  PQ
+                </div>
+                <span class="text-xs font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg">
+                  #/habits
+                </span>
+              </div>
+              <h2 class="text-xl font-extrabold text-white group-hover:text-indigo-300 transition">
+                PointQuest
+              </h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                Positive habits, outstanding to-dos, linked habit chains, reward store, and UTC daily rollover.
+              </p>
+
+              <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Point Balance</span>
+                  <span id="bc-summary-pq-balance" class="text-xs font-bold font-mono text-indigo-300 mt-0.5 block">0 PTS</span>
+                </div>
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Open Habits / To-Dos</span>
+                  <span id="bc-summary-pq-open" class="text-xs font-bold font-mono text-white mt-0.5 block">0 / 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-indigo-300">
+              <span>Open PointQuest</span>
+              <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
+          </a>
         </div>
 
-        <nav class="flex items-center gap-1.5 shrink-0">
-          <a
-            id="bc-link-lift"
-            href="#/lift"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition"
-          >
-            APEX // LIFT
-          </a>
-          <a
-            id="bc-link-habits"
-            href="#/habits"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition"
-          >
-            PointQuest
-          </a>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Splash Launcher Page (#/) -->
-    <main id="bc-splash-page" class="max-w-4xl mx-auto px-4 py-8 sm:py-10">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- APEX // LIFT Splash Card -->
-        <a href="#/lift" class="bc-launcher-card p-6 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
-                </svg>
+        <!-- Upcoming Modules Roadmap Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-base">🥗</span>
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">Planned</span>
               </div>
-              <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">
-                #/lift
-              </span>
-            </div>
-            <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
-              APEX <span class="text-emerald-400">//</span> LIFT
-            </h2>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-              Smart workout splits, supersets, exercise form cues, and estimated 1RM progression charts.
-            </p>
-
-            <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
-              <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
-                <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
-              </div>
-              <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Logged 1RM Sets</span>
-                <span id="bc-summary-lift-logs" class="text-xs font-bold font-mono text-white mt-0.5 block">0</span>
-              </div>
+              <h3 class="text-sm font-bold text-zinc-200">Macro Tracking</h3>
+              <p class="text-xs text-zinc-500 mt-1">Daily protein, carbs, fats, and calorie targets.</p>
             </div>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
-            <span>Open APEX // LIFT</span>
-            <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-          </div>
-        </a>
-
-        <!-- PointQuest Splash Card -->
-        <a href="#/habits" class="bc-launcher-card p-6 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-black text-sm">
-                PQ
+          <div class="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-base">📈</span>
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">Planned</span>
               </div>
-              <span class="text-xs font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg">
-                #/habits
-              </span>
-            </div>
-            <h2 class="text-xl font-extrabold text-white group-hover:text-indigo-300 transition">
-              PointQuest
-            </h2>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-              Positive habits, penalties, linked habit chains, reward store, activity feed, and UTC daily rollover.
-            </p>
-
-            <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
-              <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Point Balance</span>
-                <span id="bc-summary-pq-balance" class="text-xs font-bold font-mono text-indigo-300 mt-0.5 block">0 PTS</span>
-              </div>
-              <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Today (+ / - / Spent)</span>
-                <span id="bc-summary-pq-today" class="text-xs font-bold font-mono text-white mt-0.5 block">+0 / -0 / 0</span>
-              </div>
+              <h3 class="text-sm font-bold text-zinc-200">Historical Stock Returns</h3>
+              <p class="text-xs text-zinc-500 mt-1">Multi-year CAGR, drawdowns, and benchmark comparisons.</p>
             </div>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-indigo-300">
-            <span>Open PointQuest</span>
-            <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+          <div class="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-base">🧭</span>
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">Planned</span>
+              </div>
+              <h3 class="text-sm font-bold text-zinc-200">Life &amp; Personal Logs</h3>
+              <p class="text-xs text-zinc-500 mt-1">Milestones, trips, maintenance, and personal notes.</p>
+            </div>
           </div>
-        </a>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
 
     <!-- ==================== SECTION 1: SUB-APP APEX // LIFT (#/lift) ==================== -->
     <section id="lift-app-container" class="lift-app-wrap bc-hidden">
       <!-- Toast Notification Container -->
       <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-      <!-- Top Navigation Header -->
+      <!-- Sticky Sub-App Header -->
       <header class="sticky top-0 z-40 bg-[#09090b] border-b border-zinc-800/80">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <a
+              href="#/"
+              title="Back to BASECAMP"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-bold transition shrink-0"
+            >
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span class="hidden sm:inline">Basecamp</span>
+            </a>
+
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
               <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
               </svg>
             </div>
-            <div>
-              <h1 class="text-lg font-extrabold tracking-tight leading-none">APEX <span class="text-emerald-400">//</span> LIFT</h1>
-              <p class="text-[11px] text-zinc-400 font-medium tracking-wide uppercase mt-0.5">Smart Split &amp; 1RM Engine</p>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none truncate">APEX <span class="text-emerald-400">//</span> LIFT</h1>
+              <p class="text-[11px] text-zinc-400 font-medium tracking-wide uppercase mt-0.5 truncate">Smart Split &amp; 1RM Engine</p>
             </div>
           </div>
 
           <!-- View Switcher -->
-          <nav class="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+          <nav class="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
             <button id="lift-nav-workout" class="lift-tab-active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all duration-200 flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -579,14 +629,25 @@
     <section id="pq-app-container" class="pq-app-wrap bc-hidden pb-20">
       <div id="pq-stickyGapMask" aria-hidden="true"></div>
 
-      <!-- Solid Top Sticky Header -->
+      <!-- Sticky Sub-App Header -->
       <header id="pq-mainHeader" class="sticky top-0 z-40 border-b border-slate-800 bg-[#070a13]">
         <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5">
           <div class="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-            <!-- Live Balance Pill & Today Stats -->
-            <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <!-- Back to Basecamp + Live Balance Pill & Today Stats -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <a
+                href="#/"
+                title="Back to BASECAMP"
+                class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-bold transition shrink-0"
+              >
+                <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span class="hidden md:inline">Basecamp</span>
+              </a>
+
               <div class="relative flex items-center gap-2 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-lg shadow-indigo-950/40 shrink-0">
-                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden md:inline">Balance:</span>
+                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden lg:inline">Balance:</span>
                 <div class="flex items-baseline gap-1">
                   <span id="pq-liveBalance" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">0</span>
                   <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-indigo-400">PTS</span>
@@ -595,7 +656,7 @@
               </div>
 
               <div class="flex items-center gap-1 sm:gap-2 bg-slate-900/90 border border-slate-800/80 rounded-xl px-2 py-1.5 sm:px-3 text-[10px] sm:text-xs shrink-0 whitespace-nowrap">
-                <span class="text-slate-400 font-medium">Today:</span>
+                <span class="text-slate-400 font-medium hidden sm:inline">Today:</span>
                 <span id="pq-todayEarned" class="font-bold text-emerald-400">+0</span>
                 <span class="text-slate-700">/</span>
                 <span id="pq-todayLost" class="font-bold text-rose-400">-0</span>
@@ -635,7 +696,7 @@
 
       <!-- Main Dashboard Grid -->
       <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-6">
-        <!-- Section 1: Actions & Habits (Positive vs Negative) -->
+        <!-- Section 1: Positive Habits vs Outstanding To-Dos -->
         <section id="pq-habitsSection" aria-labelledby="pq-habits-heading">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             <!-- Positive Habits Column -->
@@ -659,12 +720,12 @@
                     </button>
                   </div>
 
-                  <div class="flex sm:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
+                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
                     <button id="pq-tabPosBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition">
                       + Positive Habits
                     </button>
                     <button id="pq-tabNegBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
-                      - Penalties
+                      ✓ To-Dos
                     </button>
                   </div>
                 </div>
@@ -693,7 +754,7 @@
                       min="0"
                       max="1000"
                       required
-                      class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                      class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <input
@@ -712,16 +773,16 @@
               </div>
             </div>
 
-            <!-- Negative Habits / Penalties Column -->
+            <!-- Outstanding To-Dos Column (Daily Refresh Penalty if Uncompleted) -->
             <div id="pq-negativeColumn" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/25">
               <div>
                 <div id="pq-negativeColumnHeader" class="pq-subsection-sticky-header mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">−</div>
+                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">✓</div>
                       <div>
-                        <h2 class="text-sm font-bold text-white leading-tight">Penalties</h2>
-                        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Hold yourself accountable</p>
+                        <h2 class="text-sm font-bold text-white leading-tight">Outstanding To-Dos</h2>
+                        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Tap to complete; uncompleted deduct at daily reset</p>
                       </div>
                     </div>
                     <button
@@ -729,16 +790,16 @@
                       type="button"
                       class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer"
                     >
-                      + Add Penalty
+                      + Add To-Do
                     </button>
                   </div>
 
-                  <div class="flex sm:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
+                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
                     <button id="pq-tabPosBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
                       + Positive Habits
                     </button>
                     <button id="pq-tabNegBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition">
-                      - Penalties
+                      ✓ To-Dos
                     </button>
                   </div>
                 </div>
@@ -748,26 +809,26 @@
                     <input
                       type="text"
                       id="pq-negIconInput"
-                      value="⚠️"
+                      value="📌"
                       maxlength="8"
-                      title="Penalty emoji"
+                      title="To-Do emoji"
                       class="w-12 text-center bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-rose-500 shrink-0"
                     />
                     <input
                       type="text"
                       id="pq-negTitleInput"
-                      placeholder="Penalty title (e.g., Stayed up past midnight)"
+                      placeholder="To-Do title (e.g., Pay credit card bill)"
                       required
                       class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                     />
                     <input
                       type="number"
                       id="pq-negPointsInput"
-                      placeholder="Deduct (e.g. 15 or 0)"
+                      placeholder="Penalty (e.g. 15 or 0)"
                       min="0"
                       max="1000"
                       required
-                      class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+                      class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                     />
                   </div>
                   <input
@@ -778,7 +839,7 @@
                   />
                   <div class="flex justify-end gap-2">
                     <button type="button" id="pq-cancelNegFormBtn" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">Cancel</button>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Save Penalty</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Save To-Do</button>
                   </div>
                 </form>
 
@@ -846,7 +907,7 @@
           <div id="pq-rewardStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
         </section>
 
-        <!-- Section 3: Today's Activities / Activity Feed -->
+        <!-- Section 3: Activity Feed -->
         <section id="pq-activitySection" aria-labelledby="pq-log-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
           <div id="pq-activityColumnHeader" class="pq-subsection-sticky-header mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -858,7 +919,7 @@
                 </div>
                 <div>
                   <h2 id="pq-log-heading" class="text-sm font-bold text-white leading-tight">Activity Feed (Past 7 Days)</h2>
-                  <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Recent earned points, penalties, and redeemed rewards.</p>
+                  <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Recent earned points, completed to-dos, penalties, and redeemed rewards.</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -957,7 +1018,7 @@
             <div>
               <h4 class="text-sm font-bold text-white">Habit Reset &amp; Scheduled Points</h4>
               <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                Habits reset automatically at the scheduled UTC refresh time after a cycle completes.
+                Positive habits refresh and any remaining uncompleted To-Dos apply their penalties automatically at the scheduled UTC refresh time.
               </p>
             </div>
 
@@ -1023,7 +1084,7 @@
             <div>
               <h4 class="text-sm font-bold text-white">Backup &amp; Restore</h4>
               <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                Your points, custom habits, rewards, schedule, and activity logs are saved automatically in your browser's local storage.
+                Your points, custom habits, to-dos, rewards, schedule, and activity logs are saved automatically in your browser's local storage.
               </p>
             </div>
 
@@ -1071,17 +1132,14 @@
       const PQ_STORAGE_KEY = 'pointquest_tracker_state_v3';
 
       const bcEls = {
-        homeBtn: document.getElementById('bc-home-btn'),
+        splashView: document.getElementById('bc-splash-view'),
         routeLabel: document.getElementById('bc-route-label'),
-        linkLift: document.getElementById('bc-link-lift'),
-        linkHabits: document.getElementById('bc-link-habits'),
-        splashPage: document.getElementById('bc-splash-page'),
         liftPage: document.getElementById('lift-app-container'),
         pqPage: document.getElementById('pq-app-container'),
         summaryLiftRoutine: document.getElementById('bc-summary-lift-routine'),
         summaryLiftLogs: document.getElementById('bc-summary-lift-logs'),
         summaryPqBalance: document.getElementById('bc-summary-pq-balance'),
-        summaryPqToday: document.getElementById('bc-summary-pq-today'),
+        summaryPqOpen: document.getElementById('bc-summary-pq-open'),
       };
 
       function getRoute() {
@@ -1124,48 +1182,22 @@
           const bal = Number.isFinite(Number(pqState.balance)) ? Number(pqState.balance) : 0;
           bcEls.summaryPqBalance.textContent = `${bal} PTS`;
 
-          const lastResetIso = pqState.resetConfig && pqState.resetConfig.lastRefreshDate
-            ? pqState.resetConfig.lastRefreshDate
-            : null;
-          const lastResetMs = lastResetIso ? Date.parse(lastResetIso) : 0;
-          const logs = Array.isArray(pqState.logs) ? pqState.logs : [];
-          let earned = 0;
-          let lost = 0;
-          let spent = 0;
-
-          logs.forEach((entry) => {
-            if (!entry || !entry.timestamp) return;
-            const ts = Date.parse(entry.timestamp);
-            if (!Number.isNaN(ts) && ts >= lastResetMs) {
-              if (entry.category === 'positive') earned += Number(entry.delta) || 0;
-              else if (entry.category === 'negative') lost += Math.abs(Number(entry.delta) || 0);
-              else if (entry.category === 'redeem') spent += Math.abs(Number(entry.delta) || 0);
-            }
-          });
-
-          bcEls.summaryPqToday.textContent = `+${earned} / -${lost} / ${spent}`;
+          const habits = Array.isArray(pqState.habits) ? pqState.habits : [];
+          const posCount = habits.filter((h) => h && h.type === 'positive').length;
+          const openTodos = habits.filter((h) => h && h.type === 'negative' && !h.completed).length;
+          bcEls.summaryPqOpen.textContent = `${posCount} habits / ${openTodos} to-dos`;
         } else {
           bcEls.summaryPqBalance.textContent = '0 PTS';
-          bcEls.summaryPqToday.textContent = '+0 / -0 / 0';
+          bcEls.summaryPqOpen.textContent = '23 habits / 4 to-dos';
         }
       }
 
       function applyRoute() {
         const route = getRoute();
-        bcEls.splashPage.classList.toggle('bc-hidden', route !== 'splash');
+        bcEls.splashView.classList.toggle('bc-hidden', route !== 'splash');
         bcEls.liftPage.classList.toggle('bc-hidden', route !== 'lift');
         bcEls.pqPage.classList.toggle('bc-hidden', route !== 'habits');
-
-        bcEls.routeLabel.textContent =
-          route === 'lift' ? '#/lift — APEX // LIFT' : route === 'habits' ? '#/habits — PointQuest' : '#/';
-
-        bcEls.linkLift.className = route === 'lift'
-          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition'
-          : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition';
-
-        bcEls.linkHabits.className = route === 'habits'
-          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 transition'
-          : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition';
+        bcEls.routeLabel.textContent = '#/';
 
         if (route === 'splash') {
           updateSplashSummaries();
@@ -2898,7 +2930,7 @@
         habits: [
           { id: 'h1', icon: '💧', title: 'Water Bottle', points: 5, type: 'positive', dailyLimit: 5, subtext: '', order: 0 },
           { id: 'h2', icon: '🦿', title: 'Morning Mobility', points: 10, type: 'positive', dailyLimit: 1, subtext: '', order: 1 },
-          { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 2 },
+          { id: 'h_lazy_morn', icon: '😴', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 2 },
           { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 3 },
           { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 4 },
           { id: 'h6', icon: '💪', title: 'Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Half-assed', order: 5 },
@@ -2919,10 +2951,10 @@
           { id: 'h14', icon: '🚴', title: 'Demo Forest', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 20 },
           { id: 'h_mtb', icon: '🚵', title: 'Mountain Bike', points: 40, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 21 },
           { id: 'h_ski', icon: '⛷️', title: 'Ski', points: 50, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 22 },
-          { id: 'h15', icon: '⏰', title: 'Hit Snooze / Woke Up Late', points: 10, type: 'negative', dailyLimit: 1, subtext: '', order: 23 },
-          { id: 'h16', icon: '🛋️', title: 'Skipped Workout', points: 20, type: 'negative', dailyLimit: 1, subtext: '', order: 24 },
-          { id: 'h17', icon: '📱', title: 'Doomscrolled > 1 hr', points: 15, type: 'negative', dailyLimit: 1, subtext: '', order: 25 },
-          { id: 'h18', icon: '🍔', title: 'Junk Food / Impulse Spend', points: 10, type: 'negative', dailyLimit: 1, subtext: '', order: 26 }
+          { id: 'h15', icon: '⏰', title: 'Hit Snooze / Woke Up Late', points: 10, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Deducts at daily refresh if uncompleted', order: 23 },
+          { id: 'h16', icon: '🛋️', title: 'Skipped Workout', points: 20, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Deducts at daily refresh if uncompleted', order: 24 },
+          { id: 'h17', icon: '📱', title: 'Doomscrolled > 1 hr', points: 15, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Deducts at daily refresh if uncompleted', order: 25 },
+          { id: 'h18', icon: '🍔', title: 'Junk Food / Impulse Spend', points: 10, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Deducts at daily refresh if uncompleted', order: 26 }
         ],
         rewards: [
           { id: 'r1', title: '1 Hour Video Games', cost: 25, icon: '🎮' }
@@ -2964,7 +2996,8 @@
           ...habit,
           icon: split.icon,
           title: split.title,
-          dailyLimit: (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1
+          dailyLimit: (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1,
+          completed: habit.type === 'negative' ? Boolean(habit.completed) : false
         };
       }
 
@@ -3089,6 +3122,7 @@
         appState.habits = appState.habits.map((h, index) => ({
           ...h,
           dailyLimit: getEffectiveDailyLimit(h),
+          completed: h.type === 'negative' ? Boolean(h.completed) : false,
           order: index
         }));
         try {
@@ -3183,6 +3217,7 @@
       }
 
       function animateBalanceChange(delta) {
+        if (!delta) return;
         const container = document.getElementById('pq-floatingDeltaContainer');
         if (!container) return;
 
@@ -3318,6 +3353,24 @@
         }
       }
 
+      function applyOutstandingTodoPenalties(eventDateObj) {
+        const outstandingTodos = appState.habits.filter((h) => h.type === 'negative' && !h.completed);
+        outstandingTodos.forEach((todo, index) => {
+          const penaltyAmt = Math.abs(Number(todo.points) || 0);
+          const displayTitle = todo.icon ? `${todo.icon} ${todo.title}` : todo.title;
+          const delta = -penaltyAmt;
+          appState.balance += delta;
+          appState.logs.unshift({
+            id: 'log_todo_pen_' + eventDateObj.getTime() + '_' + index + '_' + Math.random().toString(36).slice(2, 5),
+            habitId: todo.id,
+            title: `Uncompleted To-Do: ${displayTitle}`,
+            delta,
+            category: 'negative',
+            timestamp: eventDateObj.toISOString()
+          });
+        });
+      }
+
       function executeSingleRefreshCycle(cycleTimeMs) {
         const config = appState.resetConfig;
         const cycleDate = new Date(cycleTimeMs);
@@ -3328,6 +3381,7 @@
         config.hasRefreshedOnce = true;
 
         applyScheduledAdjustment(cycleDate);
+        applyOutstandingTodoPenalties(cycleDate);
 
         config.nextScheduledRefreshDate = new Date(
           computeNextRefreshMsForTime(config.time || '07:00', cycleTimeMs + DAY_MS - 1, cycleTimeMs + DAY_MS)
@@ -3426,16 +3480,19 @@
               return getCompletedPositiveCountToday(h.id) < getEffectiveDailyLimit(h);
             });
 
-        const negatives = appState.habits.filter((h) => h.type === 'negative');
+        const allTodos = appState.habits.filter((h) => h.type === 'negative');
+        const negatives = isEditingHabits
+          ? allTodos
+          : allTodos.filter((h) => !h.completed);
 
         const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
-          const isZeroPoints = Number(h.points) === 0;
-          const accentBadge = isZeroPoints
-            ? 'bg-slate-800 text-slate-300 border border-slate-700/80'
+          const isZeroPts = Number(h.points) === 0;
+          const isCompletedTodo = !isPositive && Boolean(h.completed);
+          const accentBadge = isZeroPts
+            ? 'bg-slate-800 text-slate-400'
             : isPositive
             ? 'bg-emerald-500/15 text-emerald-300'
             : 'bg-rose-500/15 text-rose-300';
-          const pointsLabel = isZeroPoints ? '0 pts' : `${isPositive ? '+' : '-'}${h.points} pts`;
           const groupCornerClass = inGroup
             ? (groupPos === 'only' ? 'rounded-2xl' : groupPos === 'first' ? 'rounded-t-2xl' : groupPos === 'last' ? 'rounded-b-2xl' : '')
             : 'rounded-xl';
@@ -3443,14 +3500,16 @@
             ? (isPositive
                 ? `${groupCornerClass} hover:bg-emerald-950/35 hover:ring-1 hover:ring-inset hover:ring-emerald-500/50`
                 : `${groupCornerClass} hover:bg-rose-950/35 hover:ring-1 hover:ring-inset hover:ring-rose-500/50`)
-            : 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl';
+            : isPositive
+            ? 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl'
+            : 'bg-slate-950 border border-rose-500/35 hover:bg-rose-950/25 hover:border-rose-400/50 rounded-xl';
 
           const maxLimit = getEffectiveDailyLimit(h);
           const completedCount = isPositive ? getCompletedPositiveCountToday(h.id) : 0;
           const remainingCount = Math.max(0, maxLimit - completedCount);
           const showProgress = isPositive && !h.groupId && maxLimit > 1;
           const showSubtext = Boolean(h.subtext) && !showProgress;
-          const emojiChar = h.icon || (isPositive ? '✨' : '⚠️');
+          const emojiChar = h.icon || (isPositive ? '✨' : '📌');
 
           if (isEditingHabits) {
             const isBeingEditingThis = editingHabitId === h.id;
@@ -3473,7 +3532,7 @@
                       : isPairingCandidate
                       ? 'border-dashed border-indigo-400/70 hover:bg-indigo-950/30 cursor-pointer'
                       : 'hover:border-indigo-400 hover:ring-1 hover:ring-indigo-500/40 cursor-pointer'
-                  } transition-all"
+                  } ${isCompletedTodo ? 'opacity-65' : ''} transition-all"
                 >
                   <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="flex flex-col gap-0.5 shrink-0" data-pq-stop-prop="1">
@@ -3508,7 +3567,7 @@
                     <div class="min-w-0 flex-1">
                       ${showSubtext || showProgress ? `
                         <div class="flex flex-col justify-center">
-                          <span class="text-xs sm:text-sm font-medium text-slate-200 truncate">${escapeHtml(h.title)}</span>
+                          <span class="text-xs sm:text-sm font-medium ${isCompletedTodo ? 'line-through text-slate-400' : 'text-slate-200'} truncate">${escapeHtml(h.title)}</span>
                           ${showProgress ? `
                             <span class="text-[11px] text-slate-400 block mt-0.5">
                               Remaining today: <span class="text-indigo-400 font-semibold">${remainingCount} / ${maxLimit}</span>
@@ -3518,12 +3577,28 @@
                           `}
                         </div>
                       ` : `
-                        <span class="text-xs sm:text-sm font-medium text-slate-200 truncate block">${escapeHtml(h.title)}</span>
+                        <span class="text-xs sm:text-sm font-medium ${isCompletedTodo ? 'line-through text-slate-400' : 'text-slate-200'} truncate block">${escapeHtml(h.title)}</span>
                       `}
                     </div>
                   </div>
 
                   <div class="flex items-center gap-1.5 shrink-0">
+                    ${!isPositive ? `
+                      <button
+                        type="button"
+                        data-pq-toggle-todo-id="${h.id}"
+                        data-pq-stop-prop="1"
+                        title="${isCompletedTodo ? 'Restore to active To-Dos' : 'Mark To-Do as completed'}"
+                        class="px-2 py-1 rounded-lg ${
+                          isCompletedTodo
+                            ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30'
+                            : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'
+                        } text-[11px] font-semibold transition cursor-pointer"
+                      >
+                        ${isCompletedTodo ? 'Restore' : 'Done'}
+                      </button>
+                    ` : ''}
+
                     ${isPositive && showLinkButton ? (
                       h.groupId ? `
                         <button
@@ -3547,7 +3622,7 @@
                     ) : ''}
 
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${accentBadge}">
-                      ${pointsLabel}
+                      ${isZeroPts ? '0 pts' : `${isPositive ? '+' : '-'}${h.points} pts`}
                     </span>
                   </div>
                 </div>
@@ -3585,8 +3660,8 @@
                     </div>
                     <div class="grid grid-cols-1 ${isPositive && !h.groupId ? 'sm:grid-cols-2' : ''} gap-2.5 pt-0.5">
                       <div class="flex flex-col gap-1">
-                        <label for="pq-editHabitPoints_${h.id}" class="text-[11px] font-semibold text-emerald-300">
-                          Points per occurrence
+                        <label for="pq-editHabitPoints_${h.id}" class="text-[11px] font-semibold ${isPositive ? 'text-emerald-300' : 'text-rose-300'}">
+                          ${isPositive ? 'Points per occurrence' : 'Daily refresh penalty (pts)'}
                         </label>
                         <input
                           type="number"
@@ -3673,7 +3748,7 @@
               </div>
 
               <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${accentBadge} shrink-0">
-                ${pointsLabel}
+                ${isZeroPts ? '0 pts' : `${isPositive ? '+' : '-'}${h.points} pts`}
               </span>
             </div>
           `;
@@ -3733,7 +3808,7 @@
         }
 
         if (negatives.length === 0) {
-          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No penalties configured.</p>';
+          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">All To-Dos cleared! Zero daily penalties pending. ✨</p>';
         } else {
           negContainer.innerHTML = negatives
             .map((h, idx) => renderHabitCard(h, idx, negatives.length, false, false))
@@ -3907,15 +3982,25 @@
         container.innerHTML = groupKeys.map((groupKey, gIdx) => {
           const logsInGroup = groups[groupKey];
           const logsHtml = logsInGroup.map((log) => {
-            const isPos = log.delta > 0;
+            const deltaVal = Number(log.delta) || 0;
+            const isZero = deltaVal === 0;
+            const isPos = deltaVal > 0;
             const isRedeem = log.category === 'redeem';
-            const badgeClass = isPos
+            const badgeClass = isZero
+              ? 'bg-slate-800 text-slate-400'
+              : isPos
               ? 'bg-emerald-500/15 text-emerald-300'
               : isRedeem
               ? 'bg-amber-500/15 text-amber-300'
               : 'bg-rose-500/15 text-rose-300';
 
-            const dotClass = isPos ? 'bg-emerald-400' : isRedeem ? 'bg-amber-400' : 'bg-rose-400';
+            const dotClass = isZero
+              ? 'bg-slate-500'
+              : isPos
+              ? 'bg-emerald-400'
+              : isRedeem
+              ? 'bg-amber-400'
+              : 'bg-rose-400';
             const timeLabel = formatTimestampTimeOnly(log.timestamp);
             const isSelected = selectedLogId === log.id;
 
@@ -3936,7 +4021,7 @@
 
                 <div class="flex items-center gap-2.5 shrink-0 ml-2">
                   <span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeClass}">
-                    ${isPos ? '+' : ''}${log.delta} pts
+                    ${isPos ? '+' : ''}${deltaVal} pts
                   </span>
                   ${isSelected ? `
                     <button
@@ -3989,14 +4074,33 @@
         const isPositive = habit.type === 'positive';
         const displayTitle = habit.icon ? `${habit.icon} ${habit.title}` : habit.title;
 
-        if (isPositive && habit.groupId) {
+        // Outstanding To-Do click: mark completed, hide from list, log 0 pts (penalties only apply on daily rollover)
+        if (!isPositive) {
+          if (habit.completed) return;
+          habit.completed = true;
+          appState.logs.unshift({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            habitId: habit.id,
+            title: `Completed To-Do: ${displayTitle}`,
+            delta: 0,
+            category: 'todo_complete',
+            timestamp: new Date().toISOString()
+          });
+          selectedLogId = null;
+          saveState();
+          renderAll();
+          showToast(`✓ Completed To-Do: ${displayTitle}`, 'success');
+          return;
+        }
+
+        if (habit.groupId) {
           const groupMems = appState.habits.filter((x) => x.groupId === habit.groupId);
           const anyGroupCompleted = groupMems.some((gm) => getCompletedPositiveCountToday(gm.id) >= getEffectiveDailyLimit(gm));
           if (anyGroupCompleted) {
             showToast('This linked group has already been completed for today!', 'info');
             return;
           }
-        } else if (isPositive) {
+        } else {
           const maxLimit = getEffectiveDailyLimit(habit);
           if (getCompletedPositiveCountToday(habit.id) >= maxLimit) {
             showToast(`"${displayTitle}" has reached its daily limit of ${maxLimit} for today!`, 'info');
@@ -4004,7 +4108,7 @@
           }
         }
 
-        const delta = isPositive ? Math.abs(habit.points) : -Math.abs(habit.points);
+        const delta = Math.abs(habit.points);
         appState.balance += delta;
 
         appState.logs.unshift({
@@ -4012,7 +4116,7 @@
           habitId: habit.id,
           title: displayTitle,
           delta,
-          category: isPositive ? 'positive' : 'negative',
+          category: 'positive',
           timestamp: new Date().toISOString()
         });
 
@@ -4020,7 +4124,7 @@
         saveState();
         renderAll();
         animateBalanceChange(delta);
-        showToast(isPositive ? `+${delta} pts — ${displayTitle}` : `${delta} pts — ${displayTitle}`, isPositive ? 'success' : 'danger');
+        showToast(`+${delta} pts — ${displayTitle}`, 'success');
       }
 
       function redeemReward(rewardId, btnEl = null) {
@@ -4409,6 +4513,10 @@
       document.getElementById('pq-undoLastBtn').addEventListener('click', () => {
         if (appState.logs.length === 0) return;
         const last = appState.logs.shift();
+        if (last.category === 'todo_complete' && last.habitId) {
+          const todoItem = appState.habits.find((h) => h.id === last.habitId);
+          if (todoItem) todoItem.completed = false;
+        }
         appState.balance -= last.delta;
         selectedLogId = null;
         saveState();
@@ -4467,7 +4575,7 @@
         if (!rawTitle || Number.isNaN(points) || points < 0) return;
 
         const split = splitLeadingEmoji(rawTitle, iconInput.value.trim());
-        const finalIcon = split.icon || '⚠️';
+        const finalIcon = split.icon || '📌';
         appState.habits.push({
           id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           icon: finalIcon,
@@ -4475,34 +4583,63 @@
           points,
           type: 'negative',
           dailyLimit: 1,
+          completed: false,
           subtext: subtextInput.value.trim(),
           order: 0
         });
 
-        iconInput.value = '⚠️';
+        iconInput.value = '📌';
         titleInput.value = '';
         pointsInput.value = '';
         subtextInput.value = '';
         toggleForm('pq-negativeForm');
         saveState();
         preserveScroll(() => renderHabits());
-        showToast(`Added "${finalIcon} ${split.title}" (-${points} pts)`, 'success');
+        showToast(`Added To-Do "${finalIcon} ${split.title}" (-${points} pts at daily reset)`, 'success');
       });
 
       document.getElementById('pq-habitsSection').addEventListener('click', (event) => {
-        if (event.target.closest('[data-pq-stop-prop="1"]')) return;
-
-        const moveBtn = event.target.closest('[data-pq-move-id]');
-        if (moveBtn) {
+        const toggleTodoBtn = event.target.closest('[data-pq-toggle-todo-id]');
+        if (toggleTodoBtn) {
           event.stopPropagation();
-          moveHabitOrder(moveBtn.dataset.pqMoveId, parseInt(moveBtn.dataset.pqMoveDir, 10));
+          const tId = toggleTodoBtn.dataset.pqToggleTodoId;
+          const target = appState.habits.find((h) => h.id === tId && h.type === 'negative');
+          if (!target) return;
+          target.completed = !target.completed;
+          saveState();
+          preserveScroll(() => renderHabits());
+          showToast(target.completed ? `Marked "${target.title}" completed` : `Restored "${target.title}" to active To-Dos`, 'info');
           return;
         }
 
-        const unlinkBtn = event.target.closest('[data-pq-unlink-id]');
-        if (unlinkBtn) {
-          event.stopPropagation();
-          unlinkHabitGroup(unlinkBtn.dataset.pqUnlinkId, false);
+        if (event.target.closest('[data-pq-stop-prop]')) {
+          const moveBtn = event.target.closest('[data-pq-move-id]');
+          if (moveBtn) {
+            moveHabitOrder(moveBtn.dataset.pqMoveId, parseInt(moveBtn.dataset.pqMoveDir, 10));
+            return;
+          }
+          const delBtn = event.target.closest('[data-pq-delete-habit]');
+          if (delBtn) {
+            const hId = delBtn.dataset.pqDeleteHabit;
+            const target = appState.habits.find((h) => h.id === hId);
+            const removedGroupId = target ? target.groupId : null;
+            appState.habits = appState.habits.filter((h) => h.id !== hId);
+            if (removedGroupId) {
+              const remaining = appState.habits.filter((h) => h.groupId === removedGroupId);
+              if (remaining.length < 2) remaining.forEach((h) => delete h.groupId);
+            }
+            if (editingHabitId === hId) editingHabitId = null;
+            if (pairingHabitId === hId) pairingHabitId = null;
+            saveState();
+            preserveScroll(() => renderHabits());
+            if (target) showToast(`Deleted "${target.title}"`, 'info');
+            return;
+          }
+          if (event.target.closest('[data-pq-cancel-edit]')) {
+            editingHabitId = null;
+            preserveScroll(() => renderHabits());
+            return;
+          }
           return;
         }
 
@@ -4513,81 +4650,42 @@
           return;
         }
 
+        const unlinkBtn = event.target.closest('[data-pq-unlink-id]');
+        if (unlinkBtn) {
+          event.stopPropagation();
+          unlinkHabitGroup(unlinkBtn.dataset.pqUnlinkId, false);
+          return;
+        }
+
         const pairBtn = event.target.closest('[data-pq-pair-id]');
         if (pairBtn) {
           event.stopPropagation();
-          const pid = pairBtn.dataset.pqPairId;
-          preserveScroll(() => {
-            pairingHabitId = pairingHabitId === pid ? null : pid;
-            editingHabitId = null;
-            renderHabits();
-          });
-          if (pairingHabitId) {
-            const h = appState.habits.find((x) => x.id === pid);
-            showToast(`Select another habit to link with "${h ? h.title : ''}"`, 'info');
-          }
-          return;
-        }
-
-        const delHabitBtn = event.target.closest('[data-pq-delete-habit]');
-        if (delHabitBtn) {
-          event.stopPropagation();
-          const hId = delHabitBtn.dataset.pqDeleteHabit;
-          const target = appState.habits.find((h) => h.id === hId);
-          if (!target) return;
-          const gid = target.groupId;
-          appState.habits = appState.habits.filter((h) => h.id !== hId);
-          if (gid) {
-            const rem = appState.habits.filter((h) => h.groupId === gid);
-            if (rem.length < 2) rem.forEach((h) => delete h.groupId);
-          }
-          if (editingHabitId === hId) editingHabitId = null;
-          if (pairingHabitId === hId) pairingHabitId = null;
-          saveState();
+          const hId = pairBtn.dataset.pqPairId;
+          pairingHabitId = pairingHabitId === hId ? null : hId;
+          editingHabitId = null;
           preserveScroll(() => renderHabits());
-          showToast(`Deleted "${target.title}"`, 'info');
-          return;
-        }
-
-        if (event.target.closest('[data-pq-cancel-edit="1"]')) {
-          event.stopPropagation();
-          preserveScroll(() => {
-            editingHabitId = null;
-            renderHabits();
-          });
+          if (pairingHabitId) {
+            showToast('Click another habit (or a linked group) to link them together!', 'info');
+          }
           return;
         }
 
         const editCard = event.target.closest('[data-pq-edit-card]');
-        if (editCard && isEditingHabits) {
+        if (editCard) {
           const hId = editCard.dataset.pqEditCard;
           const isPos = editCard.dataset.pqIsPos === '1';
-          if (isPos && pairingHabitId) {
-            if (pairingHabitId === hId) {
-              preserveScroll(() => {
-                pairingHabitId = null;
-                renderHabits();
-              });
-            } else {
-              pairHabitsTogether(pairingHabitId, hId);
-            }
-          } else {
-            preserveScroll(() => {
-              editingHabitId = hId;
-              pairingHabitId = null;
-              renderHabits();
-              const input = document.getElementById(`pq-editHabitTitle_${hId}`);
-              if (input) {
-                input.focus({ preventScroll: true });
-                input.select();
-              }
-            });
+          if (isPos && pairingHabitId && pairingHabitId !== hId) {
+            pairHabitsTogether(pairingHabitId, hId);
+            return;
           }
+          if (pairingHabitId) pairingHabitId = null;
+          editingHabitId = editingHabitId === hId ? null : hId;
+          preserveScroll(() => renderHabits());
           return;
         }
 
         const triggerCard = event.target.closest('[data-pq-trigger-habit]');
-        if (triggerCard && !isEditingHabits) {
+        if (triggerCard) {
           triggerHabit(triggerCard.dataset.pqTriggerHabit);
         }
       });
@@ -4596,107 +4694,96 @@
         const form = event.target.closest('[data-pq-save-habit]');
         if (!form) return;
         event.preventDefault();
-        event.stopPropagation();
-
         const habitId = form.dataset.pqSaveHabit;
-        const habitIndex = appState.habits.findIndex((h) => h.id === habitId);
-        if (habitIndex === -1) return;
-        const habit = appState.habits[habitIndex];
+        const habit = appState.habits.find((h) => h.id === habitId);
+        if (!habit) return;
 
-        const iconVal = document.getElementById(`pq-editHabitIcon_${habitId}`).value.trim();
-        const titleVal = document.getElementById(`pq-editHabitTitle_${habitId}`).value.trim();
-        const pointsVal = parseInt(document.getElementById(`pq-editHabitPoints_${habitId}`).value, 10);
-        const subtextVal = document.getElementById(`pq-editHabitSubtext_${habitId}`).value.trim();
-        const limitInput = document.getElementById(`pq-editHabitLimit_${habitId}`);
+        const iconVal = (document.getElementById(`pq-editHabitIcon_${habitId}`).value || '').trim();
+        const rawTitle = document.getElementById(`pq-editHabitTitle_${habitId}`).value.trim();
+        const newSubtext = document.getElementById(`pq-editHabitSubtext_${habitId}`).value.trim();
+        const newPoints = parseInt(document.getElementById(`pq-editHabitPoints_${habitId}`).value, 10);
 
-        if (!titleVal || Number.isNaN(pointsVal) || pointsVal < 0) return;
-        const split = splitLeadingEmoji(titleVal, iconVal);
+        if (!rawTitle || Number.isNaN(newPoints) || newPoints < 0) return;
 
-        let nextLimit = 1;
-        if (habit.type === 'positive' && !habit.groupId && limitInput) {
-          const parsedLim = parseInt(limitInput.value, 10);
-          nextLimit = (!Number.isNaN(parsedLim) && parsedLim >= 1) ? parsedLim : 1;
+        const split = splitLeadingEmoji(rawTitle, iconVal);
+        habit.icon = split.icon || (habit.type === 'positive' ? '✨' : '📌');
+        habit.title = split.title;
+        habit.subtext = newSubtext;
+        habit.points = newPoints;
+
+        if (habit.type === 'positive') {
+          if (habit.groupId) {
+            habit.dailyLimit = 1;
+          } else {
+            const limitEl = document.getElementById(`pq-editHabitLimit_${habitId}`);
+            const parsedLimit = limitEl ? parseInt(limitEl.value, 10) : 1;
+            habit.dailyLimit = (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1;
+          }
         }
 
-        appState.habits[habitIndex] = {
-          ...habit,
-          icon: split.icon,
-          title: split.title,
-          points: pointsVal,
-          subtext: subtextVal,
-          dailyLimit: nextLimit
-        };
         editingHabitId = null;
         saveState();
-        preserveScroll(() => {
-          renderHabits();
-          renderHeaderStats();
-        });
-        showToast(`Updated "${split.title}" (${nextLimit}/day)`, 'success');
+        renderAll();
+        showToast(`Updated "${habit.icon} ${habit.title}"`, 'info');
       });
 
       document.getElementById('pq-rewardForm').addEventListener('submit', (event) => {
         event.preventDefault();
         const titleInput = document.getElementById('pq-rewardTitleInput');
         const costInput = document.getElementById('pq-rewardCostInput');
+
         const title = titleInput.value.trim();
         const cost = parseInt(costInput.value, 10);
         if (!title || Number.isNaN(cost) || cost <= 0) return;
 
-        const icons = ['🎮', '🏆', '🍕', '🎬', '🎧', '☕', '🛍️', '🌟'];
+        const icons = ['🎁', '🍕', '🎬', '🛍️', '🎧', '🏖️', '🍰', '🕹️'];
+        const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
         appState.rewards.push({
           id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           title,
           cost,
-          icon: icons[Math.floor(Math.random() * icons.length)]
+          icon: randomIcon
         });
 
         titleInput.value = '';
         costInput.value = '';
         toggleForm('pq-rewardForm');
         saveState();
-        preserveScroll(() => renderRewards());
-        showToast(`Created reward "${title}" (${cost} pts)`, 'success');
+        renderRewards();
+        showToast(`Added "${title}" (${cost} pts) to Reward Store`, 'reward');
       });
 
       document.getElementById('pq-rewardStoreGrid').addEventListener('click', (event) => {
-        if (event.target.closest('[data-pq-stop-prop="1"]')) return;
-
-        const delBtn = event.target.closest('[data-pq-delete-reward]');
-        if (delBtn) {
-          event.stopPropagation();
-          appState.rewards = appState.rewards.filter((r) => r.id !== delBtn.dataset.pqDeleteReward);
-          saveState();
-          preserveScroll(() => renderRewards());
-          return;
-        }
-
-        if (event.target.closest('[data-pq-cancel-reward-edit="1"]')) {
-          event.stopPropagation();
-          preserveScroll(() => {
+        if (event.target.closest('[data-pq-stop-prop]')) {
+          const delBtn = event.target.closest('[data-pq-delete-reward]');
+          if (delBtn) {
+            const rId = delBtn.dataset.pqDeleteReward;
+            const target = appState.rewards.find((r) => r.id === rId);
+            appState.rewards = appState.rewards.filter((r) => r.id !== rId);
+            if (editingRewardId === rId) editingRewardId = null;
+            saveState();
+            renderRewards();
+            if (target) showToast(`Removed "${target.title}"`, 'info');
+            return;
+          }
+          if (event.target.closest('[data-pq-cancel-reward-edit]')) {
             editingRewardId = null;
             renderRewards();
-          });
+            return;
+          }
           return;
         }
 
         const editCard = event.target.closest('[data-pq-edit-reward]');
-        if (editCard && isEditingHabits) {
-          const rId = editCard.dataset.pqEditReward;
-          preserveScroll(() => {
-            editingRewardId = rId;
-            renderRewards();
-            const input = document.getElementById(`pq-editRewardTitle_${rId}`);
-            if (input) {
-              input.focus({ preventScroll: true });
-              input.select();
-            }
-          });
+        if (editCard) {
+          editingRewardId = editCard.dataset.pqEditReward;
+          renderRewards();
           return;
         }
 
         const redeemBtn = event.target.closest('[data-pq-redeem-reward]');
-        if (redeemBtn && !isEditingHabits) {
+        if (redeemBtn) {
           redeemReward(redeemBtn.dataset.pqRedeemReward, redeemBtn);
         }
       });
@@ -4705,28 +4792,22 @@
         const form = event.target.closest('[data-pq-save-reward]');
         if (!form) return;
         event.preventDefault();
-        event.stopPropagation();
-
         const rewardId = form.dataset.pqSaveReward;
-        const rewardIndex = appState.rewards.findIndex((r) => r.id === rewardId);
-        if (rewardIndex === -1) return;
+        const reward = appState.rewards.find((r) => r.id === rewardId);
+        if (!reward) return;
 
-        const iconVal = document.getElementById(`pq-editRewardIcon_${rewardId}`).value.trim();
-        const titleVal = document.getElementById(`pq-editRewardTitle_${rewardId}`).value.trim();
-        const costVal = parseInt(document.getElementById(`pq-editRewardCost_${rewardId}`).value, 10);
-        if (!titleVal || Number.isNaN(costVal) || costVal <= 0) return;
+        const newIcon = (document.getElementById(`pq-editRewardIcon_${rewardId}`).value || '').trim() || '🎁';
+        const newTitle = document.getElementById(`pq-editRewardTitle_${rewardId}`).value.trim();
+        const newCost = parseInt(document.getElementById(`pq-editRewardCost_${rewardId}`).value, 10);
+        if (!newTitle || Number.isNaN(newCost) || newCost <= 0) return;
 
-        const split = splitLeadingEmoji(titleVal, iconVal);
-        appState.rewards[rewardIndex] = {
-          ...appState.rewards[rewardIndex],
-          icon: split.icon || '🎁',
-          title: split.title,
-          cost: costVal
-        };
+        reward.icon = newIcon;
+        reward.title = newTitle;
+        reward.cost = newCost;
         editingRewardId = null;
         saveState();
-        preserveScroll(() => renderRewards());
-        showToast(`Updated reward "${split.title}"`, 'success');
+        renderRewards();
+        showToast(`Updated reward "${newTitle}"`, 'info');
       });
 
       document.getElementById('pq-activityLogList').addEventListener('click', (event) => {
@@ -4737,8 +4818,12 @@
           const idx = appState.logs.findIndex((l) => l.id === logId);
           if (idx === -1) return;
           const removed = appState.logs.splice(idx, 1)[0];
+          if (removed.category === 'todo_complete' && removed.habitId) {
+            const todoItem = appState.habits.find((h) => h.id === removed.habitId);
+            if (todoItem) todoItem.completed = false;
+          }
           appState.balance -= removed.delta;
-          selectedLogId = null;
+          if (selectedLogId === logId) selectedLogId = null;
           saveState();
           renderAll();
           animateBalanceChange(-removed.delta);
@@ -4746,203 +4831,136 @@
           return;
         }
 
-        const logRow = event.target.closest('[data-pq-select-log]');
-        if (!logRow) return;
-        const logId = logRow.dataset.pqSelectLog;
-        preserveScroll(() => {
+        const row = event.target.closest('[data-pq-select-log]');
+        if (row) {
+          const logId = row.dataset.pqSelectLog;
           selectedLogId = selectedLogId === logId ? null : logId;
           renderLogs();
-        });
+        }
       });
 
       document.getElementById('pq-saveScheduleBtn').addEventListener('click', () => {
-        const timeInput = document.getElementById('pq-resetTimeInput');
-        const titleInput = document.getElementById('pq-scheduledTitleInput');
-        const pointsInput = document.getElementById('pq-scheduledPointsInput');
+        const timeVal = document.getElementById('pq-resetTimeInput').value || '07:00';
+        const titleVal = document.getElementById('pq-scheduledTitleInput').value.trim();
+        const ptsRaw = document.getElementById('pq-scheduledPointsInput').value;
+        const ptsVal = ptsRaw === '' ? 0 : parseInt(ptsRaw, 10);
 
-        const rawTime = (timeInput && timeInput.value) ? timeInput.value : '07:00';
-        const rawPoints = parseInt(pointsInput && pointsInput.value, 10);
-        const schedPoints = Number.isNaN(rawPoints) ? 0 : rawPoints;
-        const schedTitle = (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : 'Scheduled Daily Adjustment';
+        if (Number.isNaN(ptsVal)) {
+          showToast('Please enter a valid number for scheduled points.', 'danger');
+          return;
+        }
 
-        const nowMs = Date.now();
-        appState.resetConfig.time = rawTime;
-        appState.resetConfig.scheduledTitle = schedTitle;
-        appState.resetConfig.scheduledPoints = schedPoints;
-        appState.resetConfig.nextScheduledRefreshDate = new Date(
-          computeNextResetMs(rawTime, appState.resetConfig, nowMs)
-        ).toISOString();
+        appState.resetConfig.time = timeVal;
+        appState.resetConfig.scheduledTitle = titleVal || 'Scheduled Daily Adjustment';
+        appState.resetConfig.scheduledPoints = ptsVal;
+
+        const nextMs = computeNextResetMs(timeVal, appState.resetConfig, Date.now());
+        appState.resetConfig.nextScheduledRefreshDate = new Date(nextMs).toISOString();
 
         saveState();
         updateNextRefreshPreview();
         document.getElementById('pq-exportTextarea').value = JSON.stringify(appState, null, 2);
-        showToast(`Schedule saved (${rawTime} UTC). Next refresh updated.`, 'success');
+        showToast('Schedule settings saved!', 'success');
       });
 
       document.getElementById('pq-copyBackupBtn').addEventListener('click', () => {
         const textarea = document.getElementById('pq-exportTextarea');
         textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
+        textarea.setSelectionRange(0, 99999);
         try {
           document.execCommand('copy');
           showToast('Backup JSON copied to clipboard!', 'success');
         } catch (_err) {
-          showToast('Select and copy JSON manually.', 'info');
+          showToast('Select and copy the text box manually.', 'info');
         }
       });
 
       document.getElementById('pq-importBackupBtn').addEventListener('click', () => {
         const raw = document.getElementById('pq-importTextarea').value.trim();
-        if (!raw) {
-          showToast('Please paste backup JSON first.', 'danger');
-          return;
-        }
+        if (!raw) return;
         try {
           const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object' || typeof parsed.balance !== 'number') {
-            showToast('Invalid backup JSON format.', 'danger');
-            return;
+          if (typeof parsed.balance !== 'number' || !Array.isArray(parsed.habits) || !Array.isArray(parsed.rewards)) {
+            throw new Error('Invalid backup format');
           }
-
-          const now = new Date();
-          const nowMs = now.getTime();
-          const mergedConfig = { ...DEFAULT_STATE.resetConfig, ...(parsed.resetConfig || {}) };
-          if (!mergedConfig.lastExtractDate) mergedConfig.lastExtractDate = formatDateYYYYMMDD(now);
-          if (!mergedConfig.initialStartupDate) mergedConfig.initialStartupDate = now.toISOString();
-          if (!mergedConfig.lastRefreshDate && !mergedConfig.lastResetTimestamp) {
-            mergedConfig.lastRefreshDate = now.toISOString();
-            mergedConfig.lastResetTimestamp = nowMs;
-            mergedConfig.hasRefreshedOnce = false;
-          } else if (!mergedConfig.lastResetTimestamp && mergedConfig.lastRefreshDate) {
-            const pLast = Date.parse(mergedConfig.lastRefreshDate);
-            if (!Number.isNaN(pLast)) mergedConfig.lastResetTimestamp = pLast;
-          }
-          if (!mergedConfig.nextScheduledRefreshDate || Number.isNaN(Date.parse(mergedConfig.nextScheduledRefreshDate))) {
-            mergedConfig.nextScheduledRefreshDate = new Date(
-              computeNextRefreshMsForTime(mergedConfig.time || '07:00', nowMs)
-            ).toISOString();
-          }
-
           appState = {
             balance: parsed.balance,
-            resetConfig: mergedConfig,
-            habits: Array.isArray(parsed.habits) ? parsed.habits.map(normalizeHabit) : JSON.parse(JSON.stringify(DEFAULT_STATE.habits)),
-            rewards: Array.isArray(parsed.rewards) ? parsed.rewards : JSON.parse(JSON.stringify(DEFAULT_STATE.rewards)),
+            resetConfig: parsed.resetConfig
+              ? { ...DEFAULT_STATE.resetConfig, ...parsed.resetConfig }
+              : { ...DEFAULT_STATE.resetConfig },
+            habits: parsed.habits.map(normalizeHabit),
+            rewards: parsed.rewards,
             logs: Array.isArray(parsed.logs) ? parsed.logs : []
           };
-
           saveState();
           renderAll();
           closeBackupModal();
           showToast('Backup restored successfully!', 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('Failed to parse JSON backup.', 'danger');
+        } catch (_err) {
+          showToast('Invalid JSON format. Please check your backup data.', 'danger');
         }
       });
 
       document.getElementById('pq-resetConfirmBtn').addEventListener('click', () => {
+        const btn = document.getElementById('pq-resetConfirmBtn');
         if (!isResetArmed) {
           isResetArmed = true;
-          const btn = document.getElementById('pq-resetConfirmBtn');
-          btn.textContent = 'Click Again to Wipe';
-          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-xs font-bold transition cursor-pointer shrink-0';
-          resetArmTimer = window.setTimeout(() => resetConfirmButtonState(), 4000);
+          btn.textContent = 'Click again to confirm';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-xs font-bold shadow-lg shadow-rose-600/30 transition cursor-pointer shrink-0';
+          resetArmTimer = window.setTimeout(resetConfirmButtonState, 4000);
           return;
         }
 
+        resetConfirmButtonState();
         try {
           window.localStorage.removeItem(STORAGE_KEY);
         } catch (_err) {
-          // Ignore storage removal errors
+          // Ignore storage errors
         }
-
-        const now = new Date();
-        const nowMs = now.getTime();
-        const fresh = {
-          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-          balance: 0,
-          logs: [],
-          resetConfig: {
-            ...JSON.parse(JSON.stringify(DEFAULT_STATE.resetConfig)),
-            lastExtractDate: formatDateYYYYMMDD(now),
-            initialStartupDate: now.toISOString(),
-            lastRefreshDate: now.toISOString(),
-            lastResetTimestamp: nowMs,
-            hasRefreshedOnce: false,
-            nextScheduledRefreshDate: new Date(
-              computeNextRefreshMsForTime(DEFAULT_STATE.resetConfig.time, nowMs)
-            ).toISOString()
-          }
-        };
-
-        appState = fresh;
-        selectedLogId = null;
+        appState = loadState();
+        isEditingHabits = false;
         editingHabitId = null;
         pairingHabitId = null;
         editingRewardId = null;
-
-        if ('caches' in window) {
-          caches.keys().then((keys) => {
-            keys.forEach((k) => {
-              if (k.toLowerCase().includes('pointquest')) {
-                caches.delete(k);
-              }
-            });
-          }).catch(() => {});
-        }
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.getRegistrations().then((regs) => {
-            regs.forEach((reg) => {
-              const scope = (reg.scope || '').toLowerCase();
-              if (scope.includes('pointquest')) {
-                reg.unregister();
-              }
-            });
-          }).catch(() => {});
-        }
-
+        selectedLogId = null;
         saveState();
         renderAll();
         closeBackupModal();
-        showToast('PointQuest reset to zero (APEX // LIFT untouched)', 'info');
+        showToast('PointQuest reset to default settings (APEX // LIFT untouched).', 'info');
       });
 
-      window.addEventListener('basecamp:route', (event) => {
-        if (event.detail && event.detail.route === 'habits') {
-          appState = loadState();
-          renderAll();
-          applyMobileColumnVisibility();
+      window.setInterval(() => {
+        checkResetRollover();
+        const modal = document.getElementById('pq-backupModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          updateNextRefreshPreview();
+        }
+      }, 30000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          checkResetRollover();
         }
       });
 
       window.addEventListener('resize', () => {
         if (!isRouteActive()) return;
-        updateHeaderHeightOffset();
         applyMobileColumnVisibility();
+        updateHeaderHeightOffset();
       });
 
-      window.addEventListener('visibilitychange', () => {
-        if (!document.hidden && isRouteActive()) {
-          checkResetRollover();
-          renderHeaderStats();
-          renderHabits();
-          renderLogs();
-          updateNextRefreshPreview();
-          updateHeaderHeightOffset();
+      window.addEventListener('basecamp:route', (event) => {
+        if (event.detail && event.detail.route === 'habits') {
+          appState = loadState();
+          applyMobileColumnVisibility();
+          renderAll();
+          window.requestAnimationFrame(updateHeaderHeightOffset);
         }
       });
-
-      window.setInterval(() => {
-        checkResetRollover();
-        if (isRouteActive()) {
-          updateNextRefreshPreview();
-          updateHeaderHeightOffset();
-        }
-      }, 15000);
 
       applyMobileColumnVisibility();
       renderAll();
+      window.requestAnimationFrame(updateHeaderHeightOffset);
     })();
   </script>
 </body>
