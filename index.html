@@ -614,22 +614,34 @@
       <header id="pq-mainHeader" class="sticky top-0 z-40 border-b border-slate-800 bg-[#070a13]">
         <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5">
           <div class="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-            <!-- PointQuest Brand Logo + Live Balance Pill & Today Stats -->
+            <!-- Back to Basecamp + APEX // LIFT-style POINT QUEST Logo + Live Balance Pill & Today Stats -->
             <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
-              <div class="flex items-center gap-2.5 shrink-0 mr-0.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-                  <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
+              <a
+                id="pq-backToBasecampBtn"
+                href="#/"
+                title="Back to Basecamp"
+                class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition active:scale-95 shrink-0"
+              >
+                <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span class="hidden sm:inline">Back</span>
+              </a>
+
+              <div class="hidden sm:flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-zinc-950 font-black text-xs">
+                  PQ
                 </div>
-                <div class="hidden lg:block">
-                  <div class="text-base font-extrabold tracking-tight leading-none text-white">POINT <span class="text-indigo-400">QUEST</span></div>
-                  <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Habit &amp; Quest Engine</p>
+                <div>
+                  <div class="text-sm font-extrabold tracking-tight leading-none text-white">
+                    POINT <span class="text-indigo-400">//</span> QUEST
+                  </div>
+                  <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Habit &amp; To-Do Engine</p>
                 </div>
               </div>
 
-              <div class="relative flex items-center gap-2 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-lg shadow-indigo-950/40 shrink-0">
-                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden md:inline">Balance:</span>
+              <div class="relative flex items-center gap-2 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-1.5 shadow-lg shadow-indigo-950/40 shrink-0">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden lg:inline">Balance:</span>
                 <div class="flex items-baseline gap-1">
                   <span id="pq-liveBalance" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">0</span>
                   <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-indigo-400">PTS</span>
@@ -638,7 +650,7 @@
               </div>
 
               <div class="flex items-center gap-1 sm:gap-2 bg-slate-900/90 border border-slate-800/80 rounded-xl px-2 py-1.5 sm:px-3 text-[10px] sm:text-xs shrink-0 whitespace-nowrap">
-                <span class="text-slate-400 font-medium hidden sm:inline">Today:</span>
+                <span class="text-slate-400 font-medium">Today:</span>
                 <span id="pq-todayEarned" class="font-bold text-emerald-400">+0</span>
                 <span class="text-slate-700">/</span>
                 <span id="pq-todayLost" class="font-bold text-rose-400">-0</span>
@@ -707,7 +719,7 @@
                       Positive Habits
                     </button>
                     <button id="pq-tabNegBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
-                      - Penalties
+                      Outstanding To-Dos
                     </button>
                   </div>
                 </div>
@@ -755,16 +767,16 @@
               </div>
             </div>
 
-            <!-- Outstanding To-Dos Column -->
+            <!-- Negative Habits / Outstanding To-Dos Column -->
             <div id="pq-negativeColumn" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/25">
               <div>
                 <div id="pq-negativeColumnHeader" class="pq-subsection-sticky-header mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">✓</div>
+                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">−</div>
                       <div>
                         <h2 class="text-sm font-bold text-white leading-tight">Outstanding To-Dos</h2>
-                        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Complete before daily refresh or lose pts</p>
+                        <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Tap to complete; uncompleted deduct on daily refresh</p>
                       </div>
                     </div>
                     <button
@@ -781,7 +793,7 @@
                       Positive Habits
                     </button>
                     <button id="pq-tabNegBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition">
-                      - Penalties
+                      Outstanding To-Dos
                     </button>
                   </div>
                 </div>
@@ -791,32 +803,32 @@
                     <input
                       type="text"
                       id="pq-negIconInput"
-                      value="📌"
+                      value="⚠️"
                       maxlength="8"
-                      title="To-Do emoji"
+                      title="To-do emoji"
                       class="w-12 text-center bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-rose-500 shrink-0"
                     />
                     <input
                       type="text"
                       id="pq-negTitleInput"
-                      placeholder="To-Do title (e.g., Pay credit card bill)"
+                      placeholder="To-do title (e.g., Pay electric bill)"
                       required
                       class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                     />
                     <input
                       type="number"
                       id="pq-negPointsInput"
-                      placeholder="Penalty (0+)"
+                      placeholder="Daily deduct (e.g. 15 or 0)"
                       min="0"
                       max="1000"
                       required
-                      class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
+                      class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                     />
                   </div>
                   <input
                     type="text"
                     id="pq-negSubtextInput"
-                    placeholder="Optional subtext / deadline note"
+                    placeholder="Optional subtext / note"
                     class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                   />
                   <div class="flex justify-end gap-2">
@@ -986,11 +998,7 @@
 
       <!-- Settings / Schedule / Backup / Export / Import / Reset Modal -->
       <div id="pq-backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div
-          id="pq-backupModalScrollBox"
-          tabindex="-1"
-          class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6 focus:outline-none"
-        >
+        <div id="pq-backupModalScrollBox" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Settings, Schedule &amp; Data</h3>
             <button id="pq-closeBackupBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
@@ -2945,16 +2953,16 @@
           hasRefreshedOnce: false
         },
         habits: [
-          { id: 'h1', icon: '💧', title: 'Water Bottle', points: 5, type: 'positive', dailyLimit: 5, subtext: '', order: 0 },
-          { id: 'h2', icon: '🦿', title: 'Morning Mobility', points: 10, type: 'positive', dailyLimit: 1, subtext: '', order: 1 },
-          { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 2 },
-          { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 3 },
-          { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 4 },
-          { id: 'h4', icon: '🚿', title: 'Shower', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 5 },
-          { id: 'h6', icon: '💪', title: 'Half-assed Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: '', order: 6 },
-          { id: 'h5', icon: '💪', title: 'Full-assed Lift', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: '', order: 7 },
-          { id: 'h_meal', icon: '🍽️', title: 'Meal Prep', points: 20, type: 'positive', dailyLimit: 1, subtext: '', order: 8 },
-          { id: 'h_clean', icon: '🧹', title: 'Clean House', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 9 },
+          { id: 'h2', icon: '🦿', title: 'Morning Mobility', points: 10, type: 'positive', dailyLimit: 1, subtext: '', order: 0 },
+          { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 1 },
+          { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 2 },
+          { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 3 },
+          { id: 'h1', icon: '💧', title: 'Water Bottle', points: 5, type: 'positive', dailyLimit: 5, subtext: '', order: 4 },
+          { id: 'h5', icon: '💪', title: 'Lift', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Full-assed', order: 5 },
+          { id: 'h6', icon: '💪', title: 'Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Half-assed', order: 6 },
+          { id: 'h_meal', icon: '🍽️', title: 'Meal Prep', points: 20, type: 'positive', dailyLimit: 1, subtext: '', order: 7 },
+          { id: 'h_clean', icon: '🧹', title: 'Clean House', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 8 },
+          { id: 'h4', icon: '🚿', title: 'Shower', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 9 },
           { id: 'h11', icon: '📚', title: 'Balcony Read', points: 25, type: 'positive', dailyLimit: 1, groupId: 'grp_mind', subtext: '30+ mins', order: 10 },
           { id: 'h_lang', icon: '🗣️', title: 'Language Practice', points: 50, type: 'positive', dailyLimit: 1, groupId: 'grp_mind', subtext: '30+ mins', order: 11 },
           { id: 'h7', icon: '🏊', title: 'Swim', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_endurance_grind', subtext: '', order: 12 },
@@ -2968,10 +2976,10 @@
           { id: 'h14', icon: '🚴', title: 'Demo Forest', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 20 },
           { id: 'h_mtb', icon: '🚵', title: 'Mountain Bike', points: 40, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 21 },
           { id: 'h_ski', icon: '⛷️', title: 'Ski', points: 50, type: 'positive', dailyLimit: 1, groupId: 'grp_outdoors', subtext: '', order: 22 },
-          { id: 'h15', icon: '⏰', title: 'Fix Morning Routine', points: 10, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Daily penalty if left undone', order: 23 },
-          { id: 'h16', icon: '🛋️', title: 'Get Workout In', points: 20, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Daily penalty if left undone', order: 24 },
-          { id: 'h17', icon: '📱', title: 'Keep Screen Time Under 1 hr', points: 15, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Daily penalty if left undone', order: 25 },
-          { id: 'h18', icon: '🍔', title: 'Stick to Clean Meal Plan', points: 10, type: 'negative', dailyLimit: 1, completed: false, subtext: 'Daily penalty if left undone', order: 26 }
+          { id: 'h15', icon: '⏰', title: 'Hit Snooze / Woke Up Late', points: 10, type: 'negative', dailyLimit: 1, subtext: '', completed: false, order: 23 },
+          { id: 'h16', icon: '🛋️', title: 'Skipped Workout', points: 20, type: 'negative', dailyLimit: 1, subtext: '', completed: false, order: 24 },
+          { id: 'h17', icon: '📱', title: 'Doomscrolled > 1 hr', points: 15, type: 'negative', dailyLimit: 1, subtext: '', completed: false, order: 25 },
+          { id: 'h18', icon: '🍔', title: 'Junk Food / Impulse Spend', points: 10, type: 'negative', dailyLimit: 1, subtext: '', completed: false, order: 26 }
         ],
         rewards: [
           { id: 'r1', title: '1 Hour Video Games', cost: 25, icon: '🎮' }
@@ -3368,24 +3376,23 @@
             timestamp: eventDateObj.toISOString()
           });
         }
-      }
 
-      function applyOutstandingTodoPenalties(eventDateObj) {
-        const activeTodos = appState.habits.filter((h) => h.type === 'negative' && !h.completed);
-        activeTodos.forEach((todo, index) => {
-          const penaltyAmt = Math.abs(Number(todo.points) || 0);
-          if (penaltyAmt > 0) {
-            const delta = -penaltyAmt;
-            const displayTitle = todo.icon ? `${todo.icon} ${todo.title}` : todo.title;
-            appState.balance += delta;
-            appState.logs.unshift({
-              id: 'log_todo_pen_' + eventDateObj.getTime() + '_' + index + '_' + Math.random().toString(36).slice(2, 5),
-              habitId: todo.id,
-              title: `Overdue To-Do: ${displayTitle}`,
-              delta,
-              category: 'negative',
-              timestamp: eventDateObj.toISOString()
-            });
+        // Apply negative penalty for any remaining uncompleted to-dos on daily refresh
+        appState.habits.forEach((h) => {
+          if (h.type === 'negative' && !h.completed) {
+            const penalty = Math.abs(Number(h.points) || 0);
+            if (penalty > 0) {
+              const displayTitle = h.icon ? `${h.icon} ${h.title}` : h.title;
+              appState.balance -= penalty;
+              appState.logs.unshift({
+                id: 'log_todo_pen_' + h.id + '_' + eventDateObj.getTime() + '_' + Math.random().toString(36).slice(2, 5),
+                habitId: h.id,
+                title: `Overdue To-Do: ${displayTitle}`,
+                delta: -penalty,
+                category: 'negative',
+                timestamp: eventDateObj.toISOString()
+              });
+            }
           }
         });
       }
@@ -3505,14 +3512,17 @@
           : allTodos.filter((h) => !h.completed);
 
         const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
-          const ptsNum = Math.abs(Number(h.points) || 0);
-          const isZeroPts = ptsNum === 0;
+        const negatives = isEditingHabits
+          ? appState.habits.filter((h) => h.type === 'negative')
+          : appState.habits.filter((h) => h.type === 'negative' && !h.completed);
+
+        const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
+          const isZeroPts = Number(h.points) === 0;
           const accentBadge = isZeroPts
             ? 'bg-slate-800 text-slate-400'
             : isPositive
             ? 'bg-emerald-500/15 text-emerald-300'
             : 'bg-rose-500/15 text-rose-300';
-
           const groupCornerClass = inGroup
             ? (groupPos === 'only' ? 'rounded-2xl' : groupPos === 'first' ? 'rounded-t-2xl' : groupPos === 'last' ? 'rounded-b-2xl' : '')
             : 'rounded-xl';
@@ -3520,17 +3530,15 @@
             ? (isPositive
                 ? `${groupCornerClass} hover:bg-emerald-950/35 hover:ring-1 hover:ring-inset hover:ring-emerald-500/50`
                 : `${groupCornerClass} hover:bg-rose-950/35 hover:ring-1 hover:ring-inset hover:ring-rose-500/50`)
-            : isPositive
-            ? 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl'
-            : 'bg-slate-950 border border-rose-500/35 hover:bg-rose-950/25 hover:border-rose-500/55 rounded-xl';
+            : 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl';
 
           const maxLimit = getEffectiveDailyLimit(h);
           const completedCount = isPositive ? getCompletedPositiveCountToday(h.id) : 0;
           const remainingCount = Math.max(0, maxLimit - completedCount);
           const showProgress = isPositive && !h.groupId && maxLimit > 1;
           const showSubtext = Boolean(h.subtext) && !showProgress;
-          const emojiChar = h.icon || (isPositive ? '✨' : '📌');
-          const isCompletedTodo = !isPositive && Boolean(h.completed);
+          const emojiChar = h.icon || (isPositive ? '✨' : '⚠️');
+          const isTodoCompleted = !isPositive && Boolean(h.completed);
 
           if (isEditingHabits) {
             const isBeingEditingThis = editingHabitId === h.id;
@@ -3553,7 +3561,7 @@
                       : isPairingCandidate
                       ? 'border-dashed border-indigo-400/70 hover:bg-indigo-950/30 cursor-pointer'
                       : 'hover:border-indigo-400 hover:ring-1 hover:ring-indigo-500/40 cursor-pointer'
-                  } ${isCompletedTodo ? 'opacity-65' : ''} transition-all"
+                  } transition-all"
                 >
                   <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="flex flex-col gap-0.5 shrink-0" data-pq-stop-prop="1">
@@ -3587,31 +3595,30 @@
 
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="text-xs sm:text-sm font-medium ${isCompletedTodo ? 'line-through text-slate-400' : 'text-slate-200'} truncate block">${escapeHtml(h.title)}</span>
-                        ${isCompletedTodo ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold shrink-0">Done</span>' : ''}
+                        <span class="text-xs sm:text-sm font-medium ${isTodoCompleted ? 'line-through text-slate-400' : 'text-slate-200'} truncate">${escapeHtml(h.title)}</span>
+                        ${isTodoCompleted ? '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-semibold shrink-0">Done</span>' : ''}
                       </div>
                       ${showProgress ? `
                         <span class="text-[11px] text-slate-400 block mt-0.5">
                           Remaining today: <span class="text-indigo-400 font-semibold">${remainingCount} / ${maxLimit}</span>
                         </span>
-                      ` : showSubtext ? `
+                      ` : (showSubtext ? `
                         <span class="text-[11px] text-slate-400 block truncate mt-0.5">${escapeHtml(h.subtext)}</span>
-                      ` : ''}
+                      ` : '')}
                     </div>
                   </div>
 
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${!isPositive && isCompletedTodo ? `
+                    ${!isPositive && isTodoCompleted ? `
                       <button
                         type="button"
                         data-pq-restore-todo="${h.id}"
-                        title="Restore this To-Do to the active list"
-                        class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition cursor-pointer"
+                        data-pq-stop-prop="1"
+                        class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition cursor-pointer"
                       >
                         Restore
                       </button>
                     ` : ''}
-
                     ${isPositive && showLinkButton ? (
                       h.groupId ? `
                         <button
@@ -3635,7 +3642,7 @@
                     ) : ''}
 
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${accentBadge}">
-                      ${isZeroPts ? '0 pts' : `${isPositive ? '+' : '-'}${ptsNum} pts`}
+                      ${isZeroPts ? '0 pts' : (isPositive ? `+${h.points} pts` : `-${h.points} pts`)}
                     </span>
                   </div>
                 </div>
@@ -3738,9 +3745,6 @@
               class="group flex items-center justify-between px-4 min-h-[64px] py-2 ${cardBg} transition-all active:scale-[0.985] cursor-pointer select-none"
             >
               <div class="flex items-center gap-3 min-w-0 pr-2 flex-1">
-                ${!isPositive ? `
-                  <span class="w-5 h-5 rounded-md border border-slate-600 group-hover:border-emerald-400 group-hover:bg-emerald-500/15 flex items-center justify-center text-transparent group-hover:text-emerald-300 text-xs font-bold transition shrink-0">✓</span>
-                ` : ''}
                 <span class="text-2xl sm:text-[28px] leading-none shrink-0 select-none" aria-hidden="true">${escapeHtml(emojiChar)}</span>
 
                 <div class="min-w-0 flex-1">
@@ -3764,7 +3768,7 @@
               </div>
 
               <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${accentBadge} shrink-0">
-                ${isZeroPts ? '0 pts' : `${isPositive ? '+' : '-'}${ptsNum} pts`}
+                ${isZeroPts ? '0 pts' : (isPositive ? `+${h.points} pts` : `-${h.points} pts`)}
               </span>
             </div>
           `;
@@ -3823,11 +3827,11 @@
           posContainer.innerHTML = renderedPos.join('');
         }
 
-        if (visibleTodos.length === 0) {
-          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">All to-dos cleared! No daily penalties pending. ✨</p>';
+        if (negatives.length === 0) {
+          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No outstanding to-dos! 🎉</p>';
         } else {
-          negContainer.innerHTML = visibleTodos
-            .map((h, idx) => renderHabitCard(h, idx, visibleTodos.length, false, false))
+          negContainer.innerHTML = negatives
+            .map((h, idx) => renderHabitCard(h, idx, negatives.length, false, false))
             .join('');
         }
       }
@@ -3998,48 +4002,42 @@
         container.innerHTML = groupKeys.map((groupKey, gIdx) => {
           const logsInGroup = groups[groupKey];
           const logsHtml = logsInGroup.map((log) => {
-            const isZero = log.delta === 0;
-            const isPos = log.delta > 0;
-            const isRedeem = log.category === 'redeem';
-            const badgeClass = isZero
-              ? 'bg-slate-800 text-slate-400'
-              : isPos
-              ? 'bg-emerald-500/15 text-emerald-300'
-              : isRedeem
-              ? 'bg-amber-500/15 text-amber-300'
-              : 'bg-rose-500/15 text-rose-300';
+          const deltaVal = Number(log.delta) || 0;
+          const isZero = deltaVal === 0;
+          const isPos = deltaVal > 0;
+          const isRedeem = log.category === 'redeem';
+          const badgeClass = isZero
+            ? 'bg-slate-800 text-slate-400'
+            : isPos
+            ? 'bg-emerald-500/15 text-emerald-300'
+            : isRedeem
+            ? 'bg-amber-500/15 text-amber-300'
+            : 'bg-rose-500/15 text-rose-300';
 
-            const dotClass = isZero
-              ? 'bg-slate-500'
-              : isPos
-              ? 'bg-emerald-400'
-              : isRedeem
-              ? 'bg-amber-400'
-              : 'bg-rose-400';
+          const dotClass = isZero ? 'bg-slate-500' : isPos ? 'bg-emerald-400' : isRedeem ? 'bg-amber-400' : 'bg-rose-400';
+          const timeLabel = formatTimestampTimeOnly(log.timestamp);
+          const isSelected = selectedLogId === log.id;
 
-            const timeLabel = formatTimestampTimeOnly(log.timestamp);
-            const isSelected = selectedLogId === log.id;
-
-            return `
-              <div
-                data-pq-select-log="${log.id}"
-                class="group flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border ${
-                  isSelected ? 'border-indigo-500 ring-1 ring-indigo-500/30 bg-slate-900' : 'border-slate-800/80 hover:border-slate-700'
-                } transition cursor-pointer select-none"
-              >
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
-                  <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(log.title)}</p>
-                    <p class="text-[10px] text-slate-500">${timeLabel}</p>
-                  </div>
+          return `
+            <div
+              data-pq-select-log="${log.id}"
+              class="group flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border ${
+                isSelected ? 'border-indigo-500 ring-1 ring-indigo-500/30 bg-slate-900' : 'border-slate-800/80 hover:border-slate-700'
+              } transition cursor-pointer select-none"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(log.title)}</p>
+                  <p class="text-[10px] text-slate-500">${timeLabel}</p>
                 </div>
+              </div>
 
-                <div class="flex items-center gap-2.5 shrink-0 ml-2">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeClass}">
-                    ${isPos ? '+' : ''}${log.delta} pts
-                  </span>
-                  ${isSelected ? `
+              <div class="flex items-center gap-2.5 shrink-0 ml-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeClass}">
+                  ${isZero ? '0 pts' : (isPos ? `+${deltaVal} pts` : `${deltaVal} pts`)}
+                </span>
+                ${isSelected ? `
                     <button
                       type="button"
                       data-pq-remove-log="${log.id}"
@@ -4091,23 +4089,21 @@
         const isPositive = habit.type === 'positive';
         const displayTitle = habit.icon ? `${habit.icon} ${habit.title}` : habit.title;
 
-        // If it's an Outstanding To-Do (type === 'negative'), clicking checks it off & removes it from active list
         if (!isPositive) {
-          if (habit.completed) return;
           habit.completed = true;
           appState.logs.unshift({
-            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            id: 'log_todo_done_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             habitId: habit.id,
-            todoCompletedId: habit.id,
+            todoId: habit.id,
             title: `Completed To-Do: ${displayTitle}`,
             delta: 0,
-            category: 'todo_done',
+            category: 'todo',
             timestamp: new Date().toISOString()
           });
           selectedLogId = null;
           saveState();
           renderAll();
-          showToast(`Cleared To-Do: ${displayTitle} (avoided -${Math.abs(habit.points)} pts)`, 'success');
+          showToast(`Completed to-do "${displayTitle}"`, 'success');
           return;
         }
 
@@ -4456,10 +4452,10 @@
       }
 
       function openBackupModal() {
+        resetConfirmButtonState();
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
-        resetConfirmButtonState();
         document.getElementById('pq-resetTimeInput').value = appState.resetConfig.time || '07:00';
         document.getElementById('pq-scheduledTitleInput').value = appState.resetConfig.scheduledTitle || '';
         document.getElementById('pq-scheduledPointsInput').value = appState.resetConfig.scheduledPoints ?? -50;
@@ -4471,12 +4467,10 @@
         const scrollBox = document.getElementById('pq-backupModalScrollBox');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        if (scrollBox) {
-          scrollBox.scrollTop = 0;
-          window.requestAnimationFrame(() => {
-            scrollBox.scrollTop = 0;
-          });
-        }
+        if (scrollBox) scrollBox.scrollTop = 0;
+        window.requestAnimationFrame(() => {
+          if (scrollBox) scrollBox.scrollTop = 0;
+        });
       }
 
       function closeBackupModal() {
@@ -4545,10 +4539,11 @@
       document.getElementById('pq-undoLastBtn').addEventListener('click', () => {
         if (appState.logs.length === 0) return;
         const last = appState.logs.shift();
-        appState.balance -= last.delta;
-        if (last.todoCompletedId) {
-          const todo = appState.habits.find((h) => h.id === last.todoCompletedId);
-          if (todo) todo.completed = false;
+        if (last.category === 'todo' && last.todoId) {
+          const restoredTodo = appState.habits.find((h) => h.id === last.todoId && h.type === 'negative');
+          if (restoredTodo) restoredTodo.completed = false;
+        } else {
+          appState.balance -= last.delta;
         }
         selectedLogId = null;
         saveState();
@@ -4658,9 +4653,18 @@
 
       // Delegated events for Positive Habits & Outstanding To-Dos
       document.getElementById('pq-habitsSection').addEventListener('click', (event) => {
-        const triggerCard = event.target.closest('[data-pq-trigger-habit]');
-        if (triggerCard) {
-          triggerHabit(triggerCard.dataset.pqTriggerHabit);
+        if (event.target.closest('[data-pq-stop-prop="1"]')) return;
+
+        const restoreTodoBtn = event.target.closest('[data-pq-restore-todo]');
+        if (restoreTodoBtn) {
+          event.stopPropagation();
+          const todoItem = appState.habits.find((h) => h.id === restoreTodoBtn.dataset.pqRestoreTodo && h.type === 'negative');
+          if (todoItem) {
+            todoItem.completed = false;
+            saveState();
+            preserveScroll(() => renderHabits());
+            showToast(`Restored to-do "${todoItem.title}"`, 'info');
+          }
           return;
         }
 
@@ -4862,31 +4866,55 @@
         const removeBtn = event.target.closest('[data-pq-remove-log]');
         if (removeBtn) {
           event.stopPropagation();
-          const lid = removeBtn.dataset.pqRemoveLog;
-          const idx = appState.logs.findIndex((l) => l.id === lid);
-          if (idx !== -1) {
-            const removed = appState.logs[idx];
+          const logId = removeBtn.dataset.pqRemoveLog;
+          const idx = appState.logs.findIndex((l) => l.id === logId);
+          if (idx === -1) return;
+          const removed = appState.logs.splice(idx, 1)[0];
+          if (removed.category === 'todo' && removed.todoId) {
+            const restoredTodo = appState.habits.find((h) => h.id === removed.todoId && h.type === 'negative');
+            if (restoredTodo) restoredTodo.completed = false;
+          } else {
             appState.balance -= removed.delta;
-            if (removed.todoCompletedId) {
-              const todo = appState.habits.find((h) => h.id === removed.todoCompletedId);
-              if (todo) todo.completed = false;
-            }
-            appState.logs.splice(idx, 1);
-            if (selectedLogId === lid) selectedLogId = null;
-            saveState();
-            renderAll();
-            if (removed.delta !== 0) animateBalanceChange(-removed.delta);
-            showToast(`Removed entry "${removed.title}"`, 'info');
           }
+          selectedLogId = null;
+          saveState();
+          renderAll();
+          if (removed.delta !== 0) animateBalanceChange(-removed.delta);
+          showToast(`Reverted "${removed.title}"`, 'info');
           return;
         }
 
         const logRow = event.target.closest('[data-pq-select-log]');
-        if (logRow) {
-          const lid = logRow.dataset.pqSelectLog;
-          selectedLogId = selectedLogId === lid ? null : lid;
-          preserveScroll(() => renderLogs());
-        }
+        if (!logRow) return;
+        const logId = logRow.dataset.pqSelectLog;
+        preserveScroll(() => {
+          selectedLogId = selectedLogId === logId ? null : logId;
+          renderLogs();
+        });
+      });
+
+      document.getElementById('pq-saveScheduleBtn').addEventListener('click', () => {
+        const timeInput = document.getElementById('pq-resetTimeInput');
+        const titleInput = document.getElementById('pq-scheduledTitleInput');
+        const pointsInput = document.getElementById('pq-scheduledPointsInput');
+
+        const rawTime = (timeInput && timeInput.value) ? timeInput.value : '07:00';
+        const rawPoints = parseInt(pointsInput && pointsInput.value, 10);
+        const schedPoints = Number.isNaN(rawPoints) ? 0 : rawPoints;
+        const schedTitle = (titleInput && titleInput.value.trim()) ? titleInput.value.trim() : 'Scheduled Daily Adjustment';
+
+        const nowMs = Date.now();
+        appState.resetConfig.time = rawTime;
+        appState.resetConfig.scheduledTitle = schedTitle;
+        appState.resetConfig.scheduledPoints = schedPoints;
+        appState.resetConfig.nextScheduledRefreshDate = new Date(
+          computeNextResetMs(rawTime, appState.resetConfig, nowMs)
+        ).toISOString();
+
+        saveState();
+        closeBackupModal();
+        renderAll();
+        showToast(`Schedule saved (${rawTime} UTC). Next refresh updated.`, 'success');
       });
 
       // Settings / Schedule / Backup / Reset controls
