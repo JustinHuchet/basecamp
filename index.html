@@ -3407,7 +3407,6 @@
         config.hasRefreshedOnce = true;
 
         applyScheduledAdjustment(cycleDate);
-        applyOutstandingTodoPenalties(cycleDate);
 
         config.nextScheduledRefreshDate = new Date(
           computeNextRefreshMsForTime(config.time || '07:00', cycleTimeMs + DAY_MS - 1, cycleTimeMs + DAY_MS)
@@ -3510,11 +3509,6 @@
         const visibleTodos = isEditingHabits
           ? allTodos
           : allTodos.filter((h) => !h.completed);
-
-        const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
-        const negatives = isEditingHabits
-          ? appState.habits.filter((h) => h.type === 'negative')
-          : appState.habits.filter((h) => h.type === 'negative' && !h.completed);
 
         const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
           const isZeroPts = Number(h.points) === 0;
@@ -3827,11 +3821,11 @@
           posContainer.innerHTML = renderedPos.join('');
         }
 
-        if (negatives.length === 0) {
+        if (visibleTodos.length === 0) {
           negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No outstanding to-dos! 🎉</p>';
         } else {
-          negContainer.innerHTML = negatives
-            .map((h, idx) => renderHabitCard(h, idx, negatives.length, false, false))
+          negContainer.innerHTML = visibleTodos
+            .map((h, idx) => renderHabitCard(h, idx, visibleTodos.length, false, false))
             .join('');
         }
       }
@@ -4654,19 +4648,6 @@
       // Delegated events for Positive Habits & Outstanding To-Dos
       document.getElementById('pq-habitsSection').addEventListener('click', (event) => {
         if (event.target.closest('[data-pq-stop-prop="1"]')) return;
-
-        const restoreTodoBtn = event.target.closest('[data-pq-restore-todo]');
-        if (restoreTodoBtn) {
-          event.stopPropagation();
-          const todoItem = appState.habits.find((h) => h.id === restoreTodoBtn.dataset.pqRestoreTodo && h.type === 'negative');
-          if (todoItem) {
-            todoItem.completed = false;
-            saveState();
-            preserveScroll(() => renderHabits());
-            showToast(`Restored to-do "${todoItem.title}"`, 'info');
-          }
-          return;
-        }
 
         const moveBtn = event.target.closest('[data-pq-move-id]');
         if (moveBtn) {
