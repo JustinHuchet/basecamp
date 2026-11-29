@@ -191,6 +191,58 @@
       animation: pqFloatUpFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    @keyframes pqHabitConfirmShrinkPos {
+      0% {
+        transform: scale(1);
+        background-color: rgba(16, 185, 129, 0.24);
+        box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.75), 0 0 18px rgba(16, 185, 129, 0.25);
+        opacity: 1;
+      }
+      45% {
+        transform: scale(0.975);
+        background-color: rgba(16, 185, 129, 0.16);
+        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(0.84);
+        background-color: rgba(16, 185, 129, 0.05);
+        box-shadow: none;
+        opacity: 0;
+      }
+    }
+
+    @keyframes pqHabitConfirmShrinkTodo {
+      0% {
+        transform: scale(1);
+        background-color: rgba(244, 63, 94, 0.24);
+        box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.75), 0 0 18px rgba(244, 63, 94, 0.25);
+        opacity: 1;
+      }
+      45% {
+        transform: scale(0.975);
+        background-color: rgba(244, 63, 94, 0.16);
+        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.45);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(0.84);
+        background-color: rgba(244, 63, 94, 0.05);
+        box-shadow: none;
+        opacity: 0;
+      }
+    }
+
+    .pq-habit-exit-pos {
+      animation: pqHabitConfirmShrinkPos 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    .pq-habit-exit-todo {
+      animation: pqHabitConfirmShrinkTodo 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
     @keyframes pqSlideInToast {
       from { opacity: 0; transform: translateY(16px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -3143,7 +3195,7 @@
       let resetArmTimer = null;
       let initialGapCaptured = false;
       let capturedGapPx = 16;
-
+      const animatingHabitIds = new Set();
       function saveState() {
         appState.habits = appState.habits.map((h, index) => ({
           ...h,
@@ -3497,6 +3549,7 @@
         const positives = isEditingHabits
           ? allPositives
           : allPositives.filter((h) => {
+              if (animatingHabitIds.has(h.id)) return true;
               if (h.groupId) {
                 const groupMems = allPositives.filter((x) => x.groupId === h.groupId);
                 const anyGroupCompleted = groupMems.some((gm) => getCompletedPositiveCountToday(gm.id) >= getEffectiveDailyLimit(gm));
@@ -3508,7 +3561,7 @@
         const allTodos = appState.habits.filter((h) => h.type === 'negative');
         const visibleTodos = isEditingHabits
           ? allTodos
-          : allTodos.filter((h) => !h.completed);
+          : allTodos.filter((h) => !h.completed || animatingHabitIds.has(h.id));
 
         const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
           const isZeroPts = Number(h.points) === 0;
@@ -3524,15 +3577,14 @@
             ? (isPositive
                 ? `${groupCornerClass} hover:bg-emerald-950/35 hover:ring-1 hover:ring-inset hover:ring-emerald-500/50`
                 : `${groupCornerClass} hover:bg-rose-950/35 hover:ring-1 hover:ring-inset hover:ring-rose-500/50`)
-            : 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl';
+            : (isPositive
+                ? 'bg-slate-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl'
+                : 'bg-slate-950 border border-indigo-500/40 hover:bg-rose-950/35 hover:border-rose-500/50 rounded-xl');
 
-          const maxLimit = getEffectiveDailyLimit(h);
-          const completedCount = isPositive ? getCompletedPositiveCountToday(h.id) : 0;
-          const remainingCount = Math.max(0, maxLimit - completedCount);
-          const showProgress = isPositive && !h.groupId && maxLimit > 1;
-          const showSubtext = Boolean(h.subtext) && !showProgress;
-          const emojiChar = h.icon || (isPositive ? '✨' : '⚠️');
-          const isTodoCompleted = !isPositive && Boolean(h.completed);
+          const isAnimatingExit = !isEditingHabits && animatingHabitIds.has(h.id);
+          const exitAnimClass = isAnimatingExit
+            ? (isPositive ? 'pq-habit-exit-pos' : 'pq-habit-exit-todo')
+            : '';
 
           if (isEditingHabits) {
             const isBeingEditingThis = editingHabitId === h.id;
@@ -3736,7 +3788,7 @@
           return `
             <div
               data-pq-trigger-habit="${h.id}"
-              class="group flex items-center justify-between px-4 min-h-[64px] py-2 ${cardBg} transition-all active:scale-[0.985] cursor-pointer select-none"
+              class="group flex items-center justify-between px-4 min-h-[64px] py-2 ${cardBg} ${exitAnimClass} transition-colors duration-200 cursor-pointer select-none"
             >
               <div class="flex items-center gap-3 min-w-0 pr-2 flex-1">
                 <span class="text-2xl sm:text-[28px] leading-none shrink-0 select-none" aria-hidden="true">${escapeHtml(emojiChar)}</span>
@@ -4077,6 +4129,7 @@
 
       function triggerHabit(habitId) {
         checkResetRollover();
+        if (animatingHabitIds.has(habitId)) return;
         const habit = appState.habits.find((h) => h.id === habitId);
         if (!habit) return;
 
@@ -4084,20 +4137,26 @@
         const displayTitle = habit.icon ? `${habit.icon} ${habit.title}` : habit.title;
 
         if (!isPositive) {
-          habit.completed = true;
-          appState.logs.unshift({
-            id: 'log_todo_done_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            habitId: habit.id,
-            todoId: habit.id,
-            title: `Completed To-Do: ${displayTitle}`,
-            delta: 0,
-            category: 'todo',
-            timestamp: new Date().toISOString()
-          });
-          selectedLogId = null;
-          saveState();
-          renderAll();
-          showToast(`Completed to-do "${displayTitle}"`, 'success');
+          animatingHabitIds.add(habit.id);
+          preserveScroll(() => renderHabits());
+
+          window.setTimeout(() => {
+            animatingHabitIds.delete(habit.id);
+            habit.completed = true;
+            appState.logs.unshift({
+              id: 'log_todo_done_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              habitId: habit.id,
+              todoId: habit.id,
+              title: `Completed To-Do: ${displayTitle}`,
+              delta: 0,
+              category: 'todo',
+              timestamp: new Date().toISOString()
+            });
+            selectedLogId = null;
+            saveState();
+            renderAll();
+            showToast(`Completed to-do "${displayTitle}"`, 'success');
+          }, 420);
           return;
         }
 
@@ -4130,274 +4189,31 @@
 
         selectedLogId = null;
         saveState();
-        renderAll();
-        animateBalanceChange(delta);
-        showToast(`+${delta} pts — ${displayTitle}`, 'success');
-      }
 
-      function redeemReward(rewardId, btnEl = null) {
-        checkResetRollover();
-        const reward = appState.rewards.find((r) => r.id === rewardId);
-        if (!reward) return;
+        const willDisappearAfterLog = habit.groupId
+          ? true
+          : (getCompletedPositiveCountToday(habit.id) >= getEffectiveDailyLimit(habit));
 
-        if (appState.balance < reward.cost) {
-          showToast(`Need ${reward.cost - appState.balance} more pts for "${reward.title}"`, 'info');
-          return;
-        }
-
-        appState.balance -= reward.cost;
-        const emojiPrefix = reward.icon ? `${reward.icon} ` : '';
-        appState.logs.unshift({
-          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title: `Redeemed: ${emojiPrefix}${reward.title}`,
-          delta: -reward.cost,
-          category: 'redeem',
-          timestamp: new Date().toISOString()
-        });
-
-        selectedLogId = null;
-        saveState();
-        renderAll();
-        animateBalanceChange(-reward.cost);
-        triggerRewardCelebration(rewardId, btnEl);
-        showToast(`Enjoy! Redeemed "${emojiPrefix}${reward.title}" (-${reward.cost} pts)`, 'reward');
-      }
-
-      function toggleForm(formId) {
-        preserveScroll(() => {
-          const el = document.getElementById(formId);
-          if (!el) return;
-          el.classList.toggle('hidden');
-          const inputs = el.querySelectorAll('input');
-          const targetInput = inputs.length > 1 ? inputs[1] : inputs[0];
-          if (targetInput && !el.classList.contains('hidden')) {
-            targetInput.focus({ preventScroll: true });
-          }
-          updateHeaderHeightOffset();
-        });
-      }
-
-      function toggleEditHabitsMode() {
-        preserveScroll(() => {
-          isEditingHabits = !isEditingHabits;
-          editingHabitId = null;
-          pairingHabitId = null;
-          editingRewardId = null;
-
-          const btn = document.getElementById('pq-toggleEditHabitsBtn');
-          const label = document.getElementById('pq-toggleEditHabitsLabel');
-          const addPosBtn = document.getElementById('pq-addPosBtn');
-          const addNegBtn = document.getElementById('pq-addNegBtn');
-          const posForm = document.getElementById('pq-positiveForm');
-          const negForm = document.getElementById('pq-negativeForm');
-          const rewardsSubtitle = document.getElementById('pq-rewardsSubtitle');
-          const addRewardBtnEl = document.getElementById('pq-addRewardBtnEl');
-          const rewardForm = document.getElementById('pq-rewardForm');
-
-          if (isEditingHabits) {
-            btn.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50 shadow-lg shadow-indigo-500/20 transition cursor-pointer whitespace-nowrap';
-            label.textContent = 'Done';
-            addPosBtn.classList.remove('hidden');
-            addNegBtn.classList.remove('hidden');
-            rewardsSubtitle.textContent = 'Click any reward to edit its details.';
-            addRewardBtnEl.classList.remove('hidden');
-          } else {
-            btn.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/90 transition cursor-pointer whitespace-nowrap';
-            label.textContent = 'Editor';
-            addPosBtn.classList.add('hidden');
-            addNegBtn.classList.add('hidden');
-            posForm.classList.add('hidden');
-            negForm.classList.add('hidden');
-            rewardsSubtitle.textContent = 'Cash in your hard-earned points for guilt-free fun.';
-            addRewardBtnEl.classList.add('hidden');
-            rewardForm.classList.add('hidden');
-          }
-
-          renderHabits();
-          renderRewards();
-          updateHeaderHeightOffset();
-        });
-      }
-
-      function moveHabitOrder(habitId, direction) {
-        if (document.activeElement) document.activeElement.blur();
-        const targetHabit = appState.habits.find((h) => h.id === habitId);
-        if (!targetHabit) return;
-
-        if (targetHabit.type === 'negative') {
-          const negatives = appState.habits.filter((h) => h.type === 'negative');
-          const pos = negatives.findIndex((h) => h.id === habitId);
-          const newPos = pos + direction;
-          if (newPos < 0 || newPos >= negatives.length) return;
-          const temp = negatives[pos];
-          negatives[pos] = negatives[newPos];
-          negatives[newPos] = temp;
-          appState.habits = [...appState.habits.filter((h) => h.type === 'positive'), ...negatives];
-          saveState();
-          preserveScroll(() => renderHabits());
-          return;
-        }
-
-        const positives = appState.habits.filter((h) => h.type === 'positive');
-        const blocks = [];
-        const processedGroups = new Set();
-
-        positives.forEach((h) => {
-          if (h.groupId) {
-            if (!processedGroups.has(h.groupId)) {
-              processedGroups.add(h.groupId);
-              blocks.push({ type: 'group', groupId: h.groupId, habits: positives.filter((x) => x.groupId === h.groupId) });
-            }
-          } else {
-            blocks.push({ type: 'single', habit: h });
-          }
-        });
-
-        let blockIdx = -1;
-        let habitIdxInGroup = -1;
-        blocks.forEach((b, bIdx) => {
-          if (b.type === 'single') {
-            if (b.habit.id === habitId) blockIdx = bIdx;
-          } else {
-            const gIdx = b.habits.findIndex((x) => x.id === habitId);
-            if (gIdx !== -1) {
-              blockIdx = bIdx;
-              habitIdxInGroup = gIdx;
-            }
-          }
-        });
-
-        if (blockIdx === -1) return;
-        const targetBlock = blocks[blockIdx];
-
-        if (targetBlock.type === 'group' && habitIdxInGroup !== -1) {
-          const newGroupPos = habitIdxInGroup + direction;
-          if (newGroupPos >= 0 && newGroupPos < targetBlock.habits.length) {
-            const temp = targetBlock.habits[habitIdxInGroup];
-            targetBlock.habits[habitIdxInGroup] = targetBlock.habits[newGroupPos];
-            targetBlock.habits[newGroupPos] = temp;
-          } else {
-            const newBlockIdx = blockIdx + direction;
-            if (newBlockIdx >= 0 && newBlockIdx < blocks.length) {
-              const temp = blocks[blockIdx];
-              blocks[blockIdx] = blocks[newBlockIdx];
-              blocks[newBlockIdx] = temp;
-            }
-          }
-        } else {
-          const newBlockIdx = blockIdx + direction;
-          if (newBlockIdx >= 0 && newBlockIdx < blocks.length) {
-            const temp = blocks[blockIdx];
-            blocks[blockIdx] = blocks[newBlockIdx];
-            blocks[newBlockIdx] = temp;
-          }
-        }
-
-        const newPositives = [];
-        blocks.forEach((b) => {
-          if (b.type === 'single') newPositives.push(b.habit);
-          else b.habits.forEach((h) => newPositives.push(h));
-        });
-
-        appState.habits = [...newPositives, ...appState.habits.filter((h) => h.type === 'negative')];
-        saveState();
-        preserveScroll(() => renderHabits());
-      }
-
-      function pairHabitsTogether(firstHabitId, secondHabitId) {
-        if (!firstHabitId || !secondHabitId || firstHabitId === secondHabitId) return;
-        const first = appState.habits.find((h) => h.id === firstHabitId && h.type === 'positive');
-        const second = appState.habits.find((h) => h.id === secondHabitId && h.type === 'positive');
-        if (!first || !second) return;
-
-        const targetGroupId = second.groupId || first.groupId || ('grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-        first.groupId = targetGroupId;
-        first.dailyLimit = 1;
-        second.groupId = targetGroupId;
-        second.dailyLimit = 1;
-        pairingHabitId = null;
-
-        const positives = appState.habits.filter((h) => h.type === 'positive');
-        const negatives = appState.habits.filter((h) => h.type === 'negative');
-        const reorderedPos = [];
-        const processed = new Set();
-
-        positives.forEach((h) => {
-          if (h.groupId) {
-            if (!processed.has(h.groupId)) {
-              processed.add(h.groupId);
-              positives.filter((x) => x.groupId === h.groupId).forEach((gm) => reorderedPos.push(gm));
-            }
-          } else {
-            reorderedPos.push(h);
-          }
-        });
-
-        appState.habits = [...reorderedPos, ...negatives];
-        saveState();
-        renderAll();
-        showToast(`Linked "${first.title}" & "${second.title}"!`, 'success');
-      }
-
-      function unlinkHabitGroup(habitId, unlinkAll = false) {
-        const target = appState.habits.find((h) => h.id === habitId);
-        if (!target || !target.groupId) return;
-        const gid = target.groupId;
-
-        if (unlinkAll) {
-          appState.habits.forEach((h) => {
-            if (h.groupId === gid) delete h.groupId;
+        if (willDisappearAfterLog) {
+          animatingHabitIds.add(habit.id);
+          preserveScroll(() => {
+            renderHeaderStats();
+            renderHabits();
+            renderRewards();
+            renderLogs();
+            updateHeaderHeightOffset();
           });
+          animateBalanceChange(delta);
+          showToast(`+${delta} pts — ${displayTitle}`, 'success');
+
+          window.setTimeout(() => {
+            animatingHabitIds.delete(habit.id);
+            renderAll();
+          }, 420);
         } else {
-          delete target.groupId;
-          const remaining = appState.habits.filter((h) => h.groupId === gid);
-          if (remaining.length < 2) {
-            remaining.forEach((h) => delete h.groupId);
-          }
-        }
-
-        pairingHabitId = null;
-        saveState();
-        renderAll();
-        showToast(unlinkAll ? 'Unlinked entire habit group.' : `Removed "${target.title}" from linked group.`, 'info');
-      }
-
-      function syncHabitColumnLayout() {
-        const posCol = document.getElementById('pq-positiveColumn');
-        const negCol = document.getElementById('pq-negativeColumn');
-        const tabPosBtn = document.getElementById('pq-tabPosBtn');
-        const tabNegBtn = document.getElementById('pq-tabNegBtn');
-        const tabPosBtn2 = document.getElementById('pq-tabPosBtn2');
-        const tabNegBtn2 = document.getElementById('pq-tabNegBtn2');
-        if (!posCol || !negCol) return;
-
-        const isDesktop = window.innerWidth >= 768;
-        if (isDesktop) {
-          posCol.classList.remove('hidden');
-          negCol.classList.remove('hidden');
-          posCol.style.removeProperty('display');
-          negCol.style.removeProperty('display');
-          return;
-        }
-
-        if (activeMobileHabitTab === 'positive') {
-          posCol.classList.remove('hidden');
-          negCol.classList.add('hidden');
-          posCol.style.removeProperty('display');
-          negCol.style.removeProperty('display');
-          if (tabPosBtn) tabPosBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition';
-          if (tabNegBtn) tabNegBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
-          if (tabPosBtn2) tabPosBtn2.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
-          if (tabNegBtn2) tabNegBtn2.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition';
-        } else {
-          negCol.classList.remove('hidden');
-          posCol.classList.add('hidden');
-          posCol.style.removeProperty('display');
-          negCol.style.removeProperty('display');
-          if (tabNegBtn) tabNegBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition';
-          if (tabPosBtn) tabPosBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
-          if (tabNegBtn2) tabNegBtn2.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition';
-          if (tabPosBtn2) tabPosBtn2.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
+          renderAll();
+          animateBalanceChange(delta);
+          showToast(`+${delta} pts — ${displayTitle}`, 'success');
         }
       }
 
@@ -4740,6 +4556,15 @@
           }
           editingHabitId = editingHabitId === hid ? null : hid;
           preserveScroll(() => renderHabits());
+          return;
+        }
+
+        if (!isEditingHabits) {
+          const triggerCard = event.target.closest('[data-pq-trigger-habit]');
+          if (triggerCard) {
+            event.stopPropagation();
+            triggerHabit(triggerCard.dataset.pqTriggerHabit);
+          }
         }
       });
 
