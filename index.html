@@ -2254,6 +2254,21 @@
       }
 
       ensureHistoryEntryIds();
+
+      function syncLiftEditorUI() {
+        const labelEl = document.getElementById('lift-toggle-editor-label');
+        const btnEl = document.getElementById('lift-toggle-editor-btn');
+        const newSplitWrapper = document.getElementById('lift-new-routine-wrapper');
+        const addExerciseBar = document.getElementById('lift-add-exercise-bar');
+
+        if (labelEl) {
+          labelEl.textContent = isLiftEditorMode ? 'Done' : 'Editor';
+        }
+        if (btnEl) {
+          btnEl.className = isLiftEditorMode
+            ? 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300/60 transition cursor-pointer whitespace-nowrap'
+            : 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap';
+        }
         if (newSplitWrapper) {
           newSplitWrapper.classList.toggle('hidden', !isLiftEditorMode);
           newSplitWrapper.classList.toggle('flex', isLiftEditorMode);
@@ -2476,7 +2491,25 @@
         });
       }
 
-      function renderWorkoutView() {
+      function scrollRotationToWorkout(workoutId, smooth = true) {
+        const pillsContainer = document.getElementById('lift-routine-pills-container');
+        if (!pillsContainer || !workoutId) return;
+
+        window.requestAnimationFrame(() => {
+          const targetPill = pillsContainer.querySelector(`[data-lift-select-workout="${workoutId}"]`);
+          if (!targetPill) return;
+          const containerRect = pillsContainer.getBoundingClientRect();
+          const pillRect = targetPill.getBoundingClientRect();
+          const targetScrollLeft =
+            pillsContainer.scrollLeft + (pillRect.left - containerRect.left) - 8;
+          pillsContainer.scrollTo({
+            left: Math.max(0, targetScrollLeft),
+            behavior: smooth ? 'smooth' : 'instant'
+          });
+        });
+      }
+
+      function renderWorkoutView(scrollTargetId = null) {
         syncLiftEditorUI();
 
         const activeWorkout = getActiveWorkout();
@@ -2519,7 +2552,11 @@
             </button>
           `;
         }).join('');
-        scrollRotationToUpNext();
+        if (scrollTargetId) {
+          scrollRotationToWorkout(scrollTargetId, true);
+        } else {
+          scrollRotationToUpNext();
+        }
 
         const listContainer = document.getElementById('lift-workout-exercises-list');
         if (activeWorkout.exercises.length === 0) {
@@ -3144,9 +3181,10 @@
       document.getElementById('lift-routine-pills-container').addEventListener('click', (event) => {
         const pill = event.target.closest('[data-lift-select-workout]');
         if (!pill) return;
-        appState.activeWorkoutId = pill.dataset.liftSelectWorkout;
+        const selectedId = pill.dataset.liftSelectWorkout;
+        appState.activeWorkoutId = selectedId;
         saveState();
-        renderWorkoutView();
+        renderWorkoutView(selectedId);
       });
 
       document.getElementById('lift-muscle-filter-chips').addEventListener('click', (event) => {
