@@ -843,7 +843,11 @@
                 <div id="pq-negativeColumnHeader" class="pq-subsection-sticky-header mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">−</div>
+                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
                       <div>
                         <h2 class="text-sm font-bold text-white leading-tight">Outstanding To-Dos</h2>
                         <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Tap to complete; uncompleted deduct on daily refresh</p>
@@ -3023,11 +3027,11 @@
           hasRefreshedOnce: false
         },
         habits: [
-          { id: 'h2', icon: '🦿', title: 'Morning Mobility', points: 10, type: 'positive', dailyLimit: 1, subtext: '', order: 0 },
-          { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 1 },
-          { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 2 },
-          { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 3 },
-          { id: 'h1', icon: '💧', title: 'Water Bottle', points: 5, type: 'positive', dailyLimit: 5, subtext: '', order: 4 },
+          { id: 'h1', icon: '💧', title: 'Water Bottle', points: 5, type: 'positive', dailyLimit: 5, subtext: '', order: 0 },
+          { id: 'h2', icon: '🦿', title: 'Morning Mobility', points: 10, type: 'positive', dailyLimit: 1, subtext: '', order: 1 },
+          { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 2 },
+          { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 3 },
+          { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 4 },
           { id: 'h5', icon: '💪', title: 'Lift', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Full-assed', order: 5 },
           { id: 'h6', icon: '💪', title: 'Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Half-assed', order: 6 },
           { id: 'h_meal', icon: '🍽️', title: 'Meal Prep', points: 20, type: 'positive', dailyLimit: 1, subtext: '', order: 7 },
