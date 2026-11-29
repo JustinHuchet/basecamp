@@ -250,13 +250,13 @@
     }
 
     .pq-habit-exit-pos {
-      animation: pqHabitConfirmShrinkPos 0.24s cubic-bezier(0.32, 0, 0.67, 1) forwards;
+      animation: pqHabitConfirmShrinkPos 0.15s cubic-bezier(0.32, 0, 0.67, 1) forwards;
       overflow: hidden;
       pointer-events: none;
     }
 
     .pq-habit-exit-todo {
-      animation: pqHabitConfirmShrinkTodo 0.24s cubic-bezier(0.32, 0, 0.67, 1) forwards;
+      animation: pqHabitConfirmShrinkTodo 0.15s cubic-bezier(0.32, 0, 0.67, 1) forwards;
       overflow: hidden;
       pointer-events: none;
     }
@@ -698,11 +698,11 @@
                 <span class="hidden sm:inline">Back</span>
               </a>
 
-              <div class="hidden sm:flex items-center gap-2 shrink-0">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-zinc-950 font-black text-xs">
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-zinc-950 font-black text-xs shrink-0">
                   PQ
                 </div>
-                <div>
+                <div class="hidden sm:block">
                   <div class="text-sm font-extrabold tracking-tight leading-none text-white">
                     POINT <span class="text-indigo-400">//</span> QUEST
                   </div>
@@ -4325,7 +4325,7 @@
             saveState();
             renderAll();
             showToast(`Completed to-do "${displayTitle}"`, 'success');
-          }, 240);
+          }, 150);
           return;
         }
 
@@ -4378,7 +4378,7 @@
           window.setTimeout(() => {
             animatingHabitIds.delete(habit.id);
             renderAll();
-          }, 240);
+          }, 150);
         } else {
           renderAll();
           animateBalanceChange(delta);
