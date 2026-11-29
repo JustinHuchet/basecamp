@@ -2417,7 +2417,6 @@
               </div>
 
               <div class="sm:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex sm:flex-col items-center justify-between sm:justify-center gap-2">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400 sm:hidden">Set Record</span>
                 <button data-lift-action="log-set" data-idx="${idx}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center">
                   Log Set
                 </button>
@@ -2569,9 +2568,38 @@
         const container = document.getElementById('lift-d3-chart-container');
         container.innerHTML = '';
 
-        const records = appState.history
-          .filter((h) => h.exerciseId === exerciseId)
+        const rawRecords = appState.history
+          .filter((h) => h.exerciseId === exerciseId && Number.isFinite(Number(h.est1RM)))
           .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        // Group same-day sets into one daily data point using the average 1RM for that day
+        const dailyMap = new Map();
+        rawRecords.forEach((entry) => {
+          const d = new Date(entry.date);
+          if (Number.isNaN(d.getTime())) return;
+          const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const existing = dailyMap.get(dayKey);
+          if (existing) {
+            existing.sum1RM += Number(entry.est1RM);
+            existing.count += 1;
+            existing.est1RM = Math.round(existing.sum1RM / existing.count);
+            if (d.getTime() > existing.sortMs) {
+              existing.sortMs = d.getTime();
+              existing.date = entry.date;
+            }
+          } else {
+            dailyMap.set(dayKey, {
+              dayKey,
+              date: entry.date,
+              sortMs: d.getTime(),
+              sum1RM: Number(entry.est1RM),
+              count: 1,
+              est1RM: Math.round(Number(entry.est1RM))
+            });
+          }
+        });
+
+        const records = Array.from(dailyMap.values()).sort((a, b) => a.sortMs - b.sortMs);
 
         const currentEl = document.getElementById('lift-stat-current-1rm');
         const peakEl = document.getElementById('lift-stat-peak-1rm');
@@ -2743,12 +2771,10 @@
 
       function renderAnalyticsView() {
         const select = document.getElementById('lift-chart-exercise-select');
-        const loggedIds = [...new Set(appState.history.map((h) => h.exerciseId))];
 
-        const allOptions = [
-          ...loggedIds,
-          ...EXERCISE_LIBRARY.map((e) => e.id).filter((id) => !loggedIds.includes(id))
-        ];
+        const allOptions = [...EXERCISE_LIBRARY]
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+          .map((e) => e.id);
 
         const currentVal = select.value;
         select.innerHTML = allOptions.map((id) => {
@@ -2759,8 +2785,8 @@
 
         if (currentVal && allOptions.includes(currentVal)) {
           select.value = currentVal;
-        } else if (loggedIds.length > 0) {
-          select.value = loggedIds[0];
+        } else if (allOptions.length > 0) {
+          select.value = allOptions[0];
         }
 
         renderTrendChart();
