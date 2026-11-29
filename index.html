@@ -3196,6 +3196,7 @@
       let initialGapCaptured = false;
       let capturedGapPx = 16;
       const animatingHabitIds = new Set();
+
       function saveState() {
         appState.habits = appState.habits.map((h, index) => ({
           ...h,
@@ -3367,177 +3368,319 @@
         const lastReset = appState.resetConfig.lastRefreshDate
           ? Date.parse(appState.resetConfig.lastRefreshDate)
           : (appState.resetConfig.lastResetTimestamp || 0);
-        return logTime >= lastReset;
+        return !Number.isNaN(logTime) && logTime >= lastReset;
       }
 
       function getCompletedPositiveCountToday(habitId) {
-        let count = 0;
-        const habitObj = appState.habits.find((h) => h.id === habitId);
-        const fullHabitTitle = habitObj ? (habitObj.icon ? `${habitObj.icon} ${habitObj.title}` : habitObj.title) : '';
+        if (!Array.isArray(appState.logs)) return 0;
+        return appState.logs.filter(
+          (l) => l && l.habitId === habitId && l.category === 'positive' && isLogCurrentCycle(l.timestamp)
+        ).length;
+      }
 
-        appState.logs.forEach((log) => {
-          if (log.category === 'positive' && isLogCurrentCycle(log.timestamp)) {
-            if (log.habitId === habitId) {
-              count++;
-            } else if (habitObj && habitObj.type === 'positive' && fullHabitTitle) {
-              if (log.title === fullHabitTitle || log.title.startsWith(`${fullHabitTitle} (`)) {
-                count++;
-              }
-            }
+      function cleanExpiredLogs() {
+        if (!Array.isArray(appState.logs)) {
+          appState.logs = [];
+          return;
+        }
+        const cutoffMs = Date.now() - 7 * DAY_MS;
+        appState.logs = appState.logs.filter((l) => {
+          if (!l || !l.timestamp) return false;
+          const t = Date.parse(l.timestamp);
+          return !Number.isNaN(t) && t >= cutoffMs;
+        });
+      }
+
+      function renderHeaderStats() {
+        const balanceEl = document.getElementById('pq-liveBalance');
+        const earnedEl = document.getElementById('pq-todayEarned');
+        const lostEl = document.getElementById('pq-todayLost');
+        const spentEl = document.getElementById('pq-todaySpent');
+
+        const bal = Number.isFinite(Number(appState.balance)) ? Number(appState.balance) : 0;
+        if (balanceEl) balanceEl.textContent = String(bal);
+
+        let earned = 0;
+        let lost = 0;
+        let spent = 0;
+
+        (appState.logs || []).forEach((l) => {
+          if (!l || !isLogCurrentCycle(l.timestamp)) return;
+          const d = Number(l.delta) || 0;
+          if (l.category === 'redeem') {
+            spent += Math.abs(d);
+          } else if (d > 0) {
+            earned += d;
+          } else if (d < 0) {
+            lost += Math.abs(d);
           }
         });
-        return count;
+
+        if (earnedEl) earnedEl.textContent = `+${earned}`;
+        if (lostEl) lostEl.textContent = `-${lost}`;
+        if (spentEl) spentEl.textContent = `-${spent}`;
       }
 
-      function computeNextResetMs(timeStr, config = appState.resetConfig, nowMs = Date.now()) {
-        const lastResetMs = getLastResetMs(config);
-        const hasResetOccurred = Boolean(config && config.hasRefreshedOnce && lastResetMs > 0);
-        const minAfterLastResetMs = hasResetOccurred ? (lastResetMs + DAY_MS) : 0;
-        const anchorMs = hasResetOccurred ? Math.max(nowMs, minAfterLastResetMs - 1) : nowMs;
-        return computeNextRefreshMsForTime(timeStr, anchorMs, minAfterLastResetMs);
+      function computeNextResetMs(timeStr, config, anchorMs = Date.now()) {
+        const minAfter = getLastResetMs(config);
+        return computeNextRefreshMsForTime(timeStr, anchorMs, minAfter);
       }
 
-      function getDynamicNextRefreshMs(timeStr, config = appState.resetConfig) {
-        const nowMs = Date.now();
-        const scheduledMs = config && config.nextScheduledRefreshDate
-          ? Date.parse(config.nextScheduledRefreshDate)
-          : NaN;
-        const lastResetMs = getLastResetMs(config);
-        const minAfterLastResetMs = (config && config.hasRefreshedOnce && lastResetMs > 0)
-          ? (lastResetMs + DAY_MS)
-          : 0;
-
-        if (!Number.isNaN(scheduledMs) && scheduledMs <= nowMs) {
-          if (!minAfterLastResetMs || scheduledMs >= minAfterLastResetMs) {
-            return scheduledMs;
+      function getDynamicNextRefreshMs(timeStr, config, nowMs = Date.now()) {
+        const scheduledIso = config && config.nextScheduledRefreshDate;
+        if (scheduledIso) {
+          const parsed = Date.parse(scheduledIso);
+          if (!Number.isNaN(parsed) && parsed > nowMs) {
+            return parsed;
           }
         }
         return computeNextResetMs(timeStr, config, nowMs);
       }
 
-      function applyScheduledAdjustment(eventDateObj) {
-        const sPoints = appState.resetConfig.scheduledPoints;
-        if (sPoints !== 0) {
-          const sTitle = (appState.resetConfig.scheduledTitle || '').trim() || 'Scheduled Daily Adjustment';
-          appState.balance += sPoints;
-          appState.logs.unshift({
-            id: 'log_sched_' + eventDateObj.getTime() + '_' + Math.random().toString(36).slice(2, 5),
-            title: sTitle,
-            delta: sPoints,
-            category: sPoints > 0 ? 'positive' : 'negative',
-            timestamp: eventDateObj.toISOString()
-          });
-        }
-
-        // Apply negative penalty for any remaining uncompleted to-dos on daily refresh
-        appState.habits.forEach((h) => {
-          if (h.type === 'negative' && !h.completed) {
-            const penalty = Math.abs(Number(h.points) || 0);
-            if (penalty > 0) {
-              const displayTitle = h.icon ? `${h.icon} ${h.title}` : h.title;
-              appState.balance -= penalty;
-              appState.logs.unshift({
-                id: 'log_todo_pen_' + h.id + '_' + eventDateObj.getTime() + '_' + Math.random().toString(36).slice(2, 5),
-                habitId: h.id,
-                title: `Overdue To-Do: ${displayTitle}`,
-                delta: -penalty,
-                category: 'negative',
-                timestamp: eventDateObj.toISOString()
-              });
-            }
-          }
-        });
-      }
-
-      function executeSingleRefreshCycle(cycleTimeMs) {
-        const config = appState.resetConfig;
-        const cycleDate = new Date(cycleTimeMs);
-
-        config.lastRefreshDate = cycleDate.toISOString();
-        config.lastResetTimestamp = cycleTimeMs;
-        config.lastExtractDate = formatDateYYYYMMDD(cycleDate);
-        config.hasRefreshedOnce = true;
-
-        applyScheduledAdjustment(cycleDate);
-
-        config.nextScheduledRefreshDate = new Date(
-          computeNextRefreshMsForTime(config.time || '07:00', cycleTimeMs + DAY_MS - 1, cycleTimeMs + DAY_MS)
-        ).toISOString();
-      }
-
       function checkResetRollover() {
         const now = new Date();
         const nowMs = now.getTime();
-        const config = appState.resetConfig;
+        const cfg = appState.resetConfig || { ...DEFAULT_STATE.resetConfig };
+        const { hours, minutes } = parseUtcTimeStr(cfg.time || '07:00');
 
-        if (!config.initialStartupDate) config.initialStartupDate = now.toISOString();
+        let scheduledTargetMs = cfg.nextScheduledRefreshDate ? Date.parse(cfg.nextScheduledRefreshDate) : NaN;
+        if (Number.isNaN(scheduledTargetMs)) {
+          const prevLastMs = getLastResetMs(cfg);
+          const candidateToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hours, minutes, 0, 0);
+          if (prevLastMs > 0 && prevLastMs < candidateToday && candidateToday <= nowMs) {
+            scheduledTargetMs = candidateToday;
+          } else {
+            scheduledTargetMs = computeNextResetMs(cfg.time || '07:00', cfg, nowMs);
+          }
+        }
 
-        if (!config.nextScheduledRefreshDate || Number.isNaN(Date.parse(config.nextScheduledRefreshDate))) {
-          config.nextScheduledRefreshDate = new Date(
-            computeNextRefreshMsForTime(config.time || '07:00', nowMs)
+        if (nowMs >= scheduledTargetMs) {
+          let didChange = false;
+
+          appState.habits.forEach((h) => {
+            if (h.type === 'negative' && !h.completed) {
+              const penalty = Math.abs(Number(h.points) || 0);
+              if (penalty > 0) {
+                appState.balance -= penalty;
+                const displayTitle = h.icon ? `${h.icon} ${h.title}` : h.title;
+                appState.logs.unshift({
+                  id: 'log_todo_pen_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+                  habitId: h.id,
+                  title: `Uncompleted To-Do Penalty: ${displayTitle}`,
+                  delta: -penalty,
+                  category: 'negative',
+                  timestamp: now.toISOString()
+                });
+                didChange = true;
+              }
+            }
+          });
+
+          const schedPts = Number(cfg.scheduledPoints) || 0;
+          if (schedPts !== 0) {
+            appState.balance += schedPts;
+            appState.logs.unshift({
+              id: 'log_sched_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+              title: cfg.scheduledTitle || 'Scheduled Daily Adjustment',
+              delta: schedPts,
+              category: schedPts > 0 ? 'positive' : 'negative',
+              timestamp: now.toISOString()
+            });
+            didChange = true;
+          }
+
+          cfg.lastRefreshDate = now.toISOString();
+          cfg.lastResetTimestamp = nowMs;
+          cfg.lastExtractDate = formatDateYYYYMMDD(now);
+          cfg.hasRefreshedOnce = true;
+          cfg.nextScheduledRefreshDate = new Date(
+            computeNextResetMs(cfg.time || '07:00', cfg, nowMs)
           ).toISOString();
-          saveState();
+          appState.resetConfig = cfg;
+
+          if (didChange) {
+            saveState();
+          } else {
+            try {
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (_err) {
+              // Ignore storage errors
+            }
+          }
+        }
+      }
+
+      function syncHabitColumnLayout() {
+        const posCol = document.getElementById('pq-positiveColumn');
+        const negCol = document.getElementById('pq-negativeColumn');
+        if (!posCol || !negCol) return;
+
+        const isDesktop = window.innerWidth >= 768;
+        if (isDesktop) {
+          posCol.classList.remove('hidden');
+          negCol.classList.remove('hidden');
+        } else {
+          const showNeg = activeMobileHabitTab === 'negative';
+          posCol.classList.toggle('hidden', showNeg);
+          negCol.classList.toggle('hidden', !showNeg);
+        }
+
+        const tabConfigs = [
+          { posId: 'pq-tabPosBtn', negId: 'pq-tabNegBtn' },
+          { posId: 'pq-tabPosBtn2', negId: 'pq-tabNegBtn2' }
+        ];
+        tabConfigs.forEach(({ posId, negId }) => {
+          const posBtn = document.getElementById(posId);
+          const negBtn = document.getElementById(negId);
+          if (posBtn) {
+            posBtn.className = activeMobileHabitTab === 'positive'
+              ? 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition'
+              : 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
+          }
+          if (negBtn) {
+            negBtn.className = activeMobileHabitTab === 'negative'
+              ? 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition'
+              : 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
+          }
+        });
+      }
+
+      function toggleForm(formId) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+        form.classList.toggle('hidden');
+      }
+
+      function toggleEditHabitsMode() {
+        isEditingHabits = !isEditingHabits;
+        editingHabitId = null;
+        pairingHabitId = null;
+        editingRewardId = null;
+
+        const labelEl = document.getElementById('pq-toggleEditHabitsLabel');
+        const btnEl = document.getElementById('pq-toggleEditHabitsBtn');
+        if (labelEl) {
+          labelEl.textContent = isEditingHabits ? 'Done' : 'Editor';
+        }
+        if (btnEl) {
+          btnEl.className = isEditingHabits
+            ? 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50 transition cursor-pointer whitespace-nowrap'
+            : 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/90 transition cursor-pointer whitespace-nowrap';
+        }
+
+        const addPosBtn = document.getElementById('pq-addPosBtn');
+        const addNegBtn = document.getElementById('pq-addNegBtn');
+        const addRewardBtn = document.getElementById('pq-addRewardBtnEl');
+        if (addPosBtn) addPosBtn.classList.toggle('hidden', !isEditingHabits);
+        if (addNegBtn) addNegBtn.classList.toggle('hidden', !isEditingHabits);
+        if (addRewardBtn) addRewardBtn.classList.toggle('hidden', !isEditingHabits);
+
+        if (!isEditingHabits) {
+          ['pq-positiveForm', 'pq-negativeForm', 'pq-rewardForm'].forEach((fid) => {
+            const f = document.getElementById(fid);
+            if (f) f.classList.add('hidden');
+          });
+        }
+
+        preserveScroll(() => {
+          renderHabits();
+          renderRewards();
+          updateHeaderHeightOffset();
+        });
+      }
+
+      function moveHabitOrder(habitId, direction) {
+        const habit = appState.habits.find((h) => h.id === habitId);
+        if (!habit) return;
+
+        const sameTypeHabits = appState.habits.filter((h) => h.type === habit.type);
+        const currentIdx = sameTypeHabits.findIndex((h) => h.id === habitId);
+        const targetIdx = currentIdx + direction;
+        if (currentIdx === -1 || targetIdx < 0 || targetIdx >= sameTypeHabits.length) return;
+
+        const targetHabit = sameTypeHabits[targetIdx];
+        const idxA = appState.habits.findIndex((h) => h.id === habit.id);
+        const idxB = appState.habits.findIndex((h) => h.id === targetHabit.id);
+        if (idxA === -1 || idxB === -1) return;
+
+        const temp = appState.habits[idxA];
+        appState.habits[idxA] = appState.habits[idxB];
+        appState.habits[idxB] = temp;
+
+        saveState();
+        preserveScroll(() => renderHabits());
+      }
+
+      function pairHabitsTogether(sourceId, targetId) {
+        const source = appState.habits.find((h) => h.id === sourceId && h.type === 'positive');
+        const target = appState.habits.find((h) => h.id === targetId && h.type === 'positive');
+        if (!source || !target || source.id === target.id) {
+          pairingHabitId = null;
+          preserveScroll(() => renderHabits());
           return;
         }
 
-        let nextRefreshMs = Date.parse(config.nextScheduledRefreshDate);
-        let cyclesExecuted = 0;
+        const existingGroupId = target.groupId || source.groupId || ('grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+        source.groupId = existingGroupId;
+        target.groupId = existingGroupId;
+        source.dailyLimit = 1;
+        target.dailyLimit = 1;
 
-        while (nowMs >= nextRefreshMs && cyclesExecuted < 30) {
-          executeSingleRefreshCycle(nextRefreshMs);
-          cyclesExecuted++;
-          nextRefreshMs = Date.parse(config.nextScheduledRefreshDate);
-          if (Number.isNaN(nextRefreshMs)) {
-            nextRefreshMs = computeNextRefreshMsForTime(config.time || '07:00', nowMs);
-            config.nextScheduledRefreshDate = new Date(nextRefreshMs).toISOString();
+        pairingHabitId = null;
+        saveState();
+        preserveScroll(() => renderHabits());
+        showToast(`Linked "${source.title}" and "${target.title}"`, 'success');
+      }
+
+      function unlinkHabitGroup(habitId, unlinkEntireGroup = false) {
+        const habit = appState.habits.find((h) => h.id === habitId);
+        if (!habit || !habit.groupId) return;
+
+        const gid = habit.groupId;
+        if (unlinkEntireGroup) {
+          appState.habits.forEach((h) => {
+            if (h.groupId === gid) delete h.groupId;
+          });
+        } else {
+          delete habit.groupId;
+          const remaining = appState.habits.filter((h) => h.groupId === gid);
+          if (remaining.length < 2) {
+            remaining.forEach((h) => delete h.groupId);
           }
         }
 
-        if (cyclesExecuted > 0) {
-          saveState();
-          renderHeaderStats();
-          renderHabits();
-          renderRewards();
-          renderLogs();
-          showToast(
-            cyclesExecuted === 1
-              ? '🌅 Daily refresh triggered! Outstanding to-dos deducted.'
-              : `🌅 Caught up on ${cyclesExecuted} daily refreshes!`,
-            'info'
-          );
-        }
+        saveState();
+        preserveScroll(() => renderHabits());
+        showToast('Updated linked habit group', 'info');
       }
 
-      function cleanExpiredLogs() {
-        const cutoffMs = Date.now() - (7 * DAY_MS);
-        if (Array.isArray(appState.logs)) {
-          appState.logs = appState.logs.filter((log) => log.timestamp && new Date(log.timestamp).getTime() >= cutoffMs);
+      function redeemReward(rewardId, btnEl) {
+        checkResetRollover();
+        const reward = appState.rewards.find((r) => r.id === rewardId);
+        if (!reward) return;
+
+        if (appState.balance < reward.cost) {
+          showToast(`Need ${reward.cost - appState.balance} more points for "${reward.title}"`, 'danger');
+          return;
         }
-      }
 
-      function renderHeaderStats() {
-        const balanceEl = document.getElementById('pq-liveBalance');
-        balanceEl.textContent = appState.balance;
-        balanceEl.className = `text-2xl sm:text-3xl font-black tracking-tight leading-none ${
-          appState.balance < 0 ? 'text-rose-400' : 'text-white'
-        }`;
-
-        let earnedToday = 0;
-        let lostToday = 0;
-        let spentToday = 0;
-
-        appState.logs.forEach((log) => {
-          if (isLogCurrentCycle(log.timestamp)) {
-            if (log.category === 'positive') earnedToday += log.delta;
-            else if (log.category === 'negative') lostToday += Math.abs(log.delta);
-            else if (log.category === 'redeem') spentToday += Math.abs(log.delta);
-          }
+        appState.balance -= reward.cost;
+        const displayTitle = reward.icon ? `${reward.icon} ${reward.title}` : reward.title;
+        appState.logs.unshift({
+          id: 'log_redeem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          rewardId: reward.id,
+          title: `Redeemed: ${displayTitle}`,
+          delta: -reward.cost,
+          category: 'redeem',
+          timestamp: new Date().toISOString()
         });
 
-        document.getElementById('pq-todayEarned').textContent = `+${earnedToday}`;
-        document.getElementById('pq-todayLost').textContent = `-${lostToday}`;
-        document.getElementById('pq-todaySpent').textContent = `${spentToday}`;
-        document.getElementById('pq-undoLastBtn').disabled = appState.logs.length === 0;
+        selectedLogId = null;
+        saveState();
+        renderAll();
+        animateBalanceChange(-reward.cost);
+        triggerRewardCelebration(reward.id, btnEl);
+        showToast(`Redeemed "${displayTitle}" (-${reward.cost} pts)`, 'reward');
       }
 
       function renderHabits() {
@@ -3564,6 +3707,14 @@
           : allTodos.filter((h) => !h.completed || animatingHabitIds.has(h.id));
 
         const renderHabitCard = (h, idx, listLength, isPositive, inGroup = false, groupPos = 'none') => {
+          const split = splitLeadingEmoji(h.title, h.icon);
+          const emojiChar = split.icon || (isPositive ? '✨' : '📌');
+          const maxLimit = isPositive ? getEffectiveDailyLimit(h) : 1;
+          const completedCount = isPositive ? getCompletedPositiveCountToday(h.id) : 0;
+          const remainingCount = Math.max(0, maxLimit - completedCount);
+          const showProgress = isPositive && !h.groupId && maxLimit > 1;
+          const showSubtext = Boolean((h.subtext || '').trim());
+          const isTodoCompleted = !isPositive && Boolean(h.completed);
           const isZeroPts = Number(h.points) === 0;
           const accentBadge = isZeroPts
             ? 'bg-slate-800 text-slate-400'
