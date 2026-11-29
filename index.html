@@ -370,14 +370,14 @@
               <span>Launch APEX // LIFT</span>
               <span class="group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
-          </a>
-
-          <!-- PointQuest Launcher Card -->
+          <!-- LEDGER Launcher Card -->
           <a href="#/habits" class="bc-launcher-card p-6 flex flex-col justify-between group">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-black text-sm">
-                  PQ
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                  <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2zm3 0v16m3-11h4m-4 4h4" />
+                  </svg>
                 </div>
                 <span class="text-xs font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg">
                   #/habits
@@ -385,7 +385,7 @@
               </div>
 
               <h2 class="text-xl font-extrabold text-white group-hover:text-indigo-300 transition">
-                PointQuest
+                LEDGER
               </h2>
               <p class="text-xs sm:text-sm text-zinc-400 mt-1">
                 Linked daily habits, outstanding to-dos with daily penalties, reward store, and UTC rollover.
@@ -404,7 +404,7 @@
             </div>
 
             <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-indigo-300">
-              <span>Launch PointQuest</span>
+              <span>Launch LEDGER</span>
               <span class="group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
           </a>
@@ -674,9 +674,7 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== SECTION 2: SUB-APP POINTQUEST (#/habits) ==================== -->
+    <!-- ==================== SECTION 2: SUB-APP LEDGER (#/habits) ==================== -->
     <section id="pq-app-container" class="pq-app-wrap bc-hidden pb-20">
       <div id="pq-stickyGapMask" aria-hidden="true"></div>
 
@@ -684,7 +682,7 @@
       <header id="pq-mainHeader" class="sticky top-0 z-40 border-b border-slate-800 bg-[#070a13]">
         <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5">
           <div class="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-            <!-- Back to Basecamp + APEX // LIFT-style POINT QUEST Logo + Live Balance Pill & Today Stats -->
+            <!-- Back to Basecamp + LEDGER Logo + Live Balance Pill & Today Stats -->
             <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
               <a
                 id="pq-backToBasecampBtn"
@@ -699,14 +697,16 @@
               </a>
 
               <div class="flex items-center gap-2 shrink-0">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-zinc-950 font-black text-xs shrink-0">
-                  PQ
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                  <svg class="w-4 h-4 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2zm3 0v16m3-11h4m-4 4h4" />
+                  </svg>
                 </div>
                 <div class="hidden sm:block">
                   <div class="text-sm font-extrabold tracking-tight leading-none text-white">
-                    POINT <span class="text-indigo-400">//</span> QUEST
+                    LEDGER
                   </div>
-                  <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Habit &amp; To-Do Engine</p>
+                  <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Habits, To-Dos &amp; Rewards</p>
                 </div>
               </div>
 
@@ -1174,7 +1174,7 @@
           </div>
 
           <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
-            <span class="text-xs text-slate-400">Wipe PointQuest memory &amp; restore defaults?</span>
+            <span class="text-xs text-slate-400">Wipe LEDGER memory &amp; restore defaults?</span>
             <button
               id="pq-resetConfirmBtn"
               type="button"
@@ -1213,7 +1213,7 @@
         const hash = window.location.hash || '#/';
         if (hash === '#/lift') return 'lift';
         if (hash === '#/habits') return 'habits';
-        return 'splash';
+        showToast('APEX // LIFT data reset (LEDGER untouched)');
       }
 
       function readJsonSafe(key) {
@@ -3005,7 +3005,7 @@
     })();
   </script>
 
-  <!-- ==================== SCRIPT 2: SUB-APP POINTQUEST (IIFE) ==================== -->
+  <!-- ==================== SCRIPT 2: SUB-APP LEDGER (IIFE) ==================== -->
   <script>
     (() => {
       'use strict';
@@ -3162,7 +3162,7 @@
             if (temp && typeof temp === 'object') parsed = temp;
           }
         } catch (err) {
-          console.error('PointQuest failed to load state:', err);
+          console.error('LEDGER failed to load state:', err);
         }
 
         const now = new Date();
@@ -3229,7 +3229,7 @@
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (err) {
-          console.error('PointQuest failed to save state:', err);
+          console.error('LEDGER failed to save state:', err);
         }
       }
 
@@ -4981,7 +4981,7 @@
         saveState();
         renderAll();
         closeBackupModal();
-        showToast('PointQuest reset to defaults (APEX // LIFT untouched)', 'info');
+        showToast('LEDGER reset to defaults (APEX // LIFT untouched)', 'info');
       });
 
       window.addEventListener('basecamp:route', (event) => {
