@@ -370,6 +370,8 @@
               <span>Launch APEX // LIFT</span>
               <span class="group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
+          </a>
+
           <!-- LEDGER Launcher Card -->
           <a href="#/habits" class="bc-launcher-card p-6 flex flex-col justify-between group">
             <div>
@@ -1213,7 +1215,7 @@
         const hash = window.location.hash || '#/';
         if (hash === '#/lift') return 'lift';
         if (hash === '#/habits') return 'habits';
-        showToast('APEX // LIFT data reset (LEDGER untouched)');
+        return 'splash';
       }
 
       function readJsonSafe(key) {
