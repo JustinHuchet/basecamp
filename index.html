@@ -596,9 +596,21 @@
           </div>
 
           <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-base font-bold text-white">Recent Session Logs</h3>
-              <button id="lift-reset-demo-btn" class="text-xs text-zinc-400 hover:text-rose-400 underline transition">Reset Sample Data</button>
+              <div class="flex items-center gap-2.5">
+                <button
+                  id="lift-undo-last-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-zinc-200 border border-zinc-700 transition cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  <span>Undo Last</span>
+                </button>
+                <button id="lift-reset-demo-btn" class="text-xs text-zinc-400 hover:text-rose-400 underline transition">Reset Sample Data</button>
+              </div>
             </div>
             <div id="lift-history-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
           </div>
@@ -2226,22 +2238,22 @@
 
       let appState = loadState();
       let isLiftEditorMode = false;
+      let selectedLiftLogIdx = null;
 
-      function syncLiftEditorUI() {
-        const btnEl = document.getElementById('lift-toggle-editor-btn');
-        const labelEl = document.getElementById('lift-toggle-editor-label');
-        const newSplitWrapper = document.getElementById('lift-new-routine-wrapper');
-        const addExerciseBar = document.getElementById('lift-add-exercise-bar');
-
-        if (labelEl) {
-          labelEl.textContent = isLiftEditorMode ? 'Done' : 'Editor';
+      function ensureHistoryEntryIds() {
+        if (!Array.isArray(appState.history)) {
+          appState.history = [];
+          return;
         }
-        if (btnEl) {
-          btnEl.className = isLiftEditorMode
-            ? 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300/60 transition cursor-pointer whitespace-nowrap'
-            : 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap';
-        }
+        appState.history.forEach((entry, idx) => {
+          if (entry && !entry.id) {
+            const baseMs = entry.date ? (Date.parse(entry.date) || Date.now()) : Date.now();
+            entry.id = `lift_log_${baseMs}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+          }
+        });
+      }
 
+      ensureHistoryEntryIds();
         if (newSplitWrapper) {
           newSplitWrapper.classList.toggle('hidden', !isLiftEditorMode);
           newSplitWrapper.classList.toggle('flex', isLiftEditorMode);
@@ -2743,13 +2755,80 @@
       }
 
       function renderHistoryLogList() {
+        ensureHistoryEntryIds();
         const container = document.getElementById('lift-history-log-list');
-        const recent = [...appState.history].reverse().slice(0, 20);
+        const undoBtn = document.getElementById('lift-undo-last-btn');
+        if (undoBtn) {
+          undoBtn.disabled = !Array.isArray(appState.history) || appState.history.length === 0;
+        }
 
-        if (recent.length === 0) {
+        const entriesWithIdx = appState.history
+          .map((entry, historyIdx) => ({ entry, historyIdx }))
+          .reverse()
+          .slice(0, 20);
+
+        if (entriesWithIdx.length === 0) {
           container.innerHTML = '<p class="text-xs text-zinc-500">No session logs recorded yet.</p>';
           return;
         }
+
+        container.innerHTML = entriesWithIdx.map(({ entry, historyIdx }) => {
+          const meta = getExerciseMeta(entry.exerciseId);
+          const dateStr = new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          const isSelected = selectedLiftLogIdx === historyIdx;
+          return `
+            <div
+              data-lift-select-log="${historyIdx}"
+              class="bg-zinc-950 border ${
+                isSelected ? 'border-emerald-500 ring-1 ring-emerald-500/30 bg-zinc-900' : 'border-zinc-800/80 hover:border-zinc-700'
+              } rounded-xl px-4 py-3 flex items-center justify-between gap-2 transition cursor-pointer select-none"
+            >
+              <div>
+                <span class="text-sm font-bold text-zinc-100 block">${meta.name}</span>
+                <span class="text-[11px] text-zinc-400">${dateStr} • ${entry.weight} ${appState.unit} × ${entry.reps} reps</span>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="text-right">
+                  <span class="text-xs text-zinc-400 block">Est. 1RM</span>
+                  <span class="text-sm font-extrabold lift-font-mono-num text-emerald-400">${entry.est1RM} ${appState.unit}</span>
+                </div>
+                ${isSelected ? `
+                  <button
+                    type="button"
+                    data-lift-remove-log="${historyIdx}"
+                    title="Delete this log entry"
+                    class="p-1.5 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 hover:text-rose-300 transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function undoLastLiftLog() {
+        if (!Array.isArray(appState.history) || appState.history.length === 0) return;
+        const removed = appState.history.pop();
+        selectedLiftLogIdx = null;
+        saveState();
+        renderAnalyticsView();
+        const meta = removed ? getExerciseMeta(removed.exerciseId) : null;
+        showToast(meta ? `Undid ${meta.name} log` : 'Undid last session log');
+      }
+
+      function removeLiftLogAtIndex(historyIdx) {
+        if (!Array.isArray(appState.history) || historyIdx < 0 || historyIdx >= appState.history.length) return;
+        const [removed] = appState.history.splice(historyIdx, 1);
+        selectedLiftLogIdx = null;
+        saveState();
+        renderAnalyticsView();
+        const meta = removed ? getExerciseMeta(removed.exerciseId) : null;
+        showToast(meta ? `Deleted ${meta.name} log` : 'Deleted session log');
+      }
 
         container.innerHTML = recent.map((entry) => {
           const meta = getExerciseMeta(entry.exerciseId);
@@ -2779,8 +2858,7 @@
         const currentVal = select.value;
         select.innerHTML = allOptions.map((id) => {
           const meta = getExerciseMeta(id);
-          const count = appState.history.filter((h) => h.exerciseId === id).length;
-          return `<option value="${id}">${meta.name} (${count} logs)</option>`;
+          return `<option value="${id}">${meta.name}</option>`;
         }).join('');
 
         if (currentVal && allOptions.includes(currentVal)) {
@@ -2967,48 +3045,22 @@
       document.getElementById('lift-close-search-btn').addEventListener('click', closeExerciseSearchModal);
       document.getElementById('lift-exercise-search-input').addEventListener('input', filterExerciseLibrary);
       document.getElementById('lift-chart-exercise-select').addEventListener('change', renderTrendChart);
+      document.getElementById('lift-undo-last-btn').addEventListener('click', undoLastLiftLog);
       document.getElementById('lift-reset-demo-btn').addEventListener('click', resetLiftOnly);
 
-      document.getElementById('lift-copy-backup-btn').addEventListener('click', () => {
-        const textarea = document.getElementById('lift-export-textarea');
-        if (!textarea) return;
-        textarea.select();
-        document.execCommand('copy');
-        showToast('Backup JSON copied to clipboard!');
-      });
-
-      document.getElementById('lift-import-backup-btn').addEventListener('click', () => {
-        const importArea = document.getElementById('lift-import-textarea');
-        const raw = importArea ? importArea.value.trim() : '';
-        if (!raw) {
-          showToast('Paste your JSON backup first.');
+      document.getElementById('lift-history-log-list').addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-lift-remove-log]');
+        if (removeBtn) {
+          event.stopPropagation();
+          removeLiftLogAtIndex(parseInt(removeBtn.dataset.liftRemoveLog, 10));
           return;
         }
-        try {
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed.workouts) || !Array.isArray(parsed.history)) {
-            throw new Error('Invalid WORKOUTS backup structure');
-          }
-          const defaults = getDefaultState();
-          appState = {
-            ...defaults,
-            ...parsed,
-            unit: parsed.unit === 'kg' ? 'kg' : 'lbs',
-            selectedMuscleFilter: parsed.selectedMuscleFilter || 'All',
-            workouts: parsed.workouts,
-            history: parsed.history
-          };
-          saveState();
-          syncUnitButtons();
-          if (importArea) importArea.value = '';
-          closeSettingsModal();
-          renderWorkoutView();
-          if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
-            renderAnalyticsView();
-          }
-          showToast('WORKOUTS backup restored successfully!');
-        } catch (_err) {
-          showToast('Invalid JSON format. Restore failed.');
+
+        const logRow = event.target.closest('[data-lift-select-log]');
+        if (logRow) {
+          const idx = parseInt(logRow.dataset.liftSelectLog, 10);
+          selectedLiftLogIdx = (selectedLiftLogIdx === idx) ? null : idx;
+          renderHistoryLogList();
         }
       });
 
@@ -3249,6 +3301,8 @@
       window.addEventListener('basecamp:route', (event) => {
         if (event.detail && event.detail.route === 'lift') {
           appState = loadState();
+          ensureHistoryEntryIds();
+          selectedLiftLogIdx = null;
           renderWorkoutView();
           if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
             renderAnalyticsView();
