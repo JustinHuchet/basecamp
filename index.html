@@ -333,7 +333,7 @@
       <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-7 sm:py-9 space-y-6">
         <!-- Active Sub-Apps -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- APEX // LIFT Launcher Card -->
+          <!-- WORKOUTS Launcher Card -->
           <a href="#/lift" class="bc-launcher-card p-6 flex flex-col justify-between group">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
@@ -347,30 +347,29 @@
                 </span>
               </div>
 
-              <div>
-                <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
-                  WORKOUTS
-                </h2>
-                <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-                  Smart 8-split workout rotation, supersets, form cues, and estimated 1RM progression charts.
-                </p>
+              <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
+                WORKOUTS
+              </h2>
+              <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                Smart 8-split workout rotation, supersets, form cues, and estimated 1RM progression charts.
+              </p>
 
-                <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
-                  <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                    <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
-                    <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
-                  </div>
-                  <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                    <span class="text-[11px] text-zinc-400 block">Logged 1RM Sets</span>
-                    <span id="bc-summary-lift-logs" class="text-xs font-bold font-mono text-white mt-0.5 block">0</span>
-                  </div>
+              <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
+                  <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
+                </div>
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Logged 1RM Sets</span>
+                  <span id="bc-summary-lift-logs" class="text-xs font-bold font-mono text-white mt-0.5 block">0</span>
                 </div>
               </div>
+            </div>
 
-              <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
-                <span>Launch WORKOUTS</span>
-                <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-              </div>
+            <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
+              <span>Launch WORKOUTS</span>
+              <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
           </a>
 
           <!-- LEDGER Launcher Card -->
@@ -452,10 +451,6 @@
       </main>
     </section>
 
-    <!-- ==================== SECTION 1: SUB-APP APEX // LIFT (#/lift) ==================== -->
-    <section id="lift-app-container" class="lift-app-wrap bc-hidden">
-      <!-- Toast Notification Container -->
-      <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
     <!-- ==================== SECTION 1: SUB-APP WORKOUTS (#/lift) ==================== -->
     <section id="lift-app-container" class="lift-app-wrap bc-hidden">
       <!-- Toast Notification Container -->
@@ -3037,8 +3032,8 @@
           { id: 'h_lazy_morn', icon: '🛋️', title: 'Lazy Morning', points: 0, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: '', order: 2 },
           { id: 'h_eff_morn', icon: '⚡', title: 'Efficient Morning', points: 5, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Under 45 mins', order: 3 },
           { id: 'h3', icon: '🚦', title: 'Commute', points: 10, type: 'positive', dailyLimit: 1, groupId: 'grp_commute', subtext: 'Before 8am', order: 4 },
-          { id: 'h5', icon: '💪', title: 'Lift', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Full-assed', order: 5 },
-          { id: 'h6', icon: '💪', title: 'Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Half-assed', order: 6 },
+          { id: 'h6', icon: '💪', title: 'Lift', points: 20, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Half-assed', order: 5 },
+          { id: 'h5', icon: '💪', title: 'Lift', points: 30, type: 'positive', dailyLimit: 1, groupId: 'grp_lifts', subtext: 'Full-assed', order: 6 },
           { id: 'h_meal', icon: '🍽️', title: 'Meal Prep', points: 20, type: 'positive', dailyLimit: 1, subtext: '', order: 7 },
           { id: 'h_clean', icon: '🧹', title: 'Clean House', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 8 },
           { id: 'h4', icon: '🚿', title: 'Shower', points: 10, type: 'positive', dailyLimit: 1, subtext: 'Before 9pm', order: 9 },
