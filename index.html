@@ -293,8 +293,8 @@
         opacity: 0;
         transform: translate(var(--pq-tx), var(--pq-ty)) rotate(var(--pq-rot)) scale(0.45);
       }
-            <!-- View Switcher -->
-            <nav class="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
+    }
+
     .pq-confetti-particle {
       position: fixed;
       pointer-events: none;
@@ -465,6 +465,18 @@
               <span>Progress &amp; 1RM</span>
             </button>
           </nav>
+
+          <button
+            id="lift-open-settings-btn"
+            type="button"
+            title="Settings, Units & Backup"
+            class="p-1.5 sm:p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -497,15 +509,6 @@
             <div class="pt-3.5 flex items-center gap-2 overflow-x-auto pb-1" id="lift-routine-pills-container"></div>
           </div>
 
-          <!-- Action Bar: Add Exercise Search Trigger & Unit Toggle -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <button id="lift-open-search-btn" class="flex-1 bg-zinc-900 hover:bg-zinc-800/90 border border-zinc-700/80 hover:border-emerald-500/50 rounded-2xl p-3.5 px-4 text-left flex items-center justify-between group transition-all shadow-sm">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
           <!-- Action Bar: Add Exercise Search Trigger -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <button id="lift-open-search-btn" class="flex-1 bg-zinc-900 hover:bg-zinc-800/90 border border-zinc-700/80 hover:border-emerald-500/50 rounded-2xl p-3.5 px-4 text-left flex items-center justify-between group transition-all shadow-sm">
@@ -2392,24 +2395,27 @@
         const activeWorkout = getActiveWorkout();
         if (!activeWorkout) return;
 
-        document.getElementById('lift-active-workout-title').textContent = activeWorkout.name;
+        const titleEl = document.getElementById('lift-active-workout-title');
+        if (titleEl) titleEl.textContent = activeWorkout.name;
+
         const scheduledNext = getNextWorkoutInRotation(appState.lastCompletedWorkoutId);
         const isUpNext = scheduledNext && scheduledNext.id === activeWorkout.id;
-        document.getElementById('lift-rotation-status-text').textContent = isUpNext
-          ? 'Up Next in Your Rotation'
-          : 'Selected Routine';
+        const statusEl = document.getElementById('lift-rotation-status-text');
+        if (statusEl) {
+          statusEl.textContent = isUpNext
+            ? 'Up Next in Your Rotation'
+            : 'Selected Routine';
+        }
 
         const followingWorkout = getNextWorkoutInRotation(activeWorkout.id);
-        document.getElementById('lift-next-workout-preview').textContent = followingWorkout
-          ? `Completing saves your 1RM data and queues "${followingWorkout.name}" next.`
-          : 'Completing saves your 1RM data to your progress chart.';
+        const nextPreviewEl = document.getElementById('lift-next-workout-preview');
+        if (nextPreviewEl) {
+          nextPreviewEl.textContent = followingWorkout
+            ? `Completing saves your 1RM data and queues "${followingWorkout.name}" next.`
+            : 'Completing saves your 1RM data to your progress chart.';
+        }
 
-        document.getElementById('lift-unit-lbs').className = appState.unit === 'lbs'
-          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-zinc-800 text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
-        document.getElementById('lift-unit-kg').className = appState.unit === 'kg'
-          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-zinc-800 text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+        syncUnitButtons();
 
         const pillsContainer = document.getElementById('lift-routine-pills-container');
         pillsContainer.innerHTML = appState.workouts.map((w) => {
