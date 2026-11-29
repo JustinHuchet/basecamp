@@ -293,33 +293,33 @@
         opacity: 0;
         transform: translate(var(--pq-tx), var(--pq-ty)) rotate(var(--pq-rot)) scale(0.45);
       }
-    }
+            <!-- View Switcher -->
+            <nav class="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
+              <button id="lift-nav-workout" class="lift-tab-active px-2.5 sm:px-3.5 py-1 rounded-lg text-xs transition-all duration-200 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Train</span>
+              </button>
+              <button id="lift-nav-analytics" class="px-2.5 sm:px-3.5 py-1 rounded-lg text-xs text-zinc-400 hover:text-zinc-100 transition-all duration-200 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+                <span>Progress &amp; 1RM</span>
+              </button>
+            </nav>
 
-    .pq-confetti-particle {
-      position: fixed;
-      pointer-events: none;
-      z-index: 60;
-      animation: pqConfettiBurst var(--pq-dur, 950ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
-</head>
-
-<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500 selection:text-zinc-950">
-  <div id="bc-shell" class="bc-shell">
-    <!-- ==================== SECTION 0: BASECAMP SPLASH LAUNCHER & ROUTER (bc-) ==================== -->
-    <section id="bc-view-splash" class="min-h-screen flex flex-col">
-      <!-- Sticky Basecamp Header -->
-      <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
-        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/15">
-              <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6.5-11 4.5 7 3-4.5L21 19H3z" />
+            <button
+              id="lift-open-settings-btn"
+              type="button"
+              title="Settings, Units, Backup & Reset"
+              class="p-1.5 sm:p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-            </div>
-            <div>
-              <h1 class="text-lg font-black tracking-tight leading-none text-white">BASECAMP</h1>
-            </div>
+            </button>
           </div>
         </div>
       </header>
@@ -331,17 +331,16 @@
           <!-- WORKOUTS Launcher Card -->
           <a href="#/lift" class="bc-launcher-card p-6 flex flex-col justify-between group">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
                   <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
                   </svg>
                 </div>
+                <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
+                  WORKOUTS
+                </h2>
               </div>
-
-              <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
-                WORKOUTS
-              </h2>
 
               <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
@@ -359,17 +358,16 @@
           <!-- LEDGER Launcher Card -->
           <a href="#/habits" class="bc-launcher-card p-6 flex flex-col justify-between group">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
                   <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2zm3 0v16m3-11h4m-4 4h4" />
                   </svg>
                 </div>
+                <h2 class="text-xl font-extrabold text-white group-hover:text-indigo-300 transition">
+                  LEDGER
+                </h2>
               </div>
-
-              <h2 class="text-xl font-extrabold text-white group-hover:text-indigo-300 transition">
-                LEDGER
-              </h2>
 
               <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
@@ -507,6 +505,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
+          <!-- Action Bar: Add Exercise Search Trigger -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <button id="lift-open-search-btn" class="flex-1 bg-zinc-900 hover:bg-zinc-800/90 border border-zinc-700/80 hover:border-emerald-500/50 rounded-2xl p-3.5 px-4 text-left flex items-center justify-between group transition-all shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
                 <div>
                   <span class="text-sm font-semibold text-zinc-100 block">Search &amp; Add Exercise to Workout</span>
                   <span class="text-xs text-zinc-400">Browse library with form cues &amp; target muscles</span>
@@ -514,15 +521,6 @@
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-semibold group-hover:bg-emerald-500 group-hover:text-zinc-950 transition">+ Add</span>
             </button>
-
-            <!-- Weight Unit Selector -->
-            <div class="flex items-center justify-between sm:justify-end gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-2.5">
-              <span class="text-xs text-zinc-400 font-medium">Units:</span>
-              <div class="flex bg-zinc-950 p-1 rounded-xl border border-zinc-800">
-                <button id="lift-unit-lbs" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-zinc-800 text-white transition">LBS</button>
-                <button id="lift-unit-kg" class="px-2.5 py-1 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">KG</button>
-              </div>
-            </div>
           </div>
 
           <!-- Exercises List in Current Workout -->
@@ -642,6 +640,67 @@
               <button id="lift-cancel-routine-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition">Cancel</button>
               <button id="lift-create-routine-btn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold transition">Create Routine</button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: WORKOUTS SETTINGS, UNITS & BACKUP -->
+      <div id="lift-settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="lift-settings-modal-scroll" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Settings &amp; Data</h3>
+            <button id="lift-close-settings-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-white">Weight Units</h4>
+              <p class="text-xs text-zinc-400 mt-0.5">Converts logged weights, routines, and 1RM values.</p>
+            </div>
+            <div class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
+              <button id="lift-unit-lbs" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white transition cursor-pointer">LBS</button>
+              <button id="lift-unit-kg" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition cursor-pointer">KG</button>
+            </div>
+          </div>
+
+          <div class="space-y-4 pt-2 border-t border-zinc-800">
+            <div>
+              <h4 class="text-sm font-bold text-white">Backup &amp; Restore</h4>
+              <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                Your routines, logged sets, 1RM history, and unit preferences are saved automatically in your browser's local storage.
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-zinc-300">Export Backup JSON</label>
+                <button type="button" id="lift-copy-backup-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer">Copy to Clipboard</button>
+              </div>
+              <textarea id="lift-export-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-zinc-300">Restore from Backup JSON</label>
+              <textarea id="lift-import-textarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
+              <button type="button" id="lift-import-backup-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
+                Restore Backup Data
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
+            <span class="text-xs text-zinc-400">Wipe WORKOUTS memory &amp; restore defaults?</span>
+            <button
+              id="lift-settings-reset-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
+            >
+              Reset Everything
+            </button>
           </div>
         </div>
       </div>
@@ -2720,6 +2779,52 @@
         document.getElementById('lift-new-routine-modal').classList.add('hidden');
       }
 
+      let isLiftResetArmed = false;
+      let liftResetArmTimer = null;
+
+      function resetLiftConfirmButtonState() {
+        isLiftResetArmed = false;
+        if (liftResetArmTimer) {
+          window.clearTimeout(liftResetArmTimer);
+          liftResetArmTimer = null;
+        }
+        const btn = document.getElementById('lift-settings-reset-btn');
+        if (btn) {
+          btn.textContent = 'Reset Everything';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0';
+        }
+      }
+
+      function syncUnitButtons() {
+        const lbsBtn = document.getElementById('lift-unit-lbs');
+        const kgBtn = document.getElementById('lift-unit-kg');
+        if (lbsBtn) {
+          lbsBtn.className = appState.unit === 'lbs'
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition cursor-pointer';
+        }
+        if (kgBtn) {
+          kgBtn.className = appState.unit === 'kg'
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition cursor-pointer';
+        }
+      }
+
+      function openSettingsModal() {
+        resetLiftConfirmButtonState();
+        syncUnitButtons();
+        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
+        const modal = document.getElementById('lift-settings-modal');
+        const scrollBox = document.getElementById('lift-settings-modal-scroll');
+        modal.classList.remove('hidden');
+        if (scrollBox) scrollBox.scrollTop = 0;
+      }
+
+      function closeSettingsModal() {
+        resetLiftConfirmButtonState();
+        document.getElementById('lift-settings-modal').classList.add('hidden');
+      }
+
       function resetLiftOnly() {
         try {
           window.localStorage.removeItem(STORAGE_KEY);
@@ -2728,6 +2833,9 @@
         }
         appState = getDefaultState();
         saveState();
+        syncUnitButtons();
+        const exportArea = document.getElementById('lift-export-textarea');
+        if (exportArea) exportArea.value = JSON.stringify(appState, null, 2);
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
@@ -2738,6 +2846,8 @@
       // Bind APEX // LIFT controls
       document.getElementById('lift-nav-workout').addEventListener('click', () => switchSubView('workout'));
       document.getElementById('lift-nav-analytics').addEventListener('click', () => switchSubView('analytics'));
+      document.getElementById('lift-open-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('lift-close-settings-btn').addEventListener('click', closeSettingsModal);
       document.getElementById('lift-open-new-routine-btn').addEventListener('click', openNewRoutineModal);
       document.getElementById('lift-cancel-routine-btn').addEventListener('click', closeNewRoutineModal);
       document.getElementById('lift-open-search-btn').addEventListener('click', openExerciseSearchModal);
@@ -2745,6 +2855,67 @@
       document.getElementById('lift-exercise-search-input').addEventListener('input', filterExerciseLibrary);
       document.getElementById('lift-chart-exercise-select').addEventListener('change', renderTrendChart);
       document.getElementById('lift-reset-demo-btn').addEventListener('click', resetLiftOnly);
+
+      document.getElementById('lift-copy-backup-btn').addEventListener('click', () => {
+        const textarea = document.getElementById('lift-export-textarea');
+        if (!textarea) return;
+        textarea.select();
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard!');
+      });
+
+      document.getElementById('lift-import-backup-btn').addEventListener('click', () => {
+        const importArea = document.getElementById('lift-import-textarea');
+        const raw = importArea ? importArea.value.trim() : '';
+        if (!raw) {
+          showToast('Paste your JSON backup first.');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.workouts) || !Array.isArray(parsed.history)) {
+            throw new Error('Invalid WORKOUTS backup structure');
+          }
+          const defaults = getDefaultState();
+          appState = {
+            ...defaults,
+            ...parsed,
+            unit: parsed.unit === 'kg' ? 'kg' : 'lbs',
+            selectedMuscleFilter: parsed.selectedMuscleFilter || 'All',
+            workouts: parsed.workouts,
+            history: parsed.history
+          };
+          saveState();
+          syncUnitButtons();
+          if (importArea) importArea.value = '';
+          closeSettingsModal();
+          renderWorkoutView();
+          if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
+            renderAnalyticsView();
+          }
+          showToast('WORKOUTS backup restored successfully!');
+        } catch (_err) {
+          showToast('Invalid JSON format. Restore failed.');
+        }
+      });
+
+      document.getElementById('lift-settings-reset-btn').addEventListener('click', () => {
+        const btn = document.getElementById('lift-settings-reset-btn');
+        if (!isLiftResetArmed) {
+          isLiftResetArmed = true;
+          if (btn) {
+            btn.textContent = 'Click Again to Confirm Reset';
+            btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-xs font-bold transition cursor-pointer shrink-0 shadow-lg shadow-rose-500/20';
+          }
+          liftResetArmTimer = window.setTimeout(() => {
+            resetLiftConfirmButtonState();
+          }, 4000);
+          return;
+        }
+        resetLiftConfirmButtonState();
+        resetLiftOnly();
+        closeSettingsModal();
+      });
 
       document.getElementById('lift-create-routine-btn').addEventListener('click', () => {
         const nameInput = document.getElementById('lift-new-routine-name');
@@ -2774,6 +2945,8 @@
         });
         appState.unit = 'lbs';
         saveState();
+        syncUnitButtons();
+        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
@@ -2793,6 +2966,8 @@
         });
         appState.unit = 'kg';
         saveState();
+        syncUnitButtons();
+        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
