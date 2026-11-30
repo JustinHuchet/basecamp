@@ -3326,6 +3326,14 @@
         appState.activeWorkoutId = selectedId;
         saveState();
         renderWorkoutView(selectedId);
+
+        const workoutSection = document.getElementById('lift-view-workout');
+        const mainHeader = document.getElementById('lift-mainHeader');
+        if (workoutSection) {
+          const headerOffset = mainHeader ? mainHeader.offsetHeight + 12 : 68;
+          const targetY = workoutSection.getBoundingClientRect().top + window.scrollY - headerOffset;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        }
       });
 
       document.getElementById('lift-muscle-filter-chips').addEventListener('click', (event) => {
