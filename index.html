@@ -63,11 +63,55 @@
   <!-- ==================== STYLES: SECTION 1 — APEX // LIFT (lift-) ==================== -->
   <style>
     .lift-app-wrap {
+      --lift-header-height: 56px;
+      --lift-sticky-gap: 16px;
+      --lift-sticky-top: calc(var(--lift-header-height) + var(--lift-sticky-gap));
       font-family: 'Inter', sans-serif;
       background-color: #09090b;
       color: #fafafa;
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
+      overflow-anchor: none;
+    }
+
+    #lift-stickyGapMask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--lift-sticky-top);
+      background-color: #09090b;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .lift-subsection-sticky-header {
+      position: sticky;
+      top: var(--lift-sticky-top);
+      z-index: 35;
+      background-color: #18181f;
+      margin-left: -1rem;
+      margin-right: -1rem;
+      margin-top: -1rem;
+      padding: 0.875rem 1rem 0.75rem 1rem;
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-top: 1px solid rgba(113, 113, 122, 0.75);
+      border-left: 1px solid rgba(82, 82, 91, 0.75);
+      border-right: 1px solid rgba(82, 82, 91, 0.75);
+      border-bottom: 1px solid rgba(39, 39, 42, 0.95);
+      box-shadow: 0 10px 18px -6px rgba(9, 9, 11, 0.95);
+    }
+
+    @media (min-width: 640px) {
+      .lift-subsection-sticky-header {
+        margin-left: -1.25rem;
+        margin-right: -1.25rem;
+        margin-top: -1.25rem;
+        padding: 1rem 1.25rem 0.875rem 1.25rem;
+      }
     }
 
     .lift-font-mono-num {
@@ -429,13 +473,13 @@
 
     <!-- ==================== SECTION 1: SUB-APP WORKOUTS (#/lift) ==================== -->
     <section id="lift-app-container" class="lift-app-wrap bc-hidden">
+      <div id="lift-stickyGapMask" aria-hidden="true"></div>
+
       <!-- Toast Notification Container -->
       <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
       <!-- Sticky Top Navigation Header -->
-      <header class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
-        <div class="max-w-5xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+      <header id="lift-mainHeader" class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
             <a
               href="#/"
               title="Back to Basecamp"
@@ -499,64 +543,75 @@
       </header>
 
       <!-- Main Content Area -->
-      <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-28">
+      <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 pb-28">
         <!-- VIEW 1: ACTIVE WORKOUT -->
         <section id="lift-view-workout" class="space-y-6">
-          <!-- Smart Rotation Banner & Routine Selector -->
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/80">
-              <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span id="lift-rotation-status-text">Up Next in Your Rotation</span>
+          <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/20">
+            <!-- Sticky Current Workout & Horizontal Routine Selector -->
+            <div id="lift-workoutStickyHeader" class="lift-subsection-sticky-header mb-4 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h2 id="lift-active-workout-title" class="text-sm sm:text-base font-bold text-white leading-tight truncate">1. Push A (Chest / Horizontal)</h2>
+                      <span id="lift-rotation-status-text" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-semibold shrink-0">
+                        Up Next in Your Rotation
+                      </span>
+                    </div>
+                    <p id="lift-next-workout-preview" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">Completing saves your 1RM data and queues your next routine.</p>
+                  </div>
                 </div>
-                <h2 id="lift-active-workout-title" class="text-xl sm:text-2xl font-bold text-white">1. Push A (Chest / Horizontal)</h2>
+
+                <!-- Editor-Only: New Split Button -->
+                <div id="lift-new-routine-wrapper" class="hidden items-center gap-2 shrink-0">
+                  <button id="lift-open-new-routine-btn" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    New Split
+                  </button>
+                </div>
               </div>
 
-              <!-- Editor-Only: New Split Button -->
-              <div id="lift-new-routine-wrapper" class="hidden items-center gap-2 self-start sm:self-center">
-                <button id="lift-open-new-routine-btn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer">
-                  <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                  </svg>
-                  New Split
-                </button>
-              </div>
+              <!-- Horizontal Workout Switcher Pills -->
+              <div class="pt-0.5 flex items-center gap-2 overflow-x-auto pb-0.5" id="lift-routine-pills-container"></div>
             </div>
 
-            <!-- Horizontal Workout Switcher Pills -->
-            <div class="pt-3.5 flex items-center gap-2 overflow-x-auto pb-1" id="lift-routine-pills-container"></div>
-          </div>
-
-          <!-- Editor-Only Action Bar: Add Exercise Search Trigger -->
-          <div id="lift-add-exercise-bar" class="hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <button id="lift-open-search-btn" class="flex-1 bg-zinc-900 hover:bg-zinc-800/90 border border-zinc-700/80 hover:border-emerald-500/50 rounded-2xl p-3.5 px-4 text-left flex items-center justify-between group transition-all shadow-sm cursor-pointer">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
+            <!-- Editor-Only Action Bar: Add Exercise Search Trigger -->
+            <div id="lift-add-exercise-bar" class="hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3">
+              <button id="lift-open-search-btn" class="flex-1 bg-zinc-950 hover:bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/50 rounded-xl p-3 px-3.5 text-left flex items-center justify-between group transition-all shadow-sm cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="text-xs sm:text-sm font-bold text-zinc-100 block">Search &amp; Add Exercise to Workout</span>
+                    <span class="text-[11px] text-slate-400">Browse library with form cues &amp; target muscles</span>
+                  </div>
                 </div>
-                <div>
-                  <span class="text-sm font-semibold text-zinc-100 block">Search &amp; Add Exercise to Workout</span>
-                  <span class="text-xs text-zinc-400">Browse library with form cues &amp; target muscles</span>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-semibold group-hover:bg-emerald-500 group-hover:text-zinc-950 transition">+ Add</span>
-            </button>
-          </div>
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold group-hover:bg-emerald-500 group-hover:text-zinc-950 transition">+ Add</span>
+              </button>
+            </div>
 
-          <!-- Exercises List in Current Workout -->
-          <div id="lift-workout-exercises-list" class="space-y-4"></div>
+            <!-- Exercises List in Current Workout -->
+            <div id="lift-workout-exercises-list" class="space-y-2.5"></div>
+          </div>
 
           <!-- Complete Workout Footer Card -->
-          <div id="lift-complete-workout-card" class="bg-gradient-to-r from-zinc-900 via-zinc-900 to-emerald-950/30 border border-zinc-800 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div id="lift-complete-workout-card" class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-black/20">
             <div>
-              <h3 class="text-base font-bold text-white">Finished with this session?</h3>
-              <p id="lift-next-workout-preview" class="text-xs text-zinc-400 mt-0.5">Completing saves your 1RM data and queues your next routine.</p>
+              <h3 class="text-sm sm:text-base font-bold text-white">Finished with this session?</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Completing saves your logged sets and advances your routine rotation.</p>
             </div>
-            <button id="lift-complete-workout-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <button id="lift-complete-workout-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
               <span>Complete Workout &amp; Advance</span>
@@ -2245,6 +2300,37 @@
       let appState = loadState();
       let isLiftEditorMode = false;
       let selectedLiftLogIdx = null;
+      let liftInitialGapCaptured = false;
+      let liftCapturedGapPx = 16;
+
+      function captureLiftInitialGapIfNeeded() {
+        if (liftInitialGapCaptured || !isRouteActive()) return;
+        const mainHeader = document.getElementById('lift-mainHeader');
+        const subHeader = document.getElementById('lift-workoutStickyHeader');
+        const wrap = document.getElementById('lift-app-container');
+
+        if (mainHeader && subHeader && wrap) {
+          const headerRect = mainHeader.getBoundingClientRect();
+          const subRect = subHeader.getBoundingClientRect();
+          if (headerRect.height > 0 && subRect.top >= headerRect.bottom) {
+            liftCapturedGapPx = Math.max(8, Math.round(subRect.top - headerRect.bottom));
+            liftInitialGapCaptured = true;
+            wrap.style.setProperty('--lift-sticky-gap', liftCapturedGapPx + 'px');
+          }
+        }
+      }
+
+      function updateLiftHeaderHeightOffset() {
+        if (!isRouteActive()) return;
+        const mainHeader = document.getElementById('lift-mainHeader');
+        const wrap = document.getElementById('lift-app-container');
+        if (mainHeader && wrap) {
+          const rect = mainHeader.getBoundingClientRect();
+          const stickyHeight = Math.max(48, Math.round(rect.bottom > 0 ? rect.bottom : mainHeader.offsetHeight));
+          wrap.style.setProperty('--lift-header-height', stickyHeight + 'px');
+        }
+        captureLiftInitialGapIfNeeded();
+      }
 
       function ensureHistoryEntryIds() {
         if (!Array.isArray(appState.history)) {
@@ -2385,21 +2471,21 @@
         ` : '';
 
         return `
-          <div class="bg-zinc-900 border ${isSuperset ? 'border-indigo-500/25' : 'border-zinc-800/90'} rounded-2xl p-4 sm:p-5 shadow-md transition hover:border-zinc-700/90">
-            <div class="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${isSuperset ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500 text-zinc-950 text-[11px] font-extrabold">SS-${supersetLetter}</span>` : ''}
-                  <h3 class="text-base sm:text-lg font-bold text-white">${meta.name}</h3>
-                  <span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[11px] font-semibold">${meta.muscle}</span>
-                  ${item.prescription ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[11px] lift-font-mono-num font-semibold">${item.prescription}</span>` : ''}
-                  ${isPR ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[11px] font-bold">NEW 1RM PR!</span>' : ''}
+          <div class="bg-zinc-950 border ${isSuperset ? 'border-indigo-500/35' : 'border-indigo-500/40'} rounded-xl p-3.5 sm:p-4 transition hover:border-emerald-500/45 hover:bg-emerald-950/15">
+            <div class="flex items-start justify-between gap-2.5 mb-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isSuperset ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-500 text-zinc-950 text-[10px] font-extrabold">SS-${supersetLetter}</span>` : ''}
+                  <h3 class="text-xs sm:text-sm font-bold text-zinc-100 leading-snug">${meta.name}</h3>
+                  <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
+                  ${item.prescription ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] lift-font-mono-num font-semibold">${item.prescription}</span>` : ''}
+                  ${isPR ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold">NEW 1RM PR!</span>' : ''}
                 </div>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
                 ${supersetActionHtml}
-                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2.5 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-emerald-400 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -2409,13 +2495,13 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-              <div class="sm:col-span-5 bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Added Weight (${appState.unit})</span>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
+              <div class="sm:col-span-5 bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Weight (${appState.unit})</span>
                   <div class="flex gap-1">
-                    <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="-5" class="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">-</button>
-                    <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="5" class="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">+</button>
+                    <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="-5" class="w-5 h-5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">-</button>
+                    <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="5" class="w-5 h-5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">+</button>
                   </div>
                 </div>
                 <input
@@ -2425,16 +2511,16 @@
                   value="${item.weight}"
                   data-lift-input="weight"
                   data-idx="${idx}"
-                  class="w-full bg-transparent text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
+                  class="w-full bg-transparent text-lg sm:text-xl font-extrabold lift-font-mono-num text-white focus:outline-none"
                 />
               </div>
 
-              <div class="sm:col-span-5 bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Reps Performed</span>
+              <div class="sm:col-span-5 bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Reps</span>
                   <div class="flex gap-1">
-                    <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="-1" class="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">-</button>
-                    <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="1" class="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">+</button>
+                    <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="-1" class="w-5 h-5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">-</button>
+                    <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="1" class="w-5 h-5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer">+</button>
                   </div>
                 </div>
                 <input
@@ -2445,18 +2531,18 @@
                   value="${item.reps}"
                   data-lift-input="reps"
                   data-idx="${idx}"
-                  class="w-full bg-transparent text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
+                  class="w-full bg-transparent text-lg sm:text-xl font-extrabold lift-font-mono-num text-white focus:outline-none"
                 />
               </div>
 
-              <div class="sm:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex sm:flex-col items-center justify-between sm:justify-center gap-2">
-                <button data-lift-action="log-set" data-idx="${idx}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center">
+              <div class="sm:col-span-2 flex items-stretch">
+                <button data-lift-action="log-set" data-idx="${idx}" class="w-full py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center flex items-center justify-center">
                   Log Set
                 </button>
               </div>
             </div>
 
-            <div id="lift-cues-panel-${idx}" class="hidden mt-3.5 bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5">
+            <div id="lift-cues-panel-${idx}" class="hidden mt-3 bg-zinc-900/90 border border-zinc-800/90 rounded-xl p-3">
               <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mb-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -2597,17 +2683,14 @@
 
           if (isSuperset) {
             return `
-              <div class="bg-indigo-950/20 border-2 border-indigo-500/35 rounded-3xl p-3 sm:p-4 space-y-3 shadow-lg">
-                <div class="flex items-center justify-between px-1">
-                  <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-extrabold tracking-wide uppercase">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                    </svg>
-                    <span>Superset (${block.items.length} Exercises)</span>
-                  </div>
-                  <span class="text-[11px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back with minimal rest</span>
+              <div class="rounded-2xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
+                <div class="flex items-center justify-between px-3.5 py-1.5 bg-indigo-950/40 border-b border-indigo-500/25">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
+                    <span>🔗 Superset (${block.items.length} Exercises)</span>
+                  </span>
+                  <span class="text-[10px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
                 </div>
-                <div class="space-y-3">
+                <div class="p-2 space-y-2">
                   ${cardsHtml}
                 </div>
               </div>
@@ -2616,6 +2699,7 @@
 
           return cardsHtml;
         }).join('');
+        updateLiftHeaderHeightOffset();
       }
 
       function renderTrendChart() {
@@ -3362,6 +3446,7 @@
           ensureHistoryEntryIds();
           selectedLiftLogIdx = null;
           renderWorkoutView();
+          window.requestAnimationFrame(() => updateLiftHeaderHeightOffset());
           if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
             renderAnalyticsView();
           }
@@ -3370,6 +3455,7 @@
 
       window.addEventListener('resize', () => {
         if (!isRouteActive()) return;
+        updateLiftHeaderHeightOffset();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderTrendChart();
         }
