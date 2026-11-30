@@ -480,7 +480,7 @@
 
       <!-- Sticky Top Navigation Header -->
       <header id="lift-mainHeader" class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 min-w-0">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-2 min-w-0">
           <!-- Back to Basecamp + WORKOUTS Brand Mark -->
           <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <a
@@ -543,6 +543,7 @@
               </svg>
             </button>
           </div>
+        </div>
       </header>
 
       <!-- Main Content Area -->
@@ -2496,10 +2497,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-12 gap-2 items-stretch">
-              <div class="col-span-5 sm:col-span-5 bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between">
-            <div class="grid grid-cols-2 gap-2.5 items-stretch mb-2.5">
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch mb-2.5">
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 block mb-0.5">Weight (${appState.unit})</span>
                   <input
@@ -2509,16 +2508,32 @@
                     value="${item.weight}"
                     data-lift-input="weight"
                     data-idx="${idx}"
-                    class="w-full bg-transparent text-lg sm:text-xl font-extrabold lift-font-mono-num text-white focus:outline-none"
+                    class="w-full bg-transparent text-xl sm:text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
                   />
                 </div>
-                <div class="flex flex-col gap-1 shrink-0">
-                  <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="5" title="Increase weight" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer leading-none">+</button>
-                  <button data-lift-action="adjust" data-idx="${idx}" data-field="weight" data-delta="-5" title="Decrease weight" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer leading-none">-</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-lift-action="adjust"
+                    data-idx="${idx}"
+                    data-field="weight"
+                    data-delta="-5"
+                    title="Decrease weight"
+                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
+                  >−</button>
+                  <button
+                    type="button"
+                    data-lift-action="adjust"
+                    data-idx="${idx}"
+                    data-field="weight"
+                    data-delta="5"
+                    title="Increase weight"
+                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
+                  >+</button>
                 </div>
               </div>
 
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 block mb-0.5">Reps</span>
                   <input
@@ -2529,17 +2544,38 @@
                     value="${item.reps}"
                     data-lift-input="reps"
                     data-idx="${idx}"
-                    class="w-full bg-transparent text-lg sm:text-xl font-extrabold lift-font-mono-num text-white focus:outline-none"
+                    class="w-full bg-transparent text-xl sm:text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
                   />
                 </div>
-                <div class="flex flex-col gap-1 shrink-0">
-                  <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="1" title="Increase reps" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer leading-none">+</button>
-                  <button data-lift-action="adjust" data-idx="${idx}" data-field="reps" data-delta="-1" title="Decrease reps" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold flex items-center justify-center cursor-pointer leading-none">-</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-lift-action="adjust"
+                    data-idx="${idx}"
+                    data-field="reps"
+                    data-delta="-1"
+                    title="Decrease reps"
+                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
+                  >−</button>
+                  <button
+                    type="button"
+                    data-lift-action="adjust"
+                    data-idx="${idx}"
+                    data-field="reps"
+                    data-delta="1"
+                    title="Increase reps"
+                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
+                  >+</button>
                 </div>
               </div>
             </div>
 
-            <button data-lift-action="log-set" data-idx="${idx}" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center">
+            <button
+              type="button"
+              data-lift-action="log-set"
+              data-idx="${idx}"
+              class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 active:scale-[0.99] text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center touch-manipulation"
+            >
               Log Set
             </button>
 
@@ -4483,30 +4519,27 @@
                     ? 'last'
                     : 'middle';
                   return renderHabitCard(gm, gmIdx, positives.length, true, true, groupPos);
-                }).join(`
-                  <div class="relative flex items-center justify-center">
-                    <div class="w-full border-t border-indigo-500/25"></div>
-                    <span class="absolute px-2 py-0.5 rounded-full bg-slate-900 border border-indigo-500/35 text-[9px] font-extrabold uppercase tracking-wider text-indigo-300 select-none">OR</span>
-                  </div>
-                `);
+                }).join('');
 
                 renderedPos.push(`
                   <div class="rounded-2xl bg-slate-950 border border-indigo-500/40 overflow-hidden">
                     ${isEditingHabits ? `
-                      <div class="flex items-center justify-between px-3.5 py-1.5 bg-indigo-950/40 border-b border-indigo-500/25">
+                      <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/20">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
-                          <span>🔗 Linked Group (Pick One)</span>
+                          <span>🔗 Linked Group (Pick 1/day)</span>
                         </span>
                         <button
                           type="button"
-                          data-pq-unlink-all-id="${groupItems[0].id}"
-                          class="text-[10px] text-slate-400 hover:text-rose-300 cursor-pointer"
+                          data-pq-unlink-all="${h.id}"
+                          class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition cursor-pointer"
                         >
                           Unlink All
                         </button>
                       </div>
                     ` : ''}
-                    ${cardsHtml}
+                    <div class="divide-y divide-slate-800/70">
+                      ${cardsHtml}
+                    </div>
                   </div>
                 `);
               }
@@ -4519,11 +4552,9 @@
         }
 
         if (visibleTodos.length === 0) {
-          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No outstanding to-dos! 🎉</p>';
+          negContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">All to-dos completed! Zero penalties scheduled. ✨</p>';
         } else {
-          negContainer.innerHTML = visibleTodos
-            .map((h, idx) => renderHabitCard(h, idx, visibleTodos.length, false, false))
-            .join('');
+          negContainer.innerHTML = visibleTodos.map((h, idx) => renderHabitCard(h, idx, visibleTodos.length, false, false)).join('');
         }
       }
 
@@ -4532,139 +4563,145 @@
         if (!grid) return;
 
         if (appState.rewards.length === 0) {
-          grid.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-8">No rewards yet. Click "+ Add Custom Reward" in Editor mode to add one!</p>';
+          grid.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-6">No rewards created yet. Add one above!</p>';
           return;
         }
 
-        grid.innerHTML = appState.rewards.map((reward) => {
-          if (isEditingHabits && editingRewardId === reward.id) {
-            return `
-              <form
-                data-pq-save-reward="${reward.id}"
-                data-pq-stop-prop="1"
-                class="flex flex-col justify-between p-4 rounded-2xl bg-slate-950 border border-indigo-500/60 space-y-2.5 shadow-lg shadow-indigo-500/10"
-              >
-                <div class="space-y-2">
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="text"
-                      id="pq-editRewardIcon_${reward.id}"
-                      value="${escapeHtml(reward.icon || '🎁')}"
-                      maxlength="8"
-                      class="w-12 text-center bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-                    />
-                    <input
-                      type="text"
-                      id="pq-editRewardTitle_${reward.id}"
-                      value="${escapeHtml(reward.title)}"
-                      required
-                      class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <label class="text-[11px] text-slate-400">Point cost:</label>
-                    <input
-                      type="number"
-                      id="pq-editRewardCost_${reward.id}"
-                      value="${reward.cost}"
-                      min="1"
-                      max="5000"
-                      required
-                      class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                  <button
-                    type="button"
-                    data-pq-delete-reward="${reward.id}"
-                    class="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
-                  >
-                    Delete
-                  </button>
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      data-pq-cancel-reward-edit="1"
-                      class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
-                    >
-                      Save
-                    </button>
-                  </div>
-                </div>
-              </form>
-            `;
-          }
-
-          if (isEditingHabits) {
-            return `
-              <div
-                data-pq-edit-reward="${reward.id}"
-                class="relative flex flex-col justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800/90 hover:border-indigo-400 hover:ring-1 hover:ring-indigo-500/40 transition-all cursor-pointer"
-              >
-                <div>
-                  <div class="flex items-center justify-between mb-3">
-                    <span class="text-2xl">${escapeHtml(reward.icon || '🎁')}</span>
-                    <span class="text-[11px] font-semibold text-indigo-400">Tap to edit</span>
-                  </div>
-                  <h3 class="text-sm font-bold text-slate-100 leading-snug mb-1">${escapeHtml(reward.title)}</h3>
-                  <p class="text-xs font-semibold text-amber-400">${reward.cost} Points</p>
-                </div>
-                <div class="mt-4 w-full py-2 rounded-xl text-xs font-bold text-center bg-slate-900 text-slate-400 border border-slate-800">
-                  Edit Mode Active
-                </div>
-              </div>
-            `;
-          }
-
-          const canAfford = appState.balance >= reward.cost;
-          const deficit = Math.max(0, reward.cost - appState.balance);
+        grid.innerHTML = appState.rewards.map((r) => {
+          const canAfford = appState.balance >= r.cost;
+          const isEditingThisReward = isEditingHabits && editingRewardId === r.id;
 
           return `
-            <div id="pq-rewardCard_${reward.id}" class="relative group flex flex-col justify-between p-4 rounded-2xl bg-slate-950 border ${canAfford ? 'border-amber-500/30 hover:border-amber-400/60' : 'border-slate-800/80 opacity-85'} transition-all">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-2xl">${escapeHtml(reward.icon || '🎁')}</span>
+            <div id="pq-rewardCard_${r.id}" class="flex flex-col justify-between p-4 rounded-2xl bg-slate-950 border ${canAfford ? 'border-amber-500/25 hover:border-amber-500/50' : 'border-slate-800/90 opacity-85'} transition-all duration-200 relative group">
+              ${isEditingThisReward ? `
+                <form data-pq-save-reward="${r.id}" class="space-y-2.5">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Edit Reward</div>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      id="pq-editRewardIcon_${r.id}"
+                      value="${escapeHtml(r.icon || '🎁')}"
+                      maxlength="8"
+                      title="Reward emoji"
+                      class="w-11 text-center bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      id="pq-editRewardTitle_${r.id}"
+                      value="${escapeHtml(r.title)}"
+                      required
+                      placeholder="Reward name"
+                      class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label for="pq-editRewardCost_${r.id}" class="text-[11px] font-semibold text-slate-400 shrink-0">Cost (pts):</label>
+                    <input
+                      type="number"
+                      id="pq-editRewardCost_${r.id}"
+                      value="${r.cost}"
+                      min="1"
+                      max="10000"
+                      required
+                      class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      data-pq-delete-reward="${r.id}"
+                      class="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-pq-cancel-reward-edit="1"
+                        class="px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              ` : `
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <span class="text-2xl">${r.icon || '🎁'}</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${canAfford ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-900 text-slate-400'}">
+                        ${r.cost} PTS
+                      </span>
+                      ${isEditingHabits ? `
+                        <button
+                          type="button"
+                          data-pq-edit-reward="${r.id}"
+                          title="Edit Reward"
+                          class="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-amber-300 border border-slate-700 transition cursor-pointer"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          data-pq-delete-reward="${r.id}"
+                          title="Delete Reward"
+                          class="p-1 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition cursor-pointer"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-100 leading-snug mb-4">${escapeHtml(r.title)}</h3>
                 </div>
-                <h3 class="text-sm font-bold text-slate-100 leading-snug mb-1">${escapeHtml(reward.title)}</h3>
-                <p class="text-xs font-semibold ${canAfford ? 'text-amber-400' : 'text-slate-500'}">${reward.cost} Points</p>
-              </div>
 
-              <button
-                type="button"
-                data-pq-redeem-reward="${reward.id}"
-                ${canAfford ? '' : 'disabled'}
-                class="mt-4 w-full py-2 rounded-xl text-xs font-bold transition-all ${
-                  canAfford
-                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md shadow-amber-500/15 active:scale-95 cursor-pointer'
-                    : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
-                }"
-              >
-                ${canAfford ? 'Redeem Reward' : `Need ${deficit} More Pts`}
-              </button>
+                ${isEditingHabits ? `
+                  <button
+                    type="button"
+                    data-pq-edit-reward="${r.id}"
+                    class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition cursor-pointer"
+                  >
+                    Edit Reward
+                  </button>
+                ` : `
+                  <button
+                    type="button"
+                    data-pq-redeem-reward="${r.id}"
+                    class="w-full py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      canAfford
+                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md shadow-amber-500/15 active:scale-[0.98]'
+                        : 'bg-slate-900 text-slate-500 border border-slate-800 cursor-not-allowed'
+                    }"
+                  >
+                    ${canAfford ? 'Redeem Reward' : `Need ${r.cost - appState.balance} more pts`}
+                  </button>
+                `}
+              `}
             </div>
           `;
         }).join('');
       }
 
-      function renderActivityFeed() {
-        const listEl = document.getElementById('pq-activityLogList');
+      function renderLogs() {
+        const container = document.getElementById('pq-activityLogList');
         const undoBtn = document.getElementById('pq-undoLastBtn');
-        if (!listEl) return;
+        if (!container || !undoBtn) return;
 
-        cleanExpiredLogs();
-        if (undoBtn) {
-          undoBtn.disabled = appState.logs.length === 0;
-        }
+        undoBtn.disabled = appState.logs.length === 0;
 
         if (appState.logs.length === 0) {
-          listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No point transactions in the past 7 days.</p>';
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No activity recorded in the last 7 days. Tap a habit above to begin!</p>';
           return;
         }
 
@@ -4674,66 +4711,57 @@
         yesterdayDate.setDate(yesterdayDate.getDate() - 1);
         const yesterdayStr = yesterdayDate.toDateString();
 
-        appState.logs.forEach((entry) => {
-          if (!entry || !entry.timestamp) return;
-          const d = new Date(entry.timestamp);
+        appState.logs.forEach((log) => {
+          if (!log || !log.timestamp) return;
+          const d = new Date(log.timestamp);
           const dStr = d.toDateString();
           let groupKey = dStr;
           if (dStr === todayStr) groupKey = 'Today';
           else if (dStr === yesterdayStr) groupKey = 'Yesterday';
-          else groupKey = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+          else groupKey = d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 
           if (!groups[groupKey]) groups[groupKey] = [];
-          groups[groupKey].push(entry);
+          groups[groupKey].push(log);
         });
 
         const groupKeys = Object.keys(groups);
-        listEl.innerHTML = groupKeys.map((groupKey, gIdx) => {
-          const entriesInGroup = groups[groupKey];
-          const rowsHtml = entriesInGroup.map((entry) => {
-            const isPositive = entry.delta > 0;
-            const isZero = entry.delta === 0;
-            const isRedeem = entry.category === 'redeem';
-            const badgeColor = isZero
-              ? 'text-slate-400 bg-slate-800'
-              : isPositive
-              ? 'text-emerald-400 bg-emerald-500/10'
-              : isRedeem
-              ? 'text-amber-400 bg-amber-500/10'
-              : 'text-rose-400 bg-rose-500/10';
-            const dotColor = isZero
-              ? 'bg-slate-500'
-              : isPositive
-              ? 'bg-emerald-500'
-              : isRedeem
-              ? 'bg-amber-500'
-              : 'bg-rose-500';
-            const isSelected = selectedLogId === entry.id;
+        container.innerHTML = groupKeys.map((groupKey, gIdx) => {
+          const logsInGroup = groups[groupKey];
+          const rowsHtml = logsInGroup.map((log) => {
+            const isPos = log.delta > 0;
+            const isZero = log.delta === 0;
+            const isRedeem = log.category === 'redeem';
+            let badgeStyle = 'bg-rose-500/15 text-rose-300';
+            if (isZero) badgeStyle = 'bg-slate-800 text-slate-400';
+            else if (isPos) badgeStyle = 'bg-emerald-500/15 text-emerald-300';
+            else if (isRedeem) badgeStyle = 'bg-amber-500/15 text-amber-300';
+
+            const isSelected = selectedLogId === log.id;
 
             return `
               <div
-                data-pq-select-log="${entry.id}"
-                class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border ${
+                data-pq-select-log="${log.id}"
+                class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-950 border ${
                   isSelected ? 'border-indigo-500 ring-1 ring-indigo-500/30 bg-slate-900' : 'border-slate-800/80 hover:border-slate-700'
                 } transition cursor-pointer select-none"
               >
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isZero ? 'bg-slate-500' : isPos ? 'bg-emerald-400' : isRedeem ? 'bg-amber-400' : 'bg-rose-400'}"></span>
                   <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(entry.title)}</p>
-                    <p class="text-[11px] text-slate-500">${formatTimestampTimeOnly(entry.timestamp)}</p>
+                    <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(log.title)}</p>
+                    <p class="text-[10px] text-slate-500">${formatTimestampTimeOnly(log.timestamp)}</p>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">
-                    ${entry.delta > 0 ? `+${entry.delta}` : entry.delta}
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${badgeStyle}">
+                    ${log.delta > 0 ? `+${log.delta}` : log.delta} pts
                   </span>
                   ${isSelected ? `
                     <button
                       type="button"
-                      data-pq-remove-log="${entry.id}"
-                      title="Delete this log entry and revert points"
-                      class="p-1.5 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 hover:text-rose-300 transition cursor-pointer"
+                      data-pq-remove-log="${log.id}"
+                      title="Delete this log entry"
+                      class="p-1 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 hover:text-rose-300 transition cursor-pointer"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -4747,7 +4775,7 @@
 
           return `
             <div class="space-y-2 ${gIdx > 0 ? 'pt-3 border-t border-slate-800/70' : ''}">
-              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">${escapeHtml(groupKey)}</h3>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">${groupKey}</h4>
               <div class="space-y-2">
                 ${rowsHtml}
               </div>
@@ -4759,191 +4787,552 @@
       function renderAll() {
         checkResetRollover();
         cleanExpiredLogs();
-        syncHabitColumnLayout();
         renderHeaderStats();
         renderHabits();
         renderRewards();
-        renderActivityFeed();
+        renderLogs();
+        syncHabitColumnLayout();
         updateHeaderHeightOffset();
       }
 
-      function executeHabitCompletion(habitId) {
+      function triggerHabit(habitId) {
+        if (isEditingHabits || animatingHabitIds.has(habitId)) return;
         checkResetRollover();
         const habit = appState.habits.find((h) => h.id === habitId);
         if (!habit) return;
 
         const isPositive = habit.type === 'positive';
-        const displayTitle = habit.icon ? `${habit.icon} ${habit.title}` : habit.title;
 
-        if (!isPositive) {
-          if (habit.completed) return;
+        if (!isPositive && habit.completed) {
+          showToast('To-do already completed!', 'info');
+          return;
+        }
+
+        const maxLimit = isPositive ? getEffectiveDailyLimit(habit) : 1;
+        const completedBefore = isPositive ? getCompletedPositiveCountToday(habit.id) : 0;
+
+        if (isPositive) {
+          if (habit.groupId) {
+            const groupMembers = appState.habits.filter((h) => h.type === 'positive' && h.groupId === habit.groupId);
+            const alreadyDoneMember = groupMembers.find((gm) => getCompletedPositiveCountToday(gm.id) >= getEffectiveDailyLimit(gm));
+            if (alreadyDoneMember) {
+              showToast(`Already completed "${alreadyDoneMember.title}" in this linked group today`, 'info');
+              return;
+            }
+          } else if (completedBefore >= maxLimit) {
+            showToast(`Daily limit (${maxLimit}/${maxLimit}) reached for "${habit.title}"`, 'info');
+            return;
+          }
+        }
+
+        const displayTitle = habit.icon ? `${habit.icon} ${habit.title}` : habit.title;
+        let delta = 0;
+
+        if (isPositive) {
+          delta = Math.abs(habit.points);
+          appState.balance += delta;
+
+          appState.logs.unshift({
+            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            habitId: habit.id,
+            title: displayTitle,
+            delta,
+            category: 'positive',
+            timestamp: new Date().toISOString()
+          });
+        } else {
           habit.completed = true;
+          delta = 0;
+
           appState.logs.unshift({
             id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             habitId: habit.id,
             title: `Completed To-Do: ${displayTitle}`,
             delta: 0,
-            category: 'todo_done',
+            category: 'todo_complete',
             timestamp: new Date().toISOString()
           });
+        }
 
-          selectedLogId = null;
+        selectedLogId = null;
+
+        const willDisappearAfterTap = !isPositive || Boolean(habit.groupId) || (completedBefore + 1 >= maxLimit);
+
+        if (willDisappearAfterTap) {
+          animatingHabitIds.add(habit.id);
+        } else {
+          pulsingHabitIds.add(habit.id);
+        }
+
+        saveState();
+        preserveScroll(() => {
+          renderAll();
+          if (isPositive && delta !== 0) {
+            animateBalanceChange(delta);
+          }
+        });
+
+        if (willDisappearAfterTap) {
+          window.setTimeout(() => {
+            animatingHabitIds.delete(habit.id);
+            preserveScroll(() => renderAll());
+          }, 450);
+        } else {
+          window.setTimeout(() => {
+            pulsingHabitIds.delete(habit.id);
+            preserveScroll(() => renderAll());
+          }, 380);
+        }
+      }
+
+      function undoLastAction() {
+        if (appState.logs.length === 0) return;
+        const lastLog = appState.logs.shift();
+        appState.balance -= lastLog.delta;
+
+        if (lastLog.category === 'todo_complete' && lastLog.habitId) {
+          const todo = appState.habits.find((h) => h.id === lastLog.habitId);
+          if (todo) todo.completed = false;
+        }
+
+        selectedLogId = null;
+        saveState();
+        preserveScroll(() => {
+          renderAll();
+          animateBalanceChange(-lastLog.delta);
+        });
+        showToast(`Undid "${lastLog.title}"`, 'info');
+      }
+
+      function removeLogById(logId) {
+        const idx = appState.logs.findIndex((l) => l.id === logId);
+        if (idx === -1) return;
+
+        const [removedLog] = appState.logs.splice(idx, 1);
+        appState.balance -= removedLog.delta;
+
+        if (removedLog.category === 'todo_complete' && removedLog.habitId) {
+          const stillHasCompletion = appState.logs.some(
+            (l) => l.category === 'todo_complete' && l.habitId === removedLog.habitId
+          );
+          if (!stillHasCompletion) {
+            const todo = appState.habits.find((h) => h.id === removedLog.habitId);
+            if (todo) todo.completed = false;
+          }
+        }
+
+        selectedLogId = null;
+        saveState();
+        preserveScroll(() => {
+          renderAll();
+          animateBalanceChange(-removedLog.delta);
+        });
+        showToast(`Deleted "${removedLog.title}"`, 'info');
+      }
+
+      function resetLedgerOnly() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {
+          // Ignore storage errors
+        }
+        appState = loadState();
+        isEditingHabits = false;
+        editingHabitId = null;
+        pairingHabitId = null;
+        editingRewardId = null;
+        selectedLogId = null;
+        saveState();
+        renderAll();
+        showToast('LEDGER data reset (WORKOUTS untouched)', 'info');
+      }
+
+      // Bind LEDGER event listeners
+      document.getElementById('pq-toggleEditHabitsBtn').addEventListener('click', toggleEditHabitsMode);
+      document.getElementById('pq-addPosBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
+      document.getElementById('pq-cancelPosFormBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
+      document.getElementById('pq-addNegBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
+      document.getElementById('pq-cancelNegFormBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
+      document.getElementById('pq-addRewardBtnEl').addEventListener('click', () => toggleForm('pq-rewardForm'));
+      document.getElementById('pq-cancelRewardFormBtn').addEventListener('click', () => toggleForm('pq-rewardForm'));
+      document.getElementById('pq-undoLastBtn').addEventListener('click', undoLastAction);
+
+      ['pq-tabPosBtn', 'pq-tabPosBtn2'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            activeMobileHabitTab = 'positive';
+            syncHabitColumnLayout();
+          });
+        }
+      });
+
+      ['pq-tabNegBtn', 'pq-tabNegBtn2'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            activeMobileHabitTab = 'negative';
+            syncHabitColumnLayout();
+          });
+        }
+      });
+
+      document.getElementById('pq-positiveForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const iconInput = document.getElementById('pq-posIconInput');
+        const titleInput = document.getElementById('pq-posTitleInput');
+        const subtextInput = document.getElementById('pq-posSubtextInput');
+        const pointsInput = document.getElementById('pq-posPointsInput');
+        const split = splitLeadingEmoji(titleInput.value, iconInput.value);
+        const title = split.title;
+        const icon = split.icon || '✨';
+        const subtext = subtextInput ? subtextInput.value.trim() : '';
+        const points = parseInt(pointsInput.value, 10);
+
+        if (!title || Number.isNaN(points) || points < 0) return;
+
+        appState.habits.push({
+          id: 'h_' + Date.now(),
+          icon,
+          title,
+          subtext,
+          points,
+          type: 'positive',
+          dailyLimit: 1,
+          order: appState.habits.length
+        });
+
+        saveState();
+        iconInput.value = '✨';
+        titleInput.value = '';
+        if (subtextInput) subtextInput.value = '';
+        pointsInput.value = '';
+        toggleForm('pq-positiveForm');
+        renderHabits();
+        showToast(`Added positive habit "${icon} ${title}" (+${points} pts)`, 'success');
+      });
+
+      document.getElementById('pq-negativeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const iconInput = document.getElementById('pq-negIconInput');
+        const titleInput = document.getElementById('pq-negTitleInput');
+        const subtextInput = document.getElementById('pq-negSubtextInput');
+        const pointsInput = document.getElementById('pq-negPointsInput');
+        const split = splitLeadingEmoji(titleInput.value, iconInput.value);
+        const title = split.title;
+        const icon = split.icon || '⚠️';
+        const subtext = subtextInput ? subtextInput.value.trim() : '';
+        const points = parseInt(pointsInput.value, 10);
+
+        if (!title || Number.isNaN(points) || points < 0) return;
+
+        appState.habits.push({
+          id: 'h_' + Date.now(),
+          icon,
+          title,
+          subtext,
+          points,
+          type: 'negative',
+          dailyLimit: 1,
+          completed: false,
+          order: appState.habits.length
+        });
+
+        saveState();
+        iconInput.value = '⚠️';
+        titleInput.value = '';
+        if (subtextInput) subtextInput.value = '';
+        pointsInput.value = '';
+        toggleForm('pq-negativeForm');
+        renderHabits();
+        showToast(`Added to-do "${icon} ${title}" (-${points} pts daily if undone)`, 'danger');
+      });
+
+      document.getElementById('pq-rewardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('pq-rewardTitleInput');
+        const costInput = document.getElementById('pq-rewardCostInput');
+        const title = titleInput.value.trim();
+        const cost = parseInt(costInput.value, 10);
+
+        if (!title || Number.isNaN(cost) || cost <= 0) return;
+
+        const icons = ['🎁', '🍕', '🎬', '🎧', '☕', '🛍️', '🌴', '🎲'];
+        const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
+        appState.rewards.push({
+          id: 'r_' + Date.now(),
+          title,
+          cost,
+          icon: randomIcon
+        });
+
+        saveState();
+        titleInput.value = '';
+        costInput.value = '';
+        toggleForm('pq-rewardForm');
+        renderRewards();
+        showToast(`Created reward "${title}" (${cost} pts)`, 'reward');
+      });
+
+      // Delegated events inside habitsSection
+      const habitsSection = document.getElementById('pq-habitsSection');
+      habitsSection.addEventListener('click', (event) => {
+        const moveBtn = event.target.closest('[data-pq-move-id]');
+        if (moveBtn) {
+          event.stopPropagation();
+          moveHabitOrder(moveBtn.dataset.pqMoveId, parseInt(moveBtn.dataset.pqMoveDir, 10));
+          return;
+        }
+
+        const restoreBtn = event.target.closest('[data-pq-restore-todo]');
+        if (restoreBtn) {
+          event.stopPropagation();
+          const h = appState.habits.find((x) => x.id === restoreBtn.dataset.pqRestoreTodo);
+          if (h) {
+            h.completed = false;
+            saveState();
+            preserveScroll(() => renderHabits());
+            showToast(`Restored "${h.title}" to active to-dos`, 'info');
+          }
+          return;
+        }
+
+        const unlinkAllBtn = event.target.closest('[data-pq-unlink-all]');
+        if (unlinkAllBtn) {
+          event.stopPropagation();
+          unlinkHabitGroup(unlinkAllBtn.dataset.pqUnlinkAll, true);
+          return;
+        }
+
+        const unlinkBtn = event.target.closest('[data-pq-unlink-id]');
+        if (unlinkBtn) {
+          event.stopPropagation();
+          unlinkHabitGroup(unlinkBtn.dataset.pqUnlinkId, false);
+          return;
+        }
+
+        const pairBtn = event.target.closest('[data-pq-pair-id]');
+        if (pairBtn) {
+          event.stopPropagation();
+          const hid = pairBtn.dataset.pqPairId;
+          pairingHabitId = pairingHabitId === hid ? null : hid;
+          editingHabitId = null;
+          preserveScroll(() => renderHabits());
+          return;
+        }
+
+        const deleteHabitBtn = event.target.closest('[data-pq-delete-habit]');
+        if (deleteHabitBtn) {
+          event.stopPropagation();
+          const hid = deleteHabitBtn.dataset.pqDeleteHabit;
+          const habit = appState.habits.find((h) => h.id === hid);
+          if (!habit) return;
+          const formerGroupId = habit.groupId;
+          appState.habits = appState.habits.filter((h) => h.id !== hid);
+          if (formerGroupId) {
+            const left = appState.habits.filter((h) => h.groupId === formerGroupId);
+            if (left.length < 2) left.forEach((h) => delete h.groupId);
+          }
+          if (editingHabitId === hid) editingHabitId = null;
+          if (pairingHabitId === hid) pairingHabitId = null;
           saveState();
-          preserveScroll(() => renderAll());
-          showToast(`Completed "${displayTitle}"`, 'success');
+          preserveScroll(() => renderHabits());
+          showToast(`Deleted "${habit.title}"`, 'info');
           return;
         }
 
-        const maxLimit = getEffectiveDailyLimit(habit);
-        if (habit.groupId) {
-          const groupMembers = appState.habits.filter((h) => h.type === 'positive' && h.groupId === habit.groupId);
-          const anyCompleted = groupMembers.some((gm) => getCompletedPositiveCountToday(gm.id) >= getEffectiveDailyLimit(gm));
-          if (anyCompleted) return;
-        } else if (getCompletedPositiveCountToday(habit.id) >= maxLimit) {
+        const cancelEditBtn = event.target.closest('[data-pq-cancel-edit]');
+        if (cancelEditBtn) {
+          event.stopPropagation();
+          editingHabitId = null;
+          preserveScroll(() => renderHabits());
           return;
         }
 
-        const delta = Number(habit.points) || 0;
+        if (event.target.closest('[data-pq-stop-prop]')) return;
+
+        const editCard = event.target.closest('[data-pq-edit-card]');
+        if (editCard) {
+          const hid = editCard.dataset.pqEditCard;
+          const isPos = editCard.dataset.pqIsPos === '1';
+          if (isPos && pairingHabitId && pairingHabitId !== hid) {
+            pairHabitsTogether(pairingHabitId, hid);
+          } else {
+            pairingHabitId = null;
+            editingHabitId = editingHabitId === hid ? null : hid;
+            preserveScroll(() => renderHabits());
+          }
+          return;
+        }
+
+        const triggerCard = event.target.closest('[data-pq-trigger-habit]');
+        if (triggerCard) {
+          triggerHabit(triggerCard.dataset.pqTriggerHabit);
+        }
+      });
+
+      habitsSection.addEventListener('submit', (event) => {
+        const saveForm = event.target.closest('[data-pq-save-habit]');
+        if (!saveForm) return;
+        event.preventDefault();
+        const hid = saveForm.dataset.pqSaveHabit;
+        const habit = appState.habits.find((h) => h.id === hid);
+        if (!habit) return;
+
+        const iconVal = (document.getElementById(`pq-editHabitIcon_${hid}`).value || '').trim();
+        const rawTitleVal = (document.getElementById(`pq-editHabitTitle_${hid}`).value || '').trim();
+        const subtextVal = (document.getElementById(`pq-editHabitSubtext_${hid}`).value || '').trim();
+        const pointsVal = parseInt(document.getElementById(`pq-editHabitPoints_${hid}`).value, 10);
+        const limitInput = document.getElementById(`pq-editHabitLimit_${hid}`);
+        const limitVal = limitInput ? parseInt(limitInput.value, 10) : 1;
+
+        if (!rawTitleVal || Number.isNaN(pointsVal) || pointsVal < 0) return;
+
+        const split = splitLeadingEmoji(rawTitleVal, iconVal);
+        habit.icon = split.icon || (habit.type === 'positive' ? '✨' : '📌');
+        habit.title = split.title;
+        habit.subtext = subtextVal;
+        habit.points = pointsVal;
+        if (habit.type === 'positive') {
+          habit.dailyLimit = habit.groupId ? 1 : ((!Number.isNaN(limitVal) && limitVal >= 1) ? limitVal : 1);
+        }
+
+        editingHabitId = null;
+        saveState();
+        preserveScroll(() => renderAll());
+        showToast(`Updated "${habit.icon} ${habit.title}"`, 'success');
+      });
+
+      // Delegated events inside rewardStoreGrid
+      const rewardGrid = document.getElementById('pq-rewardStoreGrid');
+      rewardGrid.addEventListener('click', (event) => {
+        const editBtn = event.target.closest('[data-pq-edit-reward]');
+        if (editBtn) {
+          const rid = editBtn.dataset.pqEditReward;
+          editingRewardId = editingRewardId === rid ? null : rid;
+          preserveScroll(() => renderRewards());
+          return;
+        }
+
+        const cancelEditBtn = event.target.closest('[data-pq-cancel-reward-edit]');
+        if (cancelEditBtn) {
+          editingRewardId = null;
+          preserveScroll(() => renderRewards());
+          return;
+        }
+
+        const deleteBtn = event.target.closest('[data-pq-delete-reward]');
+        if (deleteBtn) {
+          const rid = deleteBtn.dataset.pqDeleteReward;
+          const r = appState.rewards.find((x) => x.id === rid);
+          if (!r) return;
+          appState.rewards = appState.rewards.filter((x) => x.id !== rid);
+          if (editingRewardId === rid) editingRewardId = null;
+          saveState();
+          preserveScroll(() => renderRewards());
+          showToast(`Deleted reward "${r.title}"`, 'info');
+          return;
+        }
+
+        const redeemBtn = event.target.closest('[data-pq-redeem-reward]');
+        if (redeemBtn) {
+          redeemReward(redeemBtn.dataset.pqRedeemReward, redeemBtn);
+        }
+      });
+
+      rewardGrid.addEventListener('submit', (event) => {
+        const saveForm = event.target.closest('[data-pq-save-reward]');
+        if (!saveForm) return;
+        event.preventDefault();
+        const rid = saveForm.dataset.pqSaveReward;
+        const reward = appState.rewards.find((r) => r.id === rid);
+        if (!reward) return;
+
+        const iconVal = (document.getElementById(`pq-editRewardIcon_${rid}`).value || '').trim();
+        const titleVal = (document.getElementById(`pq-editRewardTitle_${rid}`).value || '').trim();
+        const costVal = parseInt(document.getElementById(`pq-editRewardCost_${rid}`).value, 10);
+
+        if (!titleVal || Number.isNaN(costVal) || costVal <= 0) return;
+
+        reward.icon = iconVal || '🎁';
+        reward.title = titleVal;
+        reward.cost = costVal;
+
+        editingRewardId = null;
+        saveState();
+        preserveScroll(() => renderRewards());
+        showToast(`Updated reward "${reward.icon} ${reward.title}" (${reward.cost} pts)`, 'reward');
+      });
+
+      // Delegated events inside activityLogList
+      document.getElementById('pq-activityLogList').addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-pq-remove-log]');
+        if (removeBtn) {
+          event.stopPropagation();
+          removeLogById(removeBtn.dataset.pqRemoveLog);
+          return;
+        }
+
+        const logRow = event.target.closest('[data-pq-select-log]');
+        if (logRow) {
+          const logId = logRow.dataset.pqSelectLog;
+          selectedLogId = (selectedLogId === logId) ? null : logId;
+          renderLogs();
+        }
+      });
+
+      // Manual Adjustment Modal
+      const manualModal = document.getElementById('pq-manualAdjustmentModal');
+      function openManualAdjustmentModal() {
+        document.getElementById('pq-adjTitleInput').value = '';
+        document.getElementById('pq-adjPointsInput').value = '';
+        manualModal.classList.remove('hidden');
+        manualModal.classList.add('flex');
+      }
+
+      function closeManualAdjustmentModal() {
+        manualModal.classList.add('hidden');
+        manualModal.classList.remove('flex');
+      }
+
+      document.getElementById('pq-openManualAdjBtn').addEventListener('click', openManualAdjustmentModal);
+      document.getElementById('pq-closeManualAdjBtn').addEventListener('click', closeManualAdjustmentModal);
+      document.getElementById('pq-cancelManualAdjBtn').addEventListener('click', closeManualAdjustmentModal);
+
+      document.getElementById('pq-manualAdjustmentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkResetRollover();
+        const titleInput = document.getElementById('pq-adjTitleInput');
+        const pointsInput = document.getElementById('pq-adjPointsInput');
+
+        const title = titleInput.value.trim();
+        const delta = parseInt(pointsInput.value, 10);
+
+        if (!title || Number.isNaN(delta) || delta === 0) {
+          showToast('Enter a valid non-zero point amount', 'danger');
+          return;
+        }
+
         appState.balance += delta;
-
         appState.logs.unshift({
-          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          habitId: habit.id,
-          title: displayTitle,
+          id: 'log_adj_' + Date.now(),
+          title: `Manual Adj: ${title}`,
           delta,
-          category: 'positive',
+          category: delta > 0 ? 'positive' : 'negative',
           timestamp: new Date().toISOString()
         });
 
         selectedLogId = null;
         saveState();
-        preserveScroll(() => renderAll());
+        renderAll();
         animateBalanceChange(delta);
-        showToast(delta === 0 ? `Logged "${displayTitle}" (0 pts)` : `Earned +${delta} pts: ${displayTitle}`, 'success');
-      }
+        closeManualAdjustmentModal();
+        showToast(`Applied ${delta > 0 ? '+' : ''}${delta} pts (${title})`, delta > 0 ? 'success' : 'danger');
+      });
 
-      function triggerHabit(habitId) {
-        if (isEditingHabits || animatingHabitIds.has(habitId)) return;
-        const habit = appState.habits.find((h) => h.id === habitId);
-        if (!habit) return;
-
-        const isPositive = habit.type === 'positive';
-        const maxLimit = isPositive ? getEffectiveDailyLimit(habit) : 1;
-        const completedCount = isPositive ? getCompletedPositiveCountToday(habit.id) : 0;
-        const willDisappear = !isPositive || Boolean(habit.groupId) || (completedCount + 1 >= maxLimit);
-
-        if (willDisappear) {
-          animatingHabitIds.add(habitId);
-          const cardEl = document.querySelector(`[data-pq-trigger-habit="${habitId}"]`);
-          if (cardEl) {
-            cardEl.classList.add(isPositive ? 'pq-habit-exit-pos' : 'pq-habit-exit-todo');
-          }
-          window.setTimeout(() => {
-            animatingHabitIds.delete(habitId);
-            executeHabitCompletion(habitId);
-          }, 450);
-        } else {
-          pulsingHabitIds.add(habitId);
-          executeHabitCompletion(habitId);
-          window.setTimeout(() => {
-            pulsingHabitIds.delete(habitId);
-            const updatedCardEl = document.querySelector(`[data-pq-trigger-habit="${habitId}"]`);
-            if (updatedCardEl) {
-              updatedCardEl.classList.remove('pq-habit-pulse-pos');
-            }
-          }, 380);
-        }
-      }
-
-      function revertLogEntry(entry) {
-        if (!entry) return;
-        appState.balance -= Number(entry.delta) || 0;
-        if (entry.category === 'todo_done' && entry.habitId) {
-          const targetHabit = appState.habits.find((h) => h.id === entry.habitId);
-          if (targetHabit && targetHabit.type === 'negative') {
-            targetHabit.completed = false;
-          }
-        }
-      }
-
-      function undoLastLog() {
-        if (appState.logs.length === 0) return;
-        const last = appState.logs.shift();
-        revertLogEntry(last);
-        selectedLogId = null;
-        saveState();
-        preserveScroll(() => renderAll());
-        if (last.delta !== 0) {
-          animateBalanceChange(-last.delta);
-        }
-        showToast(`Undid "${last.title}"`, 'info');
-      }
-
-      function removeSpecificLog(logId) {
-        const idx = appState.logs.findIndex((l) => l.id === logId);
-        if (idx === -1) return;
-        const [removed] = appState.logs.splice(idx, 1);
-        revertLogEntry(removed);
-        selectedLogId = null;
-        saveState();
-        preserveScroll(() => renderAll());
-        if (removed.delta !== 0) {
-          animateBalanceChange(-removed.delta);
-        }
-        showToast(`Removed "${removed.title}"`, 'info');
-      }
-
-      function openManualAdjustmentModal() {
-        const titleInput = document.getElementById('pq-adjTitleInput');
-        const pointsInput = document.getElementById('pq-adjPointsInput');
-        if (titleInput) titleInput.value = '';
-        if (pointsInput) pointsInput.value = '';
-        const modal = document.getElementById('pq-manualAdjustmentModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeManualAdjustmentModal() {
-        const modal = document.getElementById('pq-manualAdjustmentModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      function updateNextRefreshDisplay(timeStr) {
-        const nextLabel = document.getElementById('pq-nextRefreshTimeLabel');
-        const lastDebug = document.getElementById('pq-lastResetDateDebugLabel');
-        const initialDebug = document.getElementById('pq-initialOpenDateDebugLabel');
-        const tzLabel = document.getElementById('pq-detectedTimezoneLabel');
-
-        const selectedTime = timeStr || (appState.resetConfig && appState.resetConfig.time) || '07:00';
-        const nextResetMs = getDynamicNextRefreshMs(selectedTime, appState.resetConfig, Date.now());
-        const nextDate = new Date(nextResetMs);
-
-        if (nextLabel) {
-          nextLabel.textContent = nextDate.toLocaleDateString('en-US', {
-            timeZone: 'UTC',
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          }) + ' at ' + nextDate.toLocaleTimeString('en-US', {
-            timeZone: 'UTC',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          }) + ' UTC';
-        }
-        if (tzLabel) {
-          tzLabel.textContent = 'UTC Time';
-        }
-        if (lastDebug && appState.resetConfig && appState.resetConfig.lastRefreshDate) {
-          lastDebug.textContent = new Date(appState.resetConfig.lastRefreshDate).toUTCString();
-        }
-        if (initialDebug && appState.resetConfig && appState.resetConfig.initialStartupDate) {
-          initialDebug.textContent = new Date(appState.resetConfig.initialStartupDate).toUTCString();
-        }
-      }
-
+      // Settings / Backup Modal
+      const backupModal = document.getElementById('pq-backupModal');
       function resetConfirmButtonState() {
         isResetArmed = false;
         if (resetArmTimer) {
@@ -4957,202 +5346,137 @@
         }
       }
 
+      function updateNextRefreshPreview() {
+        const previewEl = document.getElementById('pq-nextRefreshTimeLabel');
+        const tzEl = document.getElementById('pq-detectedTimezoneLabel');
+        const timeInput = document.getElementById('pq-resetTimeInput');
+        if (!previewEl || !timeInput) return;
+
+        if (tzEl) tzEl.textContent = 'UTC Time';
+
+        const chosenTime = timeInput.value || appState.resetConfig.time || '07:00';
+        const nextMs = getDynamicNextRefreshMs(chosenTime, appState.resetConfig, Date.now());
+        const nextDate = new Date(nextMs);
+        previewEl.textContent = nextDate.toUTCString().replace('GMT', 'UTC');
+      }
+
       function openBackupModal() {
         resetConfirmButtonState();
-        const cfg = appState.resetConfig || DEFAULT_STATE.resetConfig;
-        const resetTimeInput = document.getElementById('pq-resetTimeInput');
-        const schedTitleInput = document.getElementById('pq-scheduledTitleInput');
-        const schedPointsInput = document.getElementById('pq-scheduledPointsInput');
-
-        if (resetTimeInput) resetTimeInput.value = cfg.time || '07:00';
-        if (schedTitleInput) schedTitleInput.value = cfg.scheduledTitle || '';
-        if (schedPointsInput) schedPointsInput.value = cfg.scheduledPoints !== undefined ? cfg.scheduledPoints : 0;
-
-        updateNextRefreshDisplay(cfg.time || '07:00');
         document.getElementById('pq-exportTextarea').value = JSON.stringify(appState, null, 2);
 
-        const modal = document.getElementById('pq-backupModal');
-        const scrollBox = document.getElementById('pq-backupModalScrollBox');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (scrollBox) scrollBox.scrollTop = 0;
+        const cfg = appState.resetConfig || DEFAULT_STATE.resetConfig;
+        document.getElementById('pq-resetTimeInput').value = cfg.time || '07:00';
+        document.getElementById('pq-scheduledTitleInput').value = cfg.scheduledTitle || '';
+        document.getElementById('pq-scheduledPointsInput').value =
+          typeof cfg.scheduledPoints === 'number' && cfg.scheduledPoints !== 0 ? cfg.scheduledPoints : '';
+
+        updateNextRefreshPreview();
+
+        const modalScrollBox = document.getElementById('pq-backupModalScrollBox');
+        backupModal.classList.remove('hidden');
+        backupModal.classList.add('flex');
+        if (modalScrollBox) modalScrollBox.scrollTop = 0;
       }
 
       function closeBackupModal() {
         resetConfirmButtonState();
-        const modal = document.getElementById('pq-backupModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        backupModal.classList.add('hidden');
+        backupModal.classList.remove('flex');
       }
 
-      function saveScheduleSettings() {
-        const timeInput = document.getElementById('pq-resetTimeInput');
-        const titleInput = document.getElementById('pq-scheduledTitleInput');
-        const pointsInput = document.getElementById('pq-scheduledPointsInput');
+      document.getElementById('pq-openBackupBtn').addEventListener('click', openBackupModal);
+      document.getElementById('pq-closeBackupBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('pq-resetTimeInput').addEventListener('change', () => {
+        const newTime = document.getElementById('pq-resetTimeInput').value || '07:00';
+        appState.resetConfig.time = newTime;
+        appState.resetConfig.nextScheduledRefreshDate = new Date(
+          computeNextRefreshMsForTime(newTime, Date.now())
+        ).toISOString();
+        saveState();
+        updateNextRefreshPreview();
+      });
 
-        const newTime = (timeInput && timeInput.value) || '07:00';
-        const newTitle = (titleInput && titleInput.value.trim()) || 'Scheduled Daily Adjustment';
-        const newPoints = parseInt(pointsInput && pointsInput.value, 10) || 0;
-        const nowMs = Date.now();
-        const nextMs = computeNextRefreshMsForTime(newTime, nowMs, getLastResetMs(appState.resetConfig));
+      document.getElementById('pq-saveScheduleBtn').addEventListener('click', () => {
+        const timeVal = document.getElementById('pq-resetTimeInput').value || '07:00';
+        const schedTitleVal = document.getElementById('pq-scheduledTitleInput').value.trim();
+        const schedPointsRaw = document.getElementById('pq-scheduledPointsInput').value.trim();
+        const schedPointsVal = schedPointsRaw === '' ? 0 : parseInt(schedPointsRaw, 10);
 
+        if (Number.isNaN(schedPointsVal)) {
+          showToast('Enter a valid number for scheduled points (or leave blank)', 'danger');
+          return;
+        }
+
+        const nextMs = computeNextRefreshMsForTime(timeVal, Date.now());
         appState.resetConfig = {
           ...appState.resetConfig,
-          time: newTime,
-          scheduledTitle: newTitle,
-          scheduledPoints: newPoints,
+          time: timeVal,
+          scheduledTitle: schedTitleVal || 'Scheduled Daily Adjustment',
+          scheduledPoints: schedPointsVal,
           nextScheduledRefreshDate: new Date(nextMs).toISOString()
         };
 
         saveState();
-        updateNextRefreshDisplay(newTime);
+        updateNextRefreshPreview();
         document.getElementById('pq-exportTextarea').value = JSON.stringify(appState, null, 2);
-        renderAll();
-        showToast('Schedule settings saved', 'success');
-      }
+        const nextUtcStr = new Date(nextMs).toUTCString().replace('GMT', 'UTC');
+        showToast(`Schedule saved! Next refresh: ${nextUtcStr}`, 'success');
+      });
 
-      function copyBackupToClipboard() {
+      document.getElementById('pq-copyBackupBtn').addEventListener('click', () => {
         const textarea = document.getElementById('pq-exportTextarea');
-        if (!textarea) return;
         textarea.select();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(textarea.value)
-            .then(() => showToast('Backup JSON copied to clipboard!', 'success'))
-            .catch(() => {
-              document.execCommand('copy');
-              showToast('Backup JSON copied!', 'success');
-            });
-        } else {
-          document.execCommand('copy');
-          showToast('Backup JSON copied!', 'success');
-        }
-      }
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard!', 'success');
+      });
 
-      function importBackupData() {
+      document.getElementById('pq-importBackupBtn').addEventListener('click', () => {
         const raw = document.getElementById('pq-importTextarea').value.trim();
         if (!raw) {
-          showToast('Paste valid backup JSON first.', 'danger');
+          showToast('Paste valid JSON first', 'danger');
           return;
         }
         try {
           const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.habits)) {
-            throw new Error('Invalid backup structure');
+          if (typeof parsed.balance !== 'number' || !Array.isArray(parsed.habits)) {
+            throw new Error('Invalid structure');
           }
+          const now = new Date();
+          const nowMs = now.getTime();
+          const importedCfg = parsed.resetConfig
+            ? { ...DEFAULT_STATE.resetConfig, ...parsed.resetConfig }
+            : { ...DEFAULT_STATE.resetConfig };
+
+          if (!importedCfg.lastRefreshDate && !importedCfg.lastResetTimestamp) {
+            importedCfg.lastRefreshDate = now.toISOString();
+            importedCfg.lastResetTimestamp = nowMs;
+            importedCfg.hasRefreshedOnce = false;
+          } else if (!importedCfg.lastResetTimestamp && importedCfg.lastRefreshDate) {
+            const p = Date.parse(importedCfg.lastRefreshDate);
+            if (!Number.isNaN(p)) importedCfg.lastResetTimestamp = p;
+          }
+
+          if (!importedCfg.nextScheduledRefreshDate || Number.isNaN(Date.parse(importedCfg.nextScheduledRefreshDate))) {
+            importedCfg.nextScheduledRefreshDate = new Date(
+              computeNextRefreshMsForTime(importedCfg.time || '07:00', nowMs)
+            ).toISOString();
+          }
+
           appState = {
-            balance: typeof parsed.balance === 'number' ? parsed.balance : 0,
-            resetConfig: { ...DEFAULT_STATE.resetConfig, ...(parsed.resetConfig || {}) },
+            balance: parsed.balance,
+            resetConfig: importedCfg,
             habits: parsed.habits.map(normalizeHabit),
             rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
             logs: Array.isArray(parsed.logs) ? parsed.logs : []
           };
           saveState();
-          document.getElementById('pq-importTextarea').value = '';
-          closeBackupModal();
           renderAll();
+          closeBackupModal();
+          document.getElementById('pq-importTextarea').value = '';
           showToast('Backup restored successfully!', 'success');
         } catch (_err) {
-          showToast('Invalid JSON format. Please check your backup text.', 'danger');
+          showToast('Invalid JSON format. Restore failed.', 'danger');
         }
-      }
-
-      function resetToDefault() {
-        try {
-          window.localStorage.removeItem(STORAGE_KEY);
-        } catch (_err) {
-          // Ignore storage errors
-        }
-        const now = new Date();
-        const nowMs = now.getTime();
-        const nowIso = now.toISOString();
-
-        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        appState.resetConfig.lastExtractDate = formatDateYYYYMMDD(now);
-        appState.resetConfig.initialStartupDate = nowIso;
-        appState.resetConfig.lastRefreshDate = nowIso;
-        appState.resetConfig.lastResetTimestamp = nowMs;
-        appState.resetConfig.hasRefreshedOnce = false;
-        appState.resetConfig.nextScheduledRefreshDate = new Date(
-          computeNextRefreshMsForTime(appState.resetConfig.time || '07:00', nowMs)
-        ).toISOString();
-
-        isEditingHabits = false;
-        editingHabitId = null;
-        pairingHabitId = null;
-        editingRewardId = null;
-        selectedLogId = null;
-
-        saveState();
-        closeBackupModal();
-        renderAll();
-        showToast('LEDGER data reset (WORKOUTS untouched)', 'info');
-      }
-
-      // Bind LEDGER Controls
-      document.getElementById('pq-toggleEditHabitsBtn').addEventListener('click', toggleEditHabitsMode);
-      document.getElementById('pq-openBackupBtn').addEventListener('click', openBackupModal);
-      document.getElementById('pq-closeBackupBtn').addEventListener('click', closeBackupModal);
-      document.getElementById('pq-saveScheduleBtn').addEventListener('click', saveScheduleSettings);
-      document.getElementById('pq-copyBackupBtn').addEventListener('click', copyBackupToClipboard);
-      document.getElementById('pq-importBackupBtn').addEventListener('click', importBackupData);
-      document.getElementById('pq-openManualAdjBtn').addEventListener('click', openManualAdjustmentModal);
-      document.getElementById('pq-closeManualAdjBtn').addEventListener('click', closeManualAdjustmentModal);
-      document.getElementById('pq-cancelManualAdjBtn').addEventListener('click', closeManualAdjustmentModal);
-      document.getElementById('pq-undoLastBtn').addEventListener('click', undoLastLog);
-
-      document.getElementById('pq-addPosBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
-      document.getElementById('pq-cancelPosFormBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
-      document.getElementById('pq-addNegBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
-      document.getElementById('pq-cancelNegFormBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
-      document.getElementById('pq-addRewardBtnEl').addEventListener('click', () => toggleForm('pq-rewardForm'));
-      document.getElementById('pq-cancelRewardFormBtn').addEventListener('click', () => toggleForm('pq-rewardForm'));
-
-      ['pq-tabPosBtn', 'pq-tabPosBtn2'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', () => {
-            activeMobileHabitTab = 'positive';
-            syncHabitColumnLayout();
-            const habitsSection = document.getElementById('pq-habitsSection');
-            const mainHeader = document.getElementById('pq-mainHeader');
-            if (habitsSection) {
-              const headerOffset = mainHeader ? mainHeader.offsetHeight + 12 : 68;
-              const targetY = habitsSection.getBoundingClientRect().top + window.scrollY - headerOffset;
-              window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-            }
-          });
-        }
-      });
-
-      ['pq-tabNegBtn', 'pq-tabNegBtn2'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', () => {
-            activeMobileHabitTab = 'negative';
-            syncHabitColumnLayout();
-            const habitsSection = document.getElementById('pq-habitsSection');
-            const mainHeader = document.getElementById('pq-mainHeader');
-            if (habitsSection) {
-              const headerOffset = mainHeader ? mainHeader.offsetHeight + 12 : 68;
-              const targetY = habitsSection.getBoundingClientRect().top + window.scrollY - headerOffset;
-              window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-            }
-          });
-        }
-      });
-
-      ['pq-tabNegBtn', 'pq-tabNegBtn2'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', () => {
-            activeMobileHabitTab = 'negative';
-            syncHabitColumnLayout();
-          });
-        }
-      });
-
-      document.getElementById('pq-resetTimeInput').addEventListener('input', (e) => {
-        updateNextRefreshDisplay(e.target.value);
       });
 
       document.getElementById('pq-resetConfirmBtn').addEventListener('click', () => {
@@ -5169,329 +5493,8 @@
           return;
         }
         resetConfirmButtonState();
-        resetToDefault();
-      });
-
-      document.getElementById('pq-positiveForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const iconInput = document.getElementById('pq-posIconInput');
-        const titleInput = document.getElementById('pq-posTitleInput');
-        const pointsInput = document.getElementById('pq-posPointsInput');
-        const subtextInput = document.getElementById('pq-posSubtextInput');
-
-        const split = splitLeadingEmoji(titleInput.value, iconInput.value);
-        const pts = parseInt(pointsInput.value, 10);
-        if (!split.title || Number.isNaN(pts) || pts < 0) return;
-
-        appState.habits.push({
-          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          icon: split.icon || '✨',
-          title: split.title,
-          points: pts,
-          type: 'positive',
-          dailyLimit: 1,
-          subtext: subtextInput.value.trim(),
-          order: appState.habits.length
-        });
-
-        iconInput.value = '✨';
-        titleInput.value = '';
-        pointsInput.value = '';
-        subtextInput.value = '';
-        toggleForm('pq-positiveForm');
-        saveState();
-        preserveScroll(() => renderAll());
-        showToast(`Added "${split.title}" (+${pts} pts)`, 'success');
-      });
-
-      document.getElementById('pq-negativeForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const iconInput = document.getElementById('pq-negIconInput');
-        const titleInput = document.getElementById('pq-negTitleInput');
-        const pointsInput = document.getElementById('pq-negPointsInput');
-        const subtextInput = document.getElementById('pq-negSubtextInput');
-
-        const split = splitLeadingEmoji(titleInput.value, iconInput.value);
-        const pts = Math.abs(parseInt(pointsInput.value, 10));
-        if (!split.title || Number.isNaN(pts)) return;
-
-        appState.habits.push({
-          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          icon: split.icon || '⚠️',
-          title: split.title,
-          points: pts,
-          type: 'negative',
-          dailyLimit: 1,
-          subtext: subtextInput.value.trim(),
-          completed: false,
-          order: appState.habits.length
-        });
-
-        iconInput.value = '⚠️';
-        titleInput.value = '';
-        pointsInput.value = '';
-        subtextInput.value = '';
-        toggleForm('pq-negativeForm');
-        saveState();
-        preserveScroll(() => renderAll());
-        showToast(`Added To-Do "${split.title}" (-${pts} pts if undone)`, 'info');
-      });
-
-      document.getElementById('pq-rewardForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const titleInput = document.getElementById('pq-rewardTitleInput');
-        const costInput = document.getElementById('pq-rewardCostInput');
-
-        const split = splitLeadingEmoji(titleInput.value, '');
-        const cost = parseInt(costInput.value, 10);
-        if (!split.title || Number.isNaN(cost) || cost <= 0) return;
-
-        appState.rewards.push({
-          id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          title: split.title,
-          cost,
-          icon: split.icon || '🎁'
-        });
-
-        titleInput.value = '';
-        costInput.value = '';
-        toggleForm('pq-rewardForm');
-        saveState();
-        preserveScroll(() => renderAll());
-        showToast(`Created reward "${split.title}" (${cost} pts)`, 'reward');
-      });
-
-      document.getElementById('pq-manualAdjustmentForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const titleInput = document.getElementById('pq-adjTitleInput');
-        const pointsInput = document.getElementById('pq-adjPointsInput');
-
-        const title = titleInput.value.trim() || 'Manual Point Adjustment';
-        const delta = parseInt(pointsInput.value, 10);
-        if (Number.isNaN(delta) || delta === 0) {
-          showToast('Enter a non-zero point value.', 'danger');
-          return;
-        }
-
-        appState.balance += delta;
-        appState.logs.unshift({
-          id: 'log_adj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title,
-          delta,
-          category: delta > 0 ? 'positive' : 'negative',
-          timestamp: new Date().toISOString()
-        });
-
-        selectedLogId = null;
-        saveState();
-        closeManualAdjustmentModal();
-        renderAll();
-        animateBalanceChange(delta);
-        showToast(`Applied ${delta > 0 ? '+' : ''}${delta} pts: ${title}`, delta > 0 ? 'success' : 'danger');
-      });
-
-      // Delegated events inside Habits section
-      document.getElementById('pq-habitsSection').addEventListener('click', (event) => {
-        if (event.target.closest('form')) return;
-
-        const moveBtn = event.target.closest('[data-pq-move-id]');
-        if (moveBtn) {
-          event.stopPropagation();
-          moveHabitOrder(moveBtn.dataset.pqMoveId, parseInt(moveBtn.dataset.pqMoveDir, 10));
-          return;
-        }
-
-        const restoreBtn = event.target.closest('[data-pq-restore-todo]');
-        if (restoreBtn) {
-          event.stopPropagation();
-          const h = appState.habits.find((x) => x.id === restoreBtn.dataset.pqRestoreTodo);
-          if (h && h.type === 'negative') {
-            h.completed = false;
-            saveState();
-            preserveScroll(() => renderAll());
-            showToast(`Restored "${h.title}"`, 'info');
-          }
-          return;
-        }
-
-        const unlinkAllBtn = event.target.closest('[data-pq-unlink-all-id]');
-        if (unlinkAllBtn) {
-          event.stopPropagation();
-          unlinkHabitGroup(unlinkAllBtn.dataset.pqUnlinkAllId, true);
-          return;
-        }
-
-        const unlinkBtn = event.target.closest('[data-pq-unlink-id]');
-        if (unlinkBtn) {
-          event.stopPropagation();
-          unlinkHabitGroup(unlinkBtn.dataset.pqUnlinkId, false);
-          return;
-        }
-
-        const pairBtn = event.target.closest('[data-pq-pair-id]');
-        if (pairBtn) {
-          event.stopPropagation();
-          const id = pairBtn.dataset.pqPairId;
-          pairingHabitId = pairingHabitId === id ? null : id;
-          editingHabitId = null;
-          preserveScroll(() => renderHabits());
-          return;
-        }
-
-        const deleteBtn = event.target.closest('[data-pq-delete-habit]');
-        if (deleteBtn) {
-          event.stopPropagation();
-          const id = deleteBtn.dataset.pqDeleteHabit;
-          const target = appState.habits.find((h) => h.id === id);
-          const gid = target ? target.groupId : null;
-          appState.habits = appState.habits.filter((h) => h.id !== id);
-          if (gid) {
-            const rem = appState.habits.filter((h) => h.groupId === gid);
-            if (rem.length < 2) rem.forEach((h) => delete h.groupId);
-          }
-          editingHabitId = null;
-          saveState();
-          preserveScroll(() => renderAll());
-          showToast('Habit deleted', 'info');
-          return;
-        }
-
-        const cancelEditBtn = event.target.closest('[data-pq-cancel-edit]');
-        if (cancelEditBtn) {
-          event.stopPropagation();
-          editingHabitId = null;
-          preserveScroll(() => renderHabits());
-          return;
-        }
-
-        const editCard = event.target.closest('[data-pq-edit-card]');
-        if (editCard && isEditingHabits) {
-          const id = editCard.dataset.pqEditCard;
-          const isPos = editCard.dataset.pqIsPos === '1';
-          if (isPos && pairingHabitId && pairingHabitId !== id) {
-            pairHabitsTogether(pairingHabitId, id);
-            return;
-          }
-          editingHabitId = editingHabitId === id ? null : id;
-          pairingHabitId = null;
-          preserveScroll(() => renderHabits());
-          return;
-        }
-
-        const triggerCard = event.target.closest('[data-pq-trigger-habit]');
-        if (triggerCard && !isEditingHabits) {
-          triggerHabit(triggerCard.dataset.pqTriggerHabit);
-        }
-      });
-
-      document.getElementById('pq-habitsSection').addEventListener('submit', (event) => {
-        const form = event.target.closest('[data-pq-save-habit]');
-        if (!form) return;
-        event.preventDefault();
-        const id = form.dataset.pqSaveHabit;
-        const habit = appState.habits.find((h) => h.id === id);
-        if (!habit) return;
-
-        const iconVal = document.getElementById(`pq-editHabitIcon_${id}`).value;
-        const titleVal = document.getElementById(`pq-editHabitTitle_${id}`).value;
-        const subtextVal = document.getElementById(`pq-editHabitSubtext_${id}`).value;
-        const pointsVal = parseInt(document.getElementById(`pq-editHabitPoints_${id}`).value, 10);
-        const limitInput = document.getElementById(`pq-editHabitLimit_${id}`);
-
-        const split = splitLeadingEmoji(titleVal, iconVal);
-        if (!split.title || Number.isNaN(pointsVal) || pointsVal < 0) return;
-
-        habit.icon = split.icon || (habit.type === 'positive' ? '✨' : '📌');
-        habit.title = split.title;
-        habit.subtext = subtextVal.trim();
-        habit.points = pointsVal;
-        if (habit.type === 'positive' && !habit.groupId && limitInput) {
-          const parsedLimit = parseInt(limitInput.value, 10);
-          habit.dailyLimit = (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1;
-        }
-
-        editingHabitId = null;
-        saveState();
-        preserveScroll(() => renderAll());
-        showToast(`Saved "${habit.title}"`, 'success');
-      });
-
-      // Delegated events inside Reward Store
-      document.getElementById('pq-rewardStoreGrid').addEventListener('click', (event) => {
-        if (event.target.closest('form')) return;
-
-        const redeemBtn = event.target.closest('[data-pq-redeem-reward]');
-        if (redeemBtn) {
-          redeemReward(redeemBtn.dataset.pqRedeemReward, redeemBtn);
-          return;
-        }
-
-        const deleteBtn = event.target.closest('[data-pq-delete-reward]');
-        if (deleteBtn) {
-          event.stopPropagation();
-          const id = deleteBtn.dataset.pqDeleteReward;
-          appState.rewards = appState.rewards.filter((r) => r.id !== id);
-          editingRewardId = null;
-          saveState();
-          preserveScroll(() => renderRewards());
-          showToast('Reward deleted', 'info');
-          return;
-        }
-
-        const cancelBtn = event.target.closest('[data-pq-cancel-reward-edit]');
-        if (cancelBtn) {
-          event.stopPropagation();
-          editingRewardId = null;
-          preserveScroll(() => renderRewards());
-          return;
-        }
-
-        const editCard = event.target.closest('[data-pq-edit-reward]');
-        if (editCard && isEditingHabits) {
-          const id = editCard.dataset.pqEditReward;
-          editingRewardId = editingRewardId === id ? null : id;
-          preserveScroll(() => renderRewards());
-        }
-      });
-
-      document.getElementById('pq-rewardStoreGrid').addEventListener('submit', (event) => {
-        const form = event.target.closest('[data-pq-save-reward]');
-        if (!form) return;
-        event.preventDefault();
-        const id = form.dataset.pqSaveReward;
-        const reward = appState.rewards.find((r) => r.id === id);
-        if (!reward) return;
-
-        const iconVal = document.getElementById(`pq-editRewardIcon_${id}`).value.trim();
-        const titleVal = document.getElementById(`pq-editRewardTitle_${id}`).value.trim();
-        const costVal = parseInt(document.getElementById(`pq-editRewardCost_${id}`).value, 10);
-        if (!titleVal || Number.isNaN(costVal) || costVal <= 0) return;
-
-        reward.icon = iconVal || '🎁';
-        reward.title = titleVal;
-        reward.cost = costVal;
-
-        editingRewardId = null;
-        saveState();
-        preserveScroll(() => renderRewards());
-        showToast(`Updated "${reward.title}"`, 'reward');
-      });
-
-      // Delegated events inside Activity Feed
-      document.getElementById('pq-activityLogList').addEventListener('click', (event) => {
-        const removeBtn = event.target.closest('[data-pq-remove-log]');
-        if (removeBtn) {
-          event.stopPropagation();
-          removeSpecificLog(removeBtn.dataset.pqRemoveLog);
-          return;
-        }
-
-        const logRow = event.target.closest('[data-pq-select-log]');
-        if (logRow) {
-          const id = logRow.dataset.pqSelectLog;
-          selectedLogId = selectedLogId === id ? null : id;
-          preserveScroll(() => renderActivityFeed());
-        }
+        resetLedgerOnly();
+        closeBackupModal();
       });
 
       window.addEventListener('basecamp:route', (event) => {
@@ -5508,11 +5511,16 @@
         updateHeaderHeightOffset();
       });
 
-      window.setInterval(() => {
+      window.addEventListener('orientationchange', () => {
         if (!isRouteActive()) return;
-        const prevLast = getLastResetMs(appState.resetConfig);
+        window.setTimeout(updateHeaderHeightOffset, 100);
+      });
+
+      window.setInterval(() => {
+        const prevResetMs = getLastResetMs(appState.resetConfig);
         checkResetRollover();
-        if (getLastResetMs(appState.resetConfig) !== prevLast) {
+        const newResetMs = getLastResetMs(appState.resetConfig);
+        if (newResetMs !== prevResetMs && isRouteActive()) {
           renderAll();
         }
       }, 30000);
