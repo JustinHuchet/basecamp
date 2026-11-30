@@ -191,73 +191,55 @@
       animation: pqFloatUpFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes pqHabitConfirmShrinkPos {
+    @keyframes pqHabitHighlightFadePos {
       0% {
-        transform: scale(1);
-        max-height: 76px;
-        margin-bottom: 0.45rem;
-        background-color: rgba(16, 185, 129, 0.24);
-        box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.75), 0 0 18px rgba(16, 185, 129, 0.25);
+        background-color: rgba(6, 78, 59, 0.45);
+        border-color: rgba(16, 185, 129, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.5);
         opacity: 1;
       }
       45% {
-        transform: scale(0.62);
-        max-height: 52px;
-        margin-bottom: 0.25rem;
-        background-color: rgba(16, 185, 129, 0.16);
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
-        opacity: 0.75;
+        background-color: rgba(6, 78, 59, 0.45);
+        border-color: rgba(16, 185, 129, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.5);
+        opacity: 1;
       }
       100% {
-        transform: scale(0);
-        max-height: 0px;
-        margin-bottom: 0px;
-        padding-top: 0;
-        padding-bottom: 0;
-        background-color: rgba(16, 185, 129, 0.05);
+        background-color: rgba(6, 78, 59, 0.15);
+        border-color: rgba(16, 185, 129, 0.2);
         box-shadow: none;
         opacity: 0;
       }
     }
 
-    @keyframes pqHabitConfirmShrinkTodo {
+    @keyframes pqHabitHighlightFadeTodo {
       0% {
-        transform: scale(1);
-        max-height: 76px;
-        margin-bottom: 0.45rem;
-        background-color: rgba(244, 63, 94, 0.24);
-        box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.75), 0 0 18px rgba(244, 63, 94, 0.25);
+        background-color: rgba(136, 19, 55, 0.45);
+        border-color: rgba(244, 63, 94, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.5);
         opacity: 1;
       }
       45% {
-        transform: scale(0.62);
-        max-height: 52px;
-        margin-bottom: 0.25rem;
-        background-color: rgba(244, 63, 94, 0.16);
-        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.45);
-        opacity: 0.75;
+        background-color: rgba(136, 19, 55, 0.45);
+        border-color: rgba(244, 63, 94, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.5);
+        opacity: 1;
       }
       100% {
-        transform: scale(0);
-        max-height: 0px;
-        margin-bottom: 0px;
-        padding-top: 0;
-        padding-bottom: 0;
-        background-color: rgba(244, 63, 94, 0.05);
+        background-color: rgba(136, 19, 55, 0.15);
+        border-color: rgba(244, 63, 94, 0.2);
         box-shadow: none;
         opacity: 0;
       }
     }
 
     .pq-habit-exit-pos {
-      animation: pqHabitConfirmShrinkPos 0.15s cubic-bezier(0.32, 0, 0.67, 1) forwards;
-      overflow: hidden;
+      animation: pqHabitHighlightFadePos 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       pointer-events: none;
     }
 
     .pq-habit-exit-todo {
-      animation: pqHabitConfirmShrinkTodo 0.15s cubic-bezier(0.32, 0, 0.67, 1) forwards;
-      overflow: hidden;
+      animation: pqHabitHighlightFadeTodo 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       pointer-events: none;
     }
 
@@ -4746,7 +4728,7 @@
           window.setTimeout(() => {
             animatingHabitIds.delete(habitId);
             executeHabitCompletion(habitId);
-          }, 150);
+          }, 240);
         } else {
           executeHabitCompletion(habitId);
         }
