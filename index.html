@@ -4982,9 +4982,9 @@
         const sectionEl = document.getElementById('pq-habitsSection');
         const headerEl = document.getElementById('pq-mainHeader');
         if (!sectionEl) return;
-        const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 56;
-        const targetY = Math.max(0, sectionEl.getBoundingClientRect().top + window.scrollY - headerHeight - 8);
-        window.scrollTo({ top: targetY, behavior: 'instant' });
+        const headerOffset = headerEl ? headerEl.offsetHeight + 12 : 68;
+        const targetY = sectionEl.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
       }
 
       ['pq-tabPosBtn', 'pq-tabPosBtn2'].forEach((id) => {
