@@ -646,9 +646,6 @@
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
                       <h2 id="lift-active-workout-title" class="text-sm sm:text-base font-bold text-white leading-tight truncate">1. Push A (Chest / Horizontal)</h2>
-                      <span id="lift-rotation-status-text" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-semibold shrink-0">
-                        Up Next in Your Rotation
-                      </span>
                     </div>
                     <p id="lift-next-workout-preview" class="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">Completing saves your 1RM data and queues your next routine.</p>
                   </div>
@@ -2863,7 +2860,7 @@
                   <span class="px-1.5 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold">
                     Sets: ${completedSets}/${targetSets}${isCompleteExercise ? ' ✓' : ''}
                   </span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] lift-font-mono-num font-semibold">
+                  <span class="px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] lift-font-mono-num font-semibold">
                     ${repGoalLabel}
                   </span>
                 </div>
@@ -2955,6 +2952,7 @@
         const pillsContainer = document.getElementById('lift-routine-pills-container');
         if (!pillsContainer) return;
         const scheduledNext = getNextWorkoutInRotation(appState.lastCompletedWorkoutId);
+        const currentActiveId = appState.activeWorkoutId;
         const targetWorkoutId = scheduledNext ? scheduledNext.id : appState.activeWorkoutId;
         if (!targetWorkoutId) return;
 
@@ -3034,7 +3032,7 @@
         const pillsContainer = document.getElementById('lift-routine-pills-container');
         pillsContainer.innerHTML = appState.workouts.map((w) => {
           const isActive = w.id === activeWorkout.id;
-          const isNextScheduled = scheduledNext && scheduledNext.id === w.id;
+          const isCurrentActive = currentActiveId === w.id;
           return `
             <button data-lift-select-workout="${w.id}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 cursor-pointer ${
               isActive
@@ -3042,7 +3040,7 @@
                 : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
             }">
               <span>${w.name}</span>
-              ${isNextScheduled ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Next in rotation"></span>' : ''}
+              ${isCurrentActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Active workout"></span>' : ''}
             </button>
           `;
         }).join('');
@@ -3107,7 +3105,7 @@
               <div class="rounded-xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
                 <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/25">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
-                    <span>🔗 Superset</span>
+                    <span>Superset</span>
                   </span>
                   <span class="text-[10px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
                 </div>
