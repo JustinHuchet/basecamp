@@ -180,7 +180,7 @@
     /* Scrollable iOS-style Wheel Picker for Weight & Reps */
     .lift-wheel-viewport {
       position: relative;
-      height: 66px;
+      height: 96px;
       overflow-y: auto;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
@@ -199,7 +199,7 @@
       left: 3px;
       right: 3px;
       top: 50%;
-      height: 22px;
+      height: 32px;
       transform: translateY(-50%);
       border-radius: 0.45rem;
       background-color: rgba(16, 185, 129, 0.14);
@@ -210,18 +210,18 @@
     }
 
     .lift-wheel-spacer {
-      height: 22px;
+      height: 32px;
       flex-shrink: 0;
     }
 
     .lift-wheel-item {
-      height: 22px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       scroll-snap-align: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       font-weight: 600;
       color: #71717a;
       transition: color 0.12s ease, transform 0.12s ease;
@@ -231,7 +231,7 @@
 
     .lift-wheel-item.is-selected {
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 1.15rem;
       font-weight: 800;
     }
   </style>
@@ -2509,6 +2509,7 @@
       }
 
       let appState = loadState();
+      let viewedWorkoutId = appState.activeWorkoutId;
       let isLiftEditorMode = false;
       let selectedLiftLogIdx = null;
       let pulsingLogSetIdx = null;
@@ -2624,7 +2625,7 @@
       }
 
       function getActiveWorkout() {
-        return appState.workouts.find((w) => w.id === appState.activeWorkoutId) || appState.workouts[0];
+        return appState.workouts.find((w) => w.id === viewedWorkoutId) || appState.workouts.find((w) => w.id === appState.activeWorkoutId) || appState.workouts[0];
       }
 
       function getNextWorkoutInRotation(currentId) {
@@ -2732,7 +2733,7 @@
         return counts;
       }
 
-      const LIFT_WHEEL_ROW_HEIGHT = 22;
+      const LIFT_WHEEL_ROW_HEIGHT = 32;
 
       function getRepGoalText(item) {
         const rx = (item && item.prescription) ? String(item.prescription) : '';
@@ -2921,11 +2922,11 @@
             <button
               type="button"
               ${isActiveExercise ? `data-lift-action="log-set" data-idx="${idx}"` : 'disabled aria-disabled="true"'}
-              class="w-full py-1.5 px-2.5 rounded-lg ${
+              class="w-full py-3 px-3 rounded-lg ${
                 isActiveExercise
                   ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300 shadow-sm shadow-emerald-500/20 active:scale-[0.99] cursor-pointer touch-manipulation'
                   : 'bg-zinc-900 text-zinc-500 border border-zinc-800 opacity-60 cursor-not-allowed'
-              } text-[11px] font-bold transition text-center${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
+              } text-xs font-bold transition text-center${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
             >
               Log Set (${Math.min(completedSets + 1, targetSets)} of ${targetSets})
             </button>
@@ -3106,7 +3107,7 @@
               <div class="rounded-xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
                 <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/25">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
-                    <span>🔗 Superset (${block.items.length} Exercises)</span>
+                    <span>🔗 Superset</span>
                   </span>
                   <span class="text-[10px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
                 </div>
@@ -3397,7 +3398,10 @@
         const removed = appState.history.pop();
         selectedLiftLogIdx = null;
         const derivedId = computeDerivedActiveWorkoutId(appState);
-        if (derivedId) appState.activeWorkoutId = derivedId;
+        if (derivedId) {
+          appState.activeWorkoutId = derivedId;
+          viewedWorkoutId = derivedId;
+        }
         saveState();
         renderAnalyticsView();
         const meta = removed && removed.exerciseId ? getExerciseMeta(removed.exerciseId) : null;
@@ -3409,7 +3413,10 @@
         const [removed] = appState.history.splice(historyIdx, 1);
         selectedLiftLogIdx = null;
         const derivedId = computeDerivedActiveWorkoutId(appState);
-        if (derivedId) appState.activeWorkoutId = derivedId;
+        if (derivedId) {
+          appState.activeWorkoutId = derivedId;
+          viewedWorkoutId = derivedId;
+        }
         saveState();
         renderAnalyticsView();
         const meta = removed && removed.exerciseId ? getExerciseMeta(removed.exerciseId) : null;
@@ -3660,6 +3667,7 @@
         const newId = 'workout-' + Date.now();
         appState.workouts.push({ id: newId, name, exercises: [] });
         appState.activeWorkoutId = newId;
+        viewedWorkoutId = newId;
         saveState();
         closeNewRoutineModal();
         renderWorkoutView();
@@ -3714,8 +3722,7 @@
         const pill = event.target.closest('[data-lift-select-workout]');
         if (!pill) return;
         const selectedId = pill.dataset.liftSelectWorkout;
-        appState.activeWorkoutId = selectedId;
-        saveState();
+        viewedWorkoutId = selectedId;
         renderWorkoutView(selectedId);
 
         const workoutSection = document.getElementById('lift-view-workout');
@@ -3804,6 +3811,7 @@
             return;
           }
           appState.activeWorkoutId = workout.id;
+          viewedWorkoutId = workout.id;
           appState.history.push({
             date: new Date().toISOString(),
             workoutId: workout.id,
@@ -3849,6 +3857,7 @@
         if (!workout) return;
         if (appState.activeWorkoutId === workout.id) return;
         appState.activeWorkoutId = workout.id;
+        viewedWorkoutId = workout.id;
         saveState();
         renderWorkoutView();
         showToast(`Started "${workout.name}"`);
@@ -3894,7 +3903,10 @@
           appState = parsed;
           ensureHistoryEntryIds();
           const derivedId = computeDerivedActiveWorkoutId(appState);
-          if (derivedId) appState.activeWorkoutId = derivedId;
+          if (derivedId) {
+            appState.activeWorkoutId = derivedId;
+            viewedWorkoutId = derivedId;
+          }
           saveState();
           syncUnitButtons();
           document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
@@ -3978,6 +3990,7 @@
         const nextWorkout = getNextWorkoutInRotation(workout.id);
         if (nextWorkout) {
           appState.activeWorkoutId = nextWorkout.id;
+          viewedWorkoutId = nextWorkout.id;
         }
 
         saveState();
@@ -3989,6 +4002,7 @@
       window.addEventListener('basecamp:route', (event) => {
         if (event.detail && event.detail.route === 'lift') {
           appState = loadState();
+          viewedWorkoutId = appState.activeWorkoutId;
           ensureHistoryEntryIds();
           selectedLiftLogIdx = null;
           renderWorkoutView();
