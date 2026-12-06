@@ -2297,7 +2297,7 @@
             {
               id: 'workout-push-a',
               name: '1. Push A',
-              description: 'Chest / Horizontal',
+              description: 'Chest & horizontal pressing focus with incline DB, dips, lateral raises & triceps.',
               exercises: [
                 { exerciseId: 'bench-press', weight: 185, reps: 6, prescription: '3×5–8', supersetId: null },
                 { exerciseId: 'incline-db-press', weight: 65, reps: 10, prescription: '3×8–12', supersetId: 'ss-pa-1' },
@@ -2310,7 +2310,7 @@
             {
               id: 'workout-legs-a',
               name: '2. Legs A',
-              description: 'Heavy Quads',
+              description: 'Heavy quad & glute strength led by back squats, hip thrusts, split squats & core.',
               exercises: [
                 { exerciseId: 'back-squat', weight: 225, reps: 6, prescription: '3×5–8', supersetId: null },
                 { exerciseId: 'hip-thrust', weight: 245, reps: 10, prescription: '3×8–12', supersetId: null },
@@ -2322,7 +2322,7 @@
             {
               id: 'workout-pull-a',
               name: '3. Pull A',
-              description: 'Vertical / Width',
+              description: 'Vertical pulling & upper-back width with pull-ups, incline rows, rear delts & curls.',
               exercises: [
                 { exerciseId: 'pull-ups', weight: 25, reps: 8, prescription: '3×6–10', supersetId: null },
                 { exerciseId: 'chest-supported-incline-db-row', weight: 60, reps: 10, prescription: '3×8–12', supersetId: 'ss-pla-1' },
@@ -2335,7 +2335,7 @@
             {
               id: 'workout-legs-b',
               name: '4. Legs B',
-              description: 'Heavy Hamstrings / Hinge',
+              description: 'Posterior-chain hinge & hamstring session with RDLs, goblet squats, leg curls & calves.',
               exercises: [
                 { exerciseId: 'romanian-deadlift', weight: 205, reps: 7, prescription: '3×6–8', supersetId: null },
                 { exerciseId: 'heel-elevated-goblet-squat', weight: 75, reps: 11, prescription: '3×10–12', supersetId: 'ss-lb-1' },
@@ -2347,7 +2347,7 @@
             {
               id: 'workout-push-b',
               name: '5. Push B',
-              description: 'Shoulders / Vertical',
+              description: 'Overhead pressing & shoulder volume with standing OHP, flat DB press, flyes & triceps.',
               exercises: [
                 { exerciseId: 'overhead-press', weight: 125, reps: 6, prescription: '3×5–8', supersetId: null },
                 { exerciseId: 'flat-db-bench-press', weight: 75, reps: 10, prescription: '3×8–12', supersetId: null },
@@ -2360,7 +2360,7 @@
             {
               id: 'workout-legs-c',
               name: '6. Legs C',
-              description: 'Unilateral / Adductors / Glute Med',
+              description: 'Single-leg stability, adductors & glute medius with front squats, lunges & tibialis work.',
               exercises: [
                 { exerciseId: 'front-squat', weight: 165, reps: 8, prescription: '3×8–10', supersetId: null },
                 { exerciseId: 'db-reverse-lunges', weight: 50, reps: 10, prescription: '3×10–12/leg', supersetId: 'ss-lc-1' },
@@ -2372,7 +2372,7 @@
             {
               id: 'workout-pull-b',
               name: '7. Pull B',
-              description: 'Horizontal / Thickness',
+              description: 'Horizontal rows & mid-back thickness with barbell rows, chin-ups, shrugs & face pulls.',
               exercises: [
                 { exerciseId: 'barbell-row', weight: 165, reps: 7, prescription: '3×6–8', supersetId: null },
                 { exerciseId: 'chin-ups', weight: 20, reps: 9, prescription: '3×8–12', supersetId: null },
@@ -2385,7 +2385,7 @@
             {
               id: 'workout-legs-d',
               name: '8. Legs D',
-              description: 'Glute-Ham / Metabolic',
+              description: 'Glute-ham conditioning & single-leg hinges with good mornings, step-ups & ab rollouts.',
               exercises: [
                 { exerciseId: 'good-mornings', weight: 135, reps: 9, prescription: '3×8–10', supersetId: null },
                 { exerciseId: 'db-step-ups', weight: 45, reps: 11, prescription: '3×10–12/leg', supersetId: 'ss-ld-1' },
@@ -2504,13 +2504,24 @@
             return def;
           }
           const parsed = JSON.parse(raw);
+          const DEFAULT_WORKOUT_DESCRIPTIONS = {
+            'workout-push-a': 'Chest & horizontal pressing focus with incline DB, dips, lateral raises & triceps.',
+            'workout-legs-a': 'Heavy quad & glute strength led by back squats, hip thrusts, split squats & core.',
+            'workout-pull-a': 'Vertical pulling & upper-back width with pull-ups, incline rows, rear delts & curls.',
+            'workout-legs-b': 'Posterior-chain hinge & hamstring session with RDLs, goblet squats, leg curls & calves.',
+            'workout-push-b': 'Overhead pressing & shoulder volume with standing OHP, flat DB press, flyes & triceps.',
+            'workout-legs-c': 'Single-leg stability, adductors & glute medius with front squats, lunges & tibialis work.',
+            'workout-pull-b': 'Horizontal rows & mid-back thickness with barbell rows, chin-ups, shrugs & face pulls.',
+            'workout-legs-d': 'Glute-ham conditioning & single-leg hinges with good mornings, step-ups & ab rollouts.'
+          };
           if (Array.isArray(parsed.workouts)) {
             parsed.workouts.forEach((w) => {
               if (!w || typeof w.name !== 'string') return;
               const matches = [...w.name.matchAll(/\(([^)]+)\)/g)].map((m) => m[1].trim()).filter(Boolean);
               const cleanedName = w.name.replace(/\s*\([^)]*\)/g, '').replace(/\s{2,}/g, ' ').trim();
               w.name = cleanedName;
-              w.description = matches.length > 0 ? matches.join(' / ') : '';
+              const existingDesc = typeof w.description === 'string' ? w.description.trim() : '';
+              w.description = existingDesc || (matches.length > 0 ? matches.join(' / ') : (DEFAULT_WORKOUT_DESCRIPTIONS[w.id] || ''));
             });
           }
           const derivedId = computeDerivedActiveWorkoutId(parsed);
@@ -3107,11 +3118,18 @@
             if (parenMatch) {
               descText = parenMatch[1].trim();
               activeWorkout.name = String(activeWorkout.name).replace(/\s*\([^)]*\)/g, '').replace(/\s{2,}/g, ' ').trim();
-              activeWorkout.description = descText;
+            } else if (Array.isArray(activeWorkout.exercises) && activeWorkout.exercises.length > 0) {
+              const exNames = activeWorkout.exercises
+                .slice(0, 4)
+                .map((ex) => getExerciseMeta(ex.exerciseId).name);
+              descText = `Includes ${exNames.join(', ')}.`;
+            } else {
+              descText = 'Custom workout split.';
             }
+            activeWorkout.description = descText;
           }
           descEl.textContent = descText;
-          descEl.classList.toggle('hidden', !descText);
+          descEl.classList.remove('hidden');
         }
 
         syncUnitButtons();
