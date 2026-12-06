@@ -176,6 +176,64 @@
     .lift-log-set-pulse {
       animation: liftLogSetPulse 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* Scrollable iOS-style Wheel Picker for Weight & Reps */
+    .lift-wheel-viewport {
+      position: relative;
+      height: 84px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 20%, #000 36%, #000 64%, rgba(0, 0, 0, 0.45) 80%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 20%, #000 36%, #000 64%, rgba(0, 0, 0, 0.45) 80%, transparent 100%);
+    }
+
+    .lift-wheel-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lift-wheel-highlight {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 50%;
+      height: 28px;
+      transform: translateY(-50%);
+      border-radius: 0.5rem;
+      background-color: rgba(16, 185, 129, 0.14);
+      border-top: 1px solid rgba(16, 185, 129, 0.45);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .lift-wheel-spacer {
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .lift-wheel-item {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #71717a;
+      transition: color 0.12s ease, transform 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lift-wheel-item.is-selected {
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
   </style>
 
   <!-- ==================== STYLES: SECTION 2 — POINTQUEST (pq-) ==================== -->
@@ -1377,17 +1435,51 @@
         }
       }
 
+      function resolveSplashActiveWorkout(liftState) {
+        if (!liftState || !Array.isArray(liftState.workouts) || liftState.workouts.length === 0) return null;
+        const workouts = liftState.workouts;
+        const history = Array.isArray(liftState.history) ? liftState.history : [];
+
+        let latestSetWorkout = null;
+        let latestSetTime = -1;
+        for (let i = history.length - 1; i >= 0; i--) {
+          const entry = history[i];
+          if (!entry || entry.isWorkoutCompletion) continue;
+          const t = entry.date ? Date.parse(entry.date) : NaN;
+          if (Number.isNaN(t)) continue;
+          const matched = entry.workoutId
+            ? workouts.find((w) => w.id === entry.workoutId)
+            : workouts.find((w) => w.name === entry.workoutName || w.name.split('(')[0].trim() === entry.workoutName);
+          if (matched && t > latestSetTime) {
+            latestSetTime = t;
+            latestSetWorkout = matched;
+          }
+        }
+
+        let completedNextWorkout = null;
+        const completedTime = liftState.lastCompletedAt ? Date.parse(liftState.lastCompletedAt) : -1;
+        if (liftState.lastCompletedWorkoutId) {
+          const lastIdx = workouts.findIndex((w) => w.id === liftState.lastCompletedWorkoutId);
+          if (lastIdx !== -1) {
+            completedNextWorkout = workouts[(lastIdx + 1) % workouts.length];
+          }
+        }
+
+        if (latestSetWorkout && completedNextWorkout) {
+          return (!Number.isNaN(completedTime) && completedTime >= latestSetTime)
+            ? completedNextWorkout
+            : latestSetWorkout;
+        }
+        if (latestSetWorkout && latestSetTime > 0 && Number.isNaN(completedTime)) {
+          return latestSetWorkout;
+        }
+        return workouts.find((w) => w.id === liftState.activeWorkoutId) || completedNextWorkout || latestSetWorkout || workouts[0];
+      }
+
       function updateSplashSummaries() {
         const liftState = readJsonSafe(LIFT_STORAGE_KEY);
         if (liftState && Array.isArray(liftState.workouts) && liftState.workouts.length > 0) {
-          let activeWorkout = liftState.workouts.find((w) => w.id === liftState.activeWorkoutId);
-          if (!activeWorkout && liftState.lastCompletedWorkoutId) {
-            const lastIdx = liftState.workouts.findIndex((w) => w.id === liftState.lastCompletedWorkoutId);
-            if (lastIdx !== -1) {
-              activeWorkout = liftState.workouts[(lastIdx + 1) % liftState.workouts.length];
-            }
-          }
-          if (!activeWorkout) activeWorkout = liftState.workouts[0];
+          const activeWorkout = resolveSplashActiveWorkout(liftState);
           bcEls.summaryLiftRoutine.textContent = activeWorkout ? activeWorkout.name : '1. Push A';
           const historyCount = Array.isArray(liftState.history) ? liftState.history.length : 0;
           bcEls.summaryLiftLogs.textContent = String(historyCount);
@@ -2185,6 +2277,7 @@
         return {
           unit: 'lbs',
           lastCompletedWorkoutId: 'workout-legs-d',
+          lastCompletedAt: new Date(now - 2 * dayMs).toISOString(),
           activeWorkoutId: 'workout-push-a',
           selectedMuscleFilter: 'All',
           workouts: [
@@ -2308,18 +2401,91 @@
         return window.location.hash === '#/lift';
       }
 
+      function findWorkoutForHistoryEntry(workouts, entry) {
+        if (!entry || !Array.isArray(workouts)) return null;
+        if (entry.workoutId) {
+          const byId = workouts.find((w) => w.id === entry.workoutId);
+          if (byId) return byId;
+        }
+        if (entry.workoutName) {
+          const clean = String(entry.workoutName).trim();
+          const byName = workouts.find(
+            (w) => w.name === clean || w.name.split('(')[0].trim() === clean
+          );
+          if (byName) return byName;
+        }
+        return null;
+      }
+
+      function computeDerivedActiveWorkoutId(stateObj) {
+        if (!stateObj || !Array.isArray(stateObj.workouts) || stateObj.workouts.length === 0) {
+          return null;
+        }
+        const workouts = stateObj.workouts;
+        const history = Array.isArray(stateObj.history) ? stateObj.history : [];
+
+        // 1. Find the workout with the most-recently logged individual set
+        let latestSetWorkout = null;
+        let latestSetMs = -1;
+        for (let i = history.length - 1; i >= 0; i--) {
+          const entry = history[i];
+          if (!entry || entry.isWorkoutCompletion) continue;
+          const t = entry.date ? Date.parse(entry.date) : NaN;
+          if (Number.isNaN(t)) continue;
+          const matched = findWorkoutForHistoryEntry(workouts, entry);
+          if (matched && t > latestSetMs) {
+            latestSetMs = t;
+            latestSetWorkout = matched;
+          }
+        }
+
+        // 2. Find the next workout after the most-recently completed workout
+        let completedNextWorkout = null;
+        let completedMs = stateObj.lastCompletedAt ? Date.parse(stateObj.lastCompletedAt) : NaN;
+        if (Number.isNaN(completedMs)) {
+          for (let i = history.length - 1; i >= 0; i--) {
+            const entry = history[i];
+            if (entry && entry.isWorkoutCompletion && entry.date) {
+              const t = Date.parse(entry.date);
+              if (!Number.isNaN(t)) {
+                completedMs = t;
+                break;
+              }
+            }
+          }
+        }
+
+        if (stateObj.lastCompletedWorkoutId) {
+          const lastIdx = workouts.findIndex((w) => w.id === stateObj.lastCompletedWorkoutId);
+          if (lastIdx !== -1) {
+            completedNextWorkout = workouts[(lastIdx + 1) % workouts.length];
+          }
+        }
+
+        // Use whichever has the later date between the two
+        if (latestSetWorkout && completedNextWorkout) {
+          if (!Number.isNaN(completedMs)) {
+            return completedMs >= latestSetMs ? completedNextWorkout.id : latestSetWorkout.id;
+          }
+          return latestSetWorkout.id;
+        }
+        if (latestSetWorkout) return latestSetWorkout.id;
+        if (completedNextWorkout) return completedNextWorkout.id;
+        return stateObj.activeWorkoutId || workouts[0].id;
+      }
+
       function loadState() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return getDefaultState();
+          if (!raw) {
+            const def = getDefaultState();
+            def.activeWorkoutId = computeDerivedActiveWorkoutId(def);
+            return def;
+          }
           const parsed = JSON.parse(raw);
-
-          if (parsed.workouts && parsed.workouts.length > 0 && parsed.lastCompletedWorkoutId) {
-            const lastIdx = parsed.workouts.findIndex((w) => w.id === parsed.lastCompletedWorkoutId);
-            if (lastIdx !== -1) {
-              const nextIdx = (lastIdx + 1) % parsed.workouts.length;
-              parsed.activeWorkoutId = parsed.workouts[nextIdx].id;
-            }
+          const derivedId = computeDerivedActiveWorkoutId(parsed);
+          if (derivedId) {
+            parsed.activeWorkoutId = derivedId;
           }
           return parsed;
         } catch (err) {
@@ -2476,11 +2642,152 @@
         }, 3000);
       }
 
-      function renderExerciseCard(item, idx, totalCount, isSuperset, subIdx) {
+      function getTargetSetsCount(item) {
+        if (item && Number.isFinite(Number(item.sets)) && Number(item.sets) > 0) {
+          return Math.round(Number(item.sets));
+        }
+        const rx = (item && item.prescription) ? String(item.prescription) : '';
+        const match = rx.match(/(\d+)\s*[×xX]/);
+        if (match) {
+          const parsed = parseInt(match[1], 10);
+          if (parsed > 0) return parsed;
+        }
+        return 3;
+      }
+
+      function getCurrentSessionBoundaryMs(workout) {
+        if (!workout) return 0;
+        const workoutShort = workout.name.split('(')[0].trim();
+        let boundaryMs = appState.lastCompletedAt ? (Date.parse(appState.lastCompletedAt) || 0) : 0;
+
+        for (let i = appState.history.length - 1; i >= 0; i--) {
+          const entry = appState.history[i];
+          if (!entry || !entry.date) continue;
+          const t = Date.parse(entry.date);
+          if (Number.isNaN(t)) continue;
+
+          if (entry.isWorkoutCompletion) {
+            if (t > boundaryMs) boundaryMs = t;
+            break;
+          }
+
+          const belongsToCurrent = entry.workoutId
+            ? entry.workoutId === workout.id
+            : (entry.workoutName === workout.name || entry.workoutName === workoutShort);
+
+          if (!belongsToCurrent && t > boundaryMs) {
+            boundaryMs = t;
+            break;
+          }
+        }
+        return boundaryMs;
+      }
+
+      function getCompletedSetsForWorkoutSession(workout) {
+        if (!workout || !Array.isArray(workout.exercises)) return [];
+        const workoutShort = workout.name.split('(')[0].trim();
+        const boundaryMs = getCurrentSessionBoundaryMs(workout);
+
+        const sessionLogs = appState.history.filter((entry) => {
+          if (!entry || entry.isWorkoutCompletion || !entry.date) return false;
+          const t = Date.parse(entry.date);
+          if (Number.isNaN(t) || t <= boundaryMs) return false;
+          return entry.workoutId
+            ? entry.workoutId === workout.id
+            : (entry.workoutName === workout.name || entry.workoutName === workoutShort);
+        });
+
+        const counts = workout.exercises.map(() => 0);
+        sessionLogs.forEach((log) => {
+          if (typeof log.exerciseIdx === 'number' && workout.exercises[log.exerciseIdx] && workout.exercises[log.exerciseIdx].exerciseId === log.exerciseId) {
+            counts[log.exerciseIdx] += 1;
+            return;
+          }
+          const matchingIndices = [];
+          workout.exercises.forEach((ex, i) => {
+            if (ex.exerciseId === log.exerciseId) matchingIndices.push(i);
+          });
+          if (matchingIndices.length === 1) {
+            counts[matchingIndices[0]] += 1;
+          } else if (matchingIndices.length > 1) {
+            const firstIncomplete = matchingIndices.find((i) => counts[i] < getTargetSetsCount(workout.exercises[i]));
+            counts[firstIncomplete !== undefined ? firstIncomplete : matchingIndices[0]] += 1;
+          }
+        });
+
+        return counts;
+      }
+
+      function buildWheelItemsHtml(field, currentValue) {
+        const isWeight = field === 'weight';
+        const step = isWeight ? 5 : 1;
+        const min = isWeight ? 0 : 1;
+        const max = isWeight ? 600 : 50;
+        const rawVal = Number(currentValue);
+        const safeVal = Number.isFinite(rawVal) ? rawVal : (isWeight ? 0 : 8);
+        const snappedCurrent = isWeight
+          ? Math.max(min, Math.min(max, Math.round(safeVal / 5) * 5))
+          : Math.max(min, Math.min(max, Math.round(safeVal)));
+
+        const values = [];
+        for (let v = min; v <= max; v += step) {
+          values.push(v);
+        }
+        if (!values.includes(snappedCurrent)) {
+          values.push(snappedCurrent);
+          values.sort((a, b) => a - b);
+        }
+
+        const itemsHtml = values.map((v) => {
+          const selected = v === snappedCurrent;
+          return `<div class="lift-wheel-item${selected ? ' is-selected' : ''}" data-wheel-val="${v}">${v}</div>`;
+        }).join('');
+
+        return `
+          <div class="lift-wheel-spacer"></div>
+          ${itemsHtml}
+          <div class="lift-wheel-spacer"></div>
+        `;
+      }
+
+      function syncAllWheelScrollPositions() {
+        const viewports = document.querySelectorAll('#lift-workout-exercises-list .lift-wheel-viewport');
+        viewports.forEach((vp) => {
+          const val = parseFloat(vp.dataset.currentVal);
+          const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
+          if (items.length === 0) return;
+          let targetIdx = items.findIndex((el) => parseFloat(el.dataset.wheelVal) === val);
+          if (targetIdx === -1) {
+            let bestDiff = Infinity;
+            items.forEach((el, idx) => {
+              const diff = Math.abs(parseFloat(el.dataset.wheelVal) - val);
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                targetIdx = idx;
+              }
+            });
+          }
+          if (targetIdx >= 0) {
+            vp.dataset.syncing = '1';
+            vp.scrollTop = targetIdx * 28;
+            items.forEach((el, idx) => el.classList.toggle('is-selected', idx === targetIdx));
+            window.requestAnimationFrame(() => {
+              delete vp.dataset.syncing;
+            });
+          }
+        });
+      }
+
+      function renderExerciseCard(item, idx, totalCount, isSuperset, subIdx, setProgress) {
         const meta = getExerciseMeta(item.exerciseId);
         const est1RM = calculate1RM(item.weight, item.reps);
         const previousBest = getPreviousBest1RM(item.exerciseId);
         const isPR = est1RM > previousBest && previousBest > 0;
+
+        const completedSets = setProgress ? setProgress.completed : 0;
+        const targetSets = setProgress ? setProgress.target : getTargetSetsCount(item);
+        const isActiveExercise = setProgress ? Boolean(setProgress.isActive) : false;
+        const isCompleteExercise = completedSets >= targetSets;
 
         const supersetActionHtml = isLiftEditorMode
           ? (isSuperset ? `
@@ -2502,12 +2809,33 @@
           </button>
         ` : '';
 
+        const cardBorderClass = isActiveExercise
+          ? 'border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-950/15 shadow-lg shadow-emerald-500/10'
+          : isCompleteExercise
+          ? 'border-zinc-800/90 bg-zinc-950/70 opacity-80'
+          : isSuperset
+          ? 'border-indigo-500/35 bg-zinc-950'
+          : 'border-indigo-500/40 bg-zinc-950';
+
+        const setsBadgeClass = isCompleteExercise
+          ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+          : isActiveExercise
+          ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+          : 'bg-zinc-900 border-zinc-700/80 text-zinc-300';
+
+        const snappedWeight = Math.max(0, Math.min(600, Math.round((Number(item.weight) || 0) / 5) * 5));
+        const snappedReps = Math.max(1, Math.min(50, Math.round(Number(item.reps) || 8)));
+
         return `
-          <div class="bg-zinc-950 border ${isSuperset ? 'border-indigo-500/35' : 'border-indigo-500/40'} rounded-xl p-3.5 sm:p-4">
+          <div class="${cardBorderClass} border rounded-xl p-3.5 sm:p-4 transition-all">
             <div class="flex items-start justify-between gap-2.5 mb-3">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <h3 class="text-xs sm:text-sm font-bold text-zinc-100 leading-snug">${meta.name}</h3>
+                  ${isActiveExercise ? '<span class="px-2 py-0.5 rounded-md bg-emerald-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Active</span>' : ''}
+                  <h3 class="text-xs sm:text-sm font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-zinc-100'} leading-snug">${meta.name}</h3>
+                  <span class="px-2 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold">
+                    Sets: ${completedSets}/${targetSets}${isCompleteExercise ? ' ✓' : ''}
+                  </span>
                   <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
                   ${item.prescription ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] lift-font-mono-num font-semibold">${item.prescription}</span>` : ''}
                   ${isPR ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold">NEW 1RM PR!</span>' : ''}
@@ -2527,74 +2855,39 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2 sm:gap-2.5 items-stretch mb-2.5">
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 block mb-0.5">Weight (${appState.unit})</span>
-                  <input
-                    type="number"
-                    step="2.5"
-                    min="0"
-                    value="${item.weight}"
-                    data-lift-input="weight"
-                    data-idx="${idx}"
-                    class="w-full bg-transparent text-xl sm:text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
-                  />
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-2.5 py-2 flex flex-col">
+                <div class="flex items-center justify-between mb-1 px-1">
+                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Weight (${appState.unit})</span>
+                  <span class="text-[10px] font-mono text-zinc-500">5 ${appState.unit} step</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    data-lift-action="adjust"
+                <div class="relative rounded-lg bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                  <div class="lift-wheel-highlight"></div>
+                  <div
+                    class="lift-wheel-viewport"
+                    data-lift-wheel="weight"
                     data-idx="${idx}"
-                    data-field="weight"
-                    data-delta="-5"
-                    title="Decrease weight"
-                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
-                  >−</button>
-                  <button
-                    type="button"
-                    data-lift-action="adjust"
-                    data-idx="${idx}"
-                    data-field="weight"
-                    data-delta="5"
-                    title="Increase weight"
-                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
-                  >+</button>
+                    data-current-val="${snappedWeight}"
+                  >
+                    ${buildWheelItemsHtml('weight', snappedWeight)}
+                  </div>
                 </div>
               </div>
 
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 block mb-0.5">Reps</span>
-                  <input
-                    type="number"
-                    step="1"
-                    min="1"
-                    max="50"
-                    value="${item.reps}"
-                    data-lift-input="reps"
-                    data-idx="${idx}"
-                    class="w-full bg-transparent text-xl sm:text-2xl font-extrabold lift-font-mono-num text-white focus:outline-none"
-                  />
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-2.5 py-2 flex flex-col">
+                <div class="flex items-center justify-between mb-1 px-1">
+                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Reps</span>
+                  <span class="text-[10px] font-mono text-zinc-500">1 rep step</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    data-lift-action="adjust"
+                <div class="relative rounded-lg bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                  <div class="lift-wheel-highlight"></div>
+                  <div
+                    class="lift-wheel-viewport"
+                    data-lift-wheel="reps"
                     data-idx="${idx}"
-                    data-field="reps"
-                    data-delta="-1"
-                    title="Decrease reps"
-                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
-                  >−</button>
-                  <button
-                    type="button"
-                    data-lift-action="adjust"
-                    data-idx="${idx}"
-                    data-field="reps"
-                    data-delta="1"
-                    title="Increase reps"
-                    class="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 active:scale-95 border border-zinc-700/80 text-zinc-100 text-lg font-extrabold flex items-center justify-center cursor-pointer select-none touch-manipulation transition"
-                  >+</button>
+                    data-current-val="${snappedReps}"
+                  >
+                    ${buildWheelItemsHtml('reps', snappedReps)}
+                  </div>
                 </div>
               </div>
             </div>
@@ -2603,9 +2896,13 @@
               type="button"
               data-lift-action="log-set"
               data-idx="${idx}"
-              class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 active:scale-[0.99] text-emerald-300 border border-emerald-500/30 text-xs font-bold transition cursor-pointer text-center touch-manipulation${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
+              class="w-full py-2.5 px-3 rounded-xl ${
+                isActiveExercise
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300 shadow-md shadow-emerald-500/20'
+                  : 'bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30'
+              } active:scale-[0.99] text-xs font-bold transition cursor-pointer text-center touch-manipulation${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
             >
-              Log Set
+              Log Set (${Math.min(completedSets + 1, targetSets)} of ${targetSets})
             </button>
 
             <div id="lift-cues-panel-${idx}" class="hidden mt-3 bg-zinc-900/90 border border-zinc-800/90 rounded-xl p-3">
@@ -2728,6 +3025,10 @@
           return;
         }
 
+        const completedCounts = getCompletedSetsForWorkoutSession(activeWorkout);
+        const targetCounts = activeWorkout.exercises.map((item) => getTargetSetsCount(item));
+        const activeExerciseIdx = activeWorkout.exercises.findIndex((_, idx) => completedCounts[idx] < targetCounts[idx]);
+
         const blocks = [];
         activeWorkout.exercises.forEach((item, idx) => {
           const prevBlock = blocks[blocks.length - 1];
@@ -2744,7 +3045,11 @@
         listContainer.innerHTML = blocks.map((block) => {
           const isSuperset = block.supersetId && block.items.length > 1;
           const cardsHtml = block.items.map(({ item, idx }, subIdx) =>
-            renderExerciseCard(item, idx, activeWorkout.exercises.length, isSuperset, subIdx)
+            renderExerciseCard(item, idx, activeWorkout.exercises.length, isSuperset, subIdx, {
+              completed: completedCounts[idx] || 0,
+              target: targetCounts[idx] || 3,
+              isActive: idx === activeExerciseIdx
+            })
           ).join('');
 
           if (isSuperset) {
@@ -2765,6 +3070,7 @@
 
           return cardsHtml;
         }).join('');
+        syncAllWheelScrollPositions();
         updateLiftHeaderHeightOffset();
       }
 
@@ -2774,7 +3080,7 @@
         container.innerHTML = '';
 
         const rawRecords = appState.history
-          .filter((h) => h.exerciseId === exerciseId && Number.isFinite(Number(h.est1RM)))
+          .filter((h) => !h.isWorkoutCompletion && h.exerciseId === exerciseId && Number.isFinite(Number(h.est1RM)))
           .sort((a, b) => new Date(a.date) - new Date(b.date));
 
         const dailyMap = new Map();
@@ -2956,6 +3262,7 @@
 
         const entriesWithIdx = appState.history
           .map((entry, historyIdx) => ({ entry, historyIdx }))
+          .filter(({ entry }) => entry && !entry.isWorkoutCompletion)
           .reverse()
           .slice(0, 30);
 
@@ -3040,9 +3347,11 @@
         if (!Array.isArray(appState.history) || appState.history.length === 0) return;
         const removed = appState.history.pop();
         selectedLiftLogIdx = null;
+        const derivedId = computeDerivedActiveWorkoutId(appState);
+        if (derivedId) appState.activeWorkoutId = derivedId;
         saveState();
         renderAnalyticsView();
-        const meta = removed ? getExerciseMeta(removed.exerciseId) : null;
+        const meta = removed && removed.exerciseId ? getExerciseMeta(removed.exerciseId) : null;
         showToast(meta ? `Undid ${meta.name} log` : 'Undid last session log');
       }
 
@@ -3050,9 +3359,11 @@
         if (!Array.isArray(appState.history) || historyIdx < 0 || historyIdx >= appState.history.length) return;
         const [removed] = appState.history.splice(historyIdx, 1);
         selectedLiftLogIdx = null;
+        const derivedId = computeDerivedActiveWorkoutId(appState);
+        if (derivedId) appState.activeWorkoutId = derivedId;
         saveState();
         renderAnalyticsView();
-        const meta = removed ? getExerciseMeta(removed.exerciseId) : null;
+        const meta = removed && removed.exerciseId ? getExerciseMeta(removed.exerciseId) : null;
         showToast(meta ? `Deleted ${meta.name} log` : 'Deleted session log');
       }
 
@@ -3310,10 +3621,11 @@
         if (appState.unit === 'lbs') return;
         const factor = 2.20462;
         appState.workouts.forEach((w) => w.exercises.forEach((ex) => {
-          ex.weight = Math.round((ex.weight * factor) * 2) / 2;
+          ex.weight = Math.round((ex.weight * factor) / 5) * 5;
         }));
         appState.history.forEach((h) => {
-          h.weight = Math.round((h.weight * factor) * 2) / 2;
+          if (h.isWorkoutCompletion) return;
+          h.weight = Math.round((h.weight * factor) / 5) * 5;
           h.est1RM = Math.round(h.est1RM * factor);
         });
         appState.unit = 'lbs';
@@ -3331,10 +3643,11 @@
         if (appState.unit === 'kg') return;
         const factor = 0.453592;
         appState.workouts.forEach((w) => w.exercises.forEach((ex) => {
-          ex.weight = Math.round((ex.weight * factor) * 2) / 2;
+          ex.weight = Math.round((ex.weight * factor) / 5) * 5;
         }));
         appState.history.forEach((h) => {
-          h.weight = Math.round((h.weight * factor) * 2) / 2;
+          if (h.isWorkoutCompletion) return;
+          h.weight = Math.round((h.weight * factor) / 5) * 5;
           h.est1RM = Math.round(h.est1RM * factor);
         });
         appState.unit = 'kg';
@@ -3434,25 +3747,20 @@
           saveState();
           renderWorkoutView();
           showToast(`Removed ${getExerciseMeta(removed.exerciseId).name}`);
-        } else if (action === 'adjust') {
-          const field = actionBtn.dataset.field;
-          const delta = parseFloat(actionBtn.dataset.delta);
-          const current = parseFloat(workout.exercises[idx][field]) || 0;
-          const minVal = field === 'reps' ? 1 : 0;
-          workout.exercises[idx][field] = Math.max(minVal, current + delta);
-          saveState();
-          renderWorkoutView();
         } else if (action === 'log-set') {
           const item = workout.exercises[idx];
           const est1RM = calculate1RM(item.weight, item.reps);
           if (est1RM <= 0) {
-            showToast('Enter weight and reps first');
+            showToast('Select weight and reps first');
             return;
           }
+          appState.activeWorkoutId = workout.id;
           appState.history.push({
             date: new Date().toISOString(),
+            workoutId: workout.id,
             workoutName: workout.name.split('(')[0].trim(),
             exerciseId: item.exerciseId,
+            exerciseIdx: idx,
             weight: item.weight,
             reps: item.reps,
             est1RM
@@ -3473,39 +3781,69 @@
           }, 280);
           showToast(`Logged ${getExerciseMeta(item.exerciseId).name}: ${est1RM} ${appState.unit} Est. 1RM`);
         }
+
+        const wheelItem = event.target.closest('.lift-wheel-item');
+        if (wheelItem) {
+          const vp = wheelItem.closest('.lift-wheel-viewport');
+          if (vp) {
+            const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
+            const itemIdx = items.indexOf(wheelItem);
+            if (itemIdx >= 0) {
+              vp.scrollTo({ top: itemIdx * 28, behavior: 'smooth' });
+            }
+          }
+        }
       });
 
-      document.getElementById('lift-workout-exercises-list').addEventListener('input', (event) => {
-        const input = event.target.closest('[data-lift-input]');
-        if (!input) return;
+      const exercisesListEl = document.getElementById('lift-workout-exercises-list');
+      const wheelSaveTimers = new WeakMap();
+
+      exercisesListEl.addEventListener('scroll', (event) => {
+        const vp = event.target;
+        if (!vp || !vp.classList || !vp.classList.contains('lift-wheel-viewport')) return;
+        if (vp.dataset.syncing === '1') return;
+
+        const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
+        if (items.length === 0) return;
+
+        const selectedIdx = Math.max(0, Math.min(items.length - 1, Math.round(vp.scrollTop / 28)));
+        const selectedEl = items[selectedIdx];
+        const newVal = parseFloat(selectedEl.dataset.wheelVal);
+
+        items.forEach((el, i) => el.classList.toggle('is-selected', i === selectedIdx));
+
         const workout = getActiveWorkout();
-        if (!workout) return;
-        const idx = parseInt(input.dataset.idx, 10);
-        const field = input.dataset.liftInput;
-        workout.exercises[idx][field] = parseFloat(input.value) || 0;
-        saveState();
-      });
+        const exIdx = parseInt(vp.dataset.idx, 10);
+        const field = vp.dataset.liftWheel;
+        if (workout && workout.exercises[exIdx] && Number.isFinite(newVal)) {
+          workout.exercises[exIdx][field] = newVal;
+          vp.dataset.currentVal = String(newVal);
 
-      document.getElementById('lift-workout-exercises-list').addEventListener('change', (event) => {
-        const input = event.target.closest('[data-lift-input]');
-        if (!input) return;
-        saveState();
-        renderWorkoutView();
-      });
+          const existingTimer = wheelSaveTimers.get(vp);
+          if (existingTimer) window.clearTimeout(existingTimer);
+          const timerId = window.setTimeout(() => {
+            saveState();
+          }, 120);
+          wheelSaveTimers.set(vp, timerId);
+        }
+      }, true);
 
       document.getElementById('lift-complete-workout-btn').addEventListener('click', () => {
         const workout = getActiveWorkout();
         if (!workout) return;
         const timestamp = new Date().toISOString();
+        const completedCounts = getCompletedSetsForWorkoutSession(workout);
         let loggedCount = 0;
 
-        workout.exercises.forEach((item) => {
+        workout.exercises.forEach((item, idx) => {
           const est1RM = calculate1RM(item.weight, item.reps);
-          if (est1RM > 0) {
+          if (est1RM > 0 && (completedCounts[idx] || 0) === 0) {
             appState.history.push({
               date: timestamp,
+              workoutId: workout.id,
               workoutName: workout.name.split('(')[0].trim(),
               exerciseId: item.exerciseId,
+              exerciseIdx: idx,
               weight: item.weight,
               reps: item.reps,
               est1RM
@@ -3514,7 +3852,15 @@
           }
         });
 
+        appState.history.push({
+          date: timestamp,
+          workoutId: workout.id,
+          workoutName: workout.name.split('(')[0].trim(),
+          isWorkoutCompletion: true
+        });
+
         appState.lastCompletedWorkoutId = workout.id;
+        appState.lastCompletedAt = timestamp;
         const nextWorkout = getNextWorkoutInRotation(workout.id);
         if (nextWorkout) {
           appState.activeWorkoutId = nextWorkout.id;
@@ -3523,7 +3869,7 @@
         saveState();
         renderWorkoutView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(`Workout complete! Logged ${loggedCount} lifts. Next up: ${nextWorkout ? nextWorkout.name : 'Done'}`);
+        showToast(`Workout complete! ${loggedCount > 0 ? `Logged ${loggedCount} remaining lifts. ` : ''}Next up: ${nextWorkout ? nextWorkout.name : 'Done'}`);
       });
 
       window.addEventListener('basecamp:route', (event) => {
