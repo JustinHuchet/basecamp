@@ -2954,12 +2954,12 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 items-stretch mb-1.5">
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col ${isActiveExercise ? '' : 'opacity-50'}">
-                <div class="flex items-center justify-between mb-0.5 px-0.5">
-                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">${banded ? 'Band Resistance' : `Weight (${appState.unit})`}</span>
+            <div class="flex items-center justify-center gap-4 sm:gap-6 mb-1.5">
+              <div class="w-24 sm:w-28 bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
+                <div class="w-full flex items-center justify-center mb-0.5">
+                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400 text-center">${banded ? 'Band' : `Weight (${appState.unit})`}</span>
                 </div>
-                <div class="relative rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                <div class="relative w-full rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport ${isActiveExercise ? '' : 'pointer-events-none'}"
@@ -2973,11 +2973,11 @@
                 </div>
               </div>
 
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col ${isActiveExercise ? '' : 'opacity-50'}">
-                <div class="flex items-center justify-between mb-0.5 px-0.5">
-                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">Reps</span>
+              <div class="w-24 sm:w-28 bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
+                <div class="w-full flex items-center justify-center mb-0.5">
+                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400 text-center">Reps</span>
                 </div>
-                <div class="relative rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                <div class="relative w-full rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport ${isActiveExercise ? '' : 'pointer-events-none'}"
