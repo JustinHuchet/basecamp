@@ -180,7 +180,7 @@
     /* Scrollable iOS-style Wheel Picker for Weight & Reps */
     .lift-wheel-viewport {
       position: relative;
-      height: 84px;
+      height: 66px;
       overflow-y: auto;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
@@ -196,12 +196,12 @@
 
     .lift-wheel-highlight {
       position: absolute;
-      left: 4px;
-      right: 4px;
+      left: 3px;
+      right: 3px;
       top: 50%;
-      height: 28px;
+      height: 22px;
       transform: translateY(-50%);
-      border-radius: 0.5rem;
+      border-radius: 0.45rem;
       background-color: rgba(16, 185, 129, 0.14);
       border-top: 1px solid rgba(16, 185, 129, 0.45);
       border-bottom: 1px solid rgba(16, 185, 129, 0.45);
@@ -210,18 +210,18 @@
     }
 
     .lift-wheel-spacer {
-      height: 28px;
+      height: 22px;
       flex-shrink: 0;
     }
 
     .lift-wheel-item {
-      height: 28px;
+      height: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
       scroll-snap-align: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #71717a;
       transition: color 0.12s ease, transform 0.12s ease;
@@ -231,7 +231,7 @@
 
     .lift-wheel-item.is-selected {
       color: #ffffff;
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 800;
     }
   </style>
@@ -2718,6 +2718,18 @@
         return counts;
       }
 
+      const LIFT_WHEEL_ROW_HEIGHT = 22;
+
+      function getRepGoalText(item) {
+        const rx = (item && item.prescription) ? String(item.prescription) : '';
+        const rangeMatch = rx.match(/[×xX]\s*([0-9]+(?:\s*[–-]\s*[0-9]+)?(?:\s*(?:AMRAP|\/?leg|\/?side|\/?arm))?)/i);
+        if (rangeMatch && rangeMatch[1]) {
+          return `Reps: ${rangeMatch[1].trim()}`;
+        }
+        const fallbackReps = Number(item && item.reps);
+        return `Reps: ${Number.isFinite(fallbackReps) && fallbackReps > 0 ? Math.round(fallbackReps) : 8}`;
+      }
+
       function buildWheelItemsHtml(field, currentValue) {
         const isWeight = field === 'weight';
         const step = isWeight ? 5 : 1;
@@ -2769,7 +2781,7 @@
           }
           if (targetIdx >= 0) {
             vp.dataset.syncing = '1';
-            vp.scrollTop = targetIdx * 28;
+            vp.scrollTop = targetIdx * LIFT_WHEEL_ROW_HEIGHT;
             items.forEach((el, idx) => el.classList.toggle('is-selected', idx === targetIdx));
             window.requestAnimationFrame(() => {
               delete vp.dataset.syncing;
@@ -2788,34 +2800,35 @@
         const targetSets = setProgress ? setProgress.target : getTargetSetsCount(item);
         const isActiveExercise = setProgress ? Boolean(setProgress.isActive) : false;
         const isCompleteExercise = completedSets >= targetSets;
+        const repGoalLabel = getRepGoalText(item);
 
         const supersetActionHtml = isLiftEditorMode
           ? (isSuperset ? `
-              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-2 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
+              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-1.5 py-0.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 text-[10px] font-semibold transition cursor-pointer">
                 Unlink
               </button>
             ` : (idx < totalCount - 1 ? `
-              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-2 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-300 hover:text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
+              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-1.5 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-300 hover:text-indigo-300 text-[10px] font-semibold transition cursor-pointer">
                 + Superset
               </button>
             ` : ''))
           : '';
 
         const deleteExerciseHtml = isLiftEditorMode ? `
-          <button data-lift-action="remove-exercise" data-idx="${idx}" title="Delete Exercise" class="p-1.5 rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button data-lift-action="remove-exercise" data-idx="${idx}" title="Delete Exercise" class="p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </button>
         ` : '';
 
         const cardBorderClass = isActiveExercise
-          ? 'border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-950/15 shadow-lg shadow-emerald-500/10'
+          ? 'border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-950/15 shadow-md shadow-emerald-500/10'
           : isCompleteExercise
           ? 'border-zinc-800/90 bg-zinc-950/70 opacity-80'
           : isSuperset
           ? 'border-indigo-500/35 bg-zinc-950'
-          : 'border-indigo-500/40 bg-zinc-950';
+          : 'border-zinc-800/90 bg-zinc-950';
 
         const setsBadgeClass = isCompleteExercise
           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
@@ -2827,40 +2840,40 @@
         const snappedReps = Math.max(1, Math.min(50, Math.round(Number(item.reps) || 8)));
 
         return `
-          <div class="${cardBorderClass} border rounded-xl p-3.5 sm:p-4 transition-all">
-            <div class="flex items-start justify-between gap-2.5 mb-3">
+          <div class="${cardBorderClass} border rounded-xl p-2 sm:p-2.5 transition-all">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
               <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${isActiveExercise ? '<span class="px-2 py-0.5 rounded-md bg-emerald-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Active</span>' : ''}
-                  <h3 class="text-xs sm:text-sm font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-zinc-100'} leading-snug">${meta.name}</h3>
-                  <span class="px-2 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold">
+                <h3 class="text-xs sm:text-[13px] font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-zinc-100'} leading-tight truncate">${meta.name}</h3>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="px-1.5 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold">
                     Sets: ${completedSets}/${targetSets}${isCompleteExercise ? ' ✓' : ''}
                   </span>
-                  <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
-                  ${item.prescription ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] lift-font-mono-num font-semibold">${item.prescription}</span>` : ''}
-                  ${isPR ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold">NEW 1RM PR!</span>' : ''}
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] lift-font-mono-num font-semibold">
+                    ${repGoalLabel}
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
+                  ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold">NEW 1RM PR!</span>' : ''}
                 </div>
               </div>
 
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1 shrink-0">
                 ${supersetActionHtml}
-                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-1.5 py-0.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span class="hidden sm:inline">Form Cues</span>
+                  <span class="hidden sm:inline">Cues</span>
                 </button>
                 ${deleteExerciseHtml}
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 sm:gap-2.5 items-stretch mb-2.5">
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-2.5 py-2 flex flex-col">
-                <div class="flex items-center justify-between mb-1 px-1">
-                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Weight (${appState.unit})</span>
-                  <span class="text-[10px] font-mono text-zinc-500">5 ${appState.unit} step</span>
+            <div class="grid grid-cols-2 gap-1.5 items-stretch mb-1.5">
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col">
+                <div class="flex items-center justify-between mb-0.5 px-0.5">
+                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">Weight (${appState.unit})</span>
                 </div>
-                <div class="relative rounded-lg bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                <div class="relative rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport"
@@ -2873,12 +2886,11 @@
                 </div>
               </div>
 
-              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl px-2.5 py-2 flex flex-col">
-                <div class="flex items-center justify-between mb-1 px-1">
-                  <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Reps</span>
-                  <span class="text-[10px] font-mono text-zinc-500">1 rep step</span>
+              <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col">
+                <div class="flex items-center justify-between mb-0.5 px-0.5">
+                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">Reps</span>
                 </div>
-                <div class="relative rounded-lg bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+                <div class="relative rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport"
@@ -2896,27 +2908,27 @@
               type="button"
               data-lift-action="log-set"
               data-idx="${idx}"
-              class="w-full py-2.5 px-3 rounded-xl ${
+              class="w-full py-1.5 px-2.5 rounded-lg ${
                 isActiveExercise
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300 shadow-md shadow-emerald-500/20'
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300 shadow-sm shadow-emerald-500/20'
                   : 'bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30'
-              } active:scale-[0.99] text-xs font-bold transition cursor-pointer text-center touch-manipulation${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
+              } active:scale-[0.99] text-[11px] font-bold transition cursor-pointer text-center touch-manipulation${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
             >
               Log Set (${Math.min(completedSets + 1, targetSets)} of ${targetSets})
             </button>
 
-            <div id="lift-cues-panel-${idx}" class="hidden mt-3 bg-zinc-900/90 border border-zinc-800/90 rounded-xl p-3">
-              <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mb-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div id="lift-cues-panel-${idx}" class="hidden mt-2 bg-zinc-900/90 border border-zinc-800/90 rounded-lg p-2">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 mb-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Execution &amp; Form Cues</span>
               </div>
-              <ul class="space-y-1.5 text-xs text-zinc-300">
+              <ul class="space-y-1 text-[11px] text-zinc-300">
                 ${meta.cues.map((cue) => `
-                  <li class="flex items-start gap-2">
+                  <li class="flex items-start gap-1.5">
                     <span class="text-emerald-500 font-bold mt-0.5">•</span>
-                    <span class="leading-relaxed">${cue}</span>
+                    <span class="leading-snug">${cue}</span>
                   </li>
                 `).join('')}
               </ul>
@@ -3025,9 +3037,18 @@
           return;
         }
 
+        const isActiveWorkoutSession = scheduledNext
+          ? scheduledNext.id === activeWorkout.id
+          : activeWorkout.id === appState.activeWorkoutId;
+
         const completedCounts = getCompletedSetsForWorkoutSession(activeWorkout);
         const targetCounts = activeWorkout.exercises.map((item) => getTargetSetsCount(item));
-        const activeExerciseIdx = activeWorkout.exercises.findIndex((_, idx) => completedCounts[idx] < targetCounts[idx]);
+        const activeExerciseIdx = isActiveWorkoutSession
+          ? activeWorkout.exercises.findIndex((_, idx) => completedCounts[idx] < targetCounts[idx])
+          : -1;
+        const activeSupersetId = activeExerciseIdx >= 0
+          ? (activeWorkout.exercises[activeExerciseIdx].supersetId || null)
+          : null;
 
         const blocks = [];
         activeWorkout.exercises.forEach((item, idx) => {
@@ -3044,24 +3065,28 @@
 
         listContainer.innerHTML = blocks.map((block) => {
           const isSuperset = block.supersetId && block.items.length > 1;
-          const cardsHtml = block.items.map(({ item, idx }, subIdx) =>
-            renderExerciseCard(item, idx, activeWorkout.exercises.length, isSuperset, subIdx, {
+          const cardsHtml = block.items.map(({ item, idx }, subIdx) => {
+            const isCardActive = isActiveWorkoutSession && (
+              idx === activeExerciseIdx ||
+              (Boolean(activeSupersetId) && item.supersetId === activeSupersetId)
+            );
+            return renderExerciseCard(item, idx, activeWorkout.exercises.length, isSuperset, subIdx, {
               completed: completedCounts[idx] || 0,
               target: targetCounts[idx] || 3,
-              isActive: idx === activeExerciseIdx
-            })
-          ).join('');
+              isActive: isCardActive
+            });
+          }).join('');
 
           if (isSuperset) {
             return `
-              <div class="rounded-2xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
-                <div class="flex items-center justify-between px-3.5 py-1.5 bg-indigo-950/40 border-b border-indigo-500/25">
+              <div class="rounded-xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
+                <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/25">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
                     <span>🔗 Superset (${block.items.length} Exercises)</span>
                   </span>
                   <span class="text-[10px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
                 </div>
-                <div class="p-2 space-y-2">
+                <div class="p-1.5 space-y-1.5">
                   ${cardsHtml}
                 </div>
               </div>
@@ -3789,7 +3814,7 @@
             const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
             const itemIdx = items.indexOf(wheelItem);
             if (itemIdx >= 0) {
-              vp.scrollTo({ top: itemIdx * 28, behavior: 'smooth' });
+              vp.scrollTo({ top: itemIdx * LIFT_WHEEL_ROW_HEIGHT, behavior: 'smooth' });
             }
           }
         }
@@ -3806,7 +3831,7 @@
         const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
         if (items.length === 0) return;
 
-        const selectedIdx = Math.max(0, Math.min(items.length - 1, Math.round(vp.scrollTop / 28)));
+        const selectedIdx = Math.max(0, Math.min(items.length - 1, Math.round(vp.scrollTop / LIFT_WHEEL_ROW_HEIGHT)));
         const selectedEl = items[selectedIdx];
         const newVal = parseFloat(selectedEl.dataset.wheelVal);
 
