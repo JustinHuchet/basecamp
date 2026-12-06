@@ -1,15 +1,31 @@
-const CACHE_NAME = 'pointquest-v4';
-const ASSETS = [
+const CACHE_NAME = 'pointquest-v5';
+const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json'
+];
+const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      await Promise.all(
+        OPTIONAL_ASSETS.map(async (asset) => {
+          try {
+            const res = await fetch(asset, { cache: 'no-store' });
+            if (res.ok) {
+              await cache.put(asset, res);
+            }
+          } catch (_err) {
+            // Ignore missing optional icon during install so PWA install isn't blocked
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
