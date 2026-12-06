@@ -177,6 +177,19 @@
       animation: liftLogSetPulse 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    .lift-exercise-bubble {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .lift-exercise-bubble:hover {
+      border-color: rgba(16, 185, 129, 0.38);
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.75);
+    }
+
+    .lift-exercise-bubble.is-active-lift {
+      box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.24);
+    }
+
     /* Scrollable iOS-style Wheel Picker for Weight & Reps */
     .lift-wheel-viewport {
       position: relative;
@@ -2889,18 +2902,18 @@
 
         const supersetActionHtml = isLiftEditorMode
           ? (isSuperset ? `
-              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-1.5 py-0.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 text-[10px] font-semibold transition cursor-pointer">
+              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
                 Unlink
               </button>
             ` : (idx < totalCount - 1 ? `
-              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-1.5 py-0.5 rounded-lg bg-zinc-800/90 hover:bg-indigo-500/20 text-zinc-300 hover:text-indigo-300 text-[10px] font-semibold transition cursor-pointer">
+              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-indigo-500/15 border border-zinc-700/90 text-zinc-300 hover:text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
                 + Superset
               </button>
             ` : ''))
           : '';
 
         const deleteExerciseHtml = isLiftEditorMode ? `
-          <button data-lift-action="remove-exercise" data-idx="${idx}" title="Delete Exercise" class="p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition cursor-pointer">
+          <button data-lift-action="remove-exercise" data-idx="${idx}" title="Delete Exercise" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/15 border border-zinc-800 text-zinc-400 hover:text-rose-400 transition cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
@@ -2908,23 +2921,27 @@
         ` : '';
 
         const trendButtonHtml = !banded ? `
-          <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View 1RM Trend" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/90 text-teal-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View 1RM Trend" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-teal-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
             </svg>
-            <span class="hidden sm:inline">Trend</span>
+            <span class="hidden sm:inline">1RM</span>
           </button>
         ` : '';
 
-        const cardBorderClass = isActiveExercise
-          ? 'border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-950/15 shadow-md shadow-emerald-500/10'
+        const cardSurfaceClass = isActiveExercise
+          ? 'is-active-lift border-emerald-400/80 ring-2 ring-emerald-400/25 bg-gradient-to-b from-emerald-950/25 via-zinc-950 to-zinc-950'
           : isCompleteExercise
-          ? 'border-zinc-800/90 bg-zinc-950/70 opacity-80'
+          ? 'border-zinc-800/80 bg-zinc-950/65 opacity-80'
           : isSuperset
-          ? 'border-indigo-500/35 bg-zinc-950'
-          : 'border-zinc-800/90 bg-zinc-950';
+          ? 'border-indigo-500/35 bg-zinc-950/95'
+          : 'border-zinc-800/90 bg-zinc-950/95';
 
-        const setsBadgeClass = 'bg-emerald-500/15 border-emerald-500/25 text-emerald-300';
+        const setsBadgeClass = isCompleteExercise
+          ? 'bg-zinc-800/90 border-zinc-700/80 text-zinc-300'
+          : isActiveExercise
+          ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+          : 'bg-zinc-900 border-zinc-800 text-zinc-300';
 
         const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
         if (banded) {
@@ -2933,30 +2950,48 @@
         const snappedWeight = banded ? 0 : Math.max(0, Math.min(600, Math.round((Number(item.weight) || 0) / 5) * 5));
         const snappedReps = Math.max(1, Math.min(50, Math.round(Number(item.reps) || 8)));
 
+        const setPipsHtml = Array.from({ length: Math.min(targetSets, 8) }, (_, sIdx) => {
+          const done = sIdx < completedSets;
+          const current = !done && isActiveExercise && sIdx === completedSets;
+          const pipColor = done
+            ? 'bg-emerald-400 border-emerald-300'
+            : current
+            ? 'bg-emerald-500/25 border-emerald-400'
+            : 'bg-zinc-800 border-zinc-700';
+          return `<span class="w-2 h-2 rounded-full border ${pipColor} transition-colors"></span>`;
+        }).join('');
+
         return `
-          <div class="${cardBorderClass} border rounded-xl p-2 sm:p-2.5 transition-all">
-            <div class="flex items-start justify-between gap-2 mb-1.5">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <h3 class="text-xs sm:text-[13px] font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-zinc-100'} leading-tight truncate">${meta.name}</h3>
-                  <span class="px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
-                  ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold">NEW 1RM PR!</span>' : ''}
+          <div class="lift-exercise-bubble ${cardSurfaceClass} border rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+            <!-- Top Row: Title, Badges & Quick Utility Actions -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold lift-font-mono-num px-1.5 py-0.5 rounded-md ${
+                    isActiveExercise
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
+                  }">${String(idx + 1).padStart(2, '0')}</span>
+                  <h3 class="text-sm sm:text-[15px] font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-white'} leading-snug truncate">${meta.name}</h3>
+                  ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold tracking-wide">1RM PR</span>' : ''}
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="px-1.5 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold">
-                    Sets: ${completedSets}/${targetSets}${isCompleteExercise ? ' ✓' : ''}
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
+                  <span class="px-2 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold inline-flex items-center gap-1.5">
+                    <span>${completedSets}/${targetSets} sets</span>
+                    <span class="inline-flex items-center gap-1">${setPipsHtml}</span>
                   </span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] lift-font-mono-num font-semibold">
-                    ${repGoalLabel}
-                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-zinc-900/90 border border-zinc-800 text-zinc-400 text-[10px] lift-font-mono-num font-semibold">${repGoalLabel}</span>
+                  ${!banded && est1RM > 0 ? `<span class="hidden xs:inline-block px-2 py-0.5 rounded-md bg-zinc-900/90 border border-zinc-800/90 text-zinc-400 text-[10px] lift-font-mono-num">Est. 1RM <strong class="text-zinc-200">${est1RM}</strong></span>` : ''}
                 </div>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${supersetActionHtml}
                 ${trendButtonHtml}
-                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/90 text-emerald-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span class="hidden sm:inline">Cues</span>
@@ -2965,12 +3000,11 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-center gap-4 sm:gap-6 mb-1.5">
-              <div class="w-24 sm:w-28 bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
-                <div class="w-full flex items-center justify-center mb-0.5">
-                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400 text-center">${banded ? 'Band' : `Weight (${appState.unit})`}</span>
-                </div>
-                <div class="relative w-full rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+            <!-- Middle Row: Centered Weight / Band & Reps Wheel Pickers -->
+            <div class="rounded-xl bg-zinc-900/65 border border-zinc-800/80 p-2 flex items-center justify-center gap-3 sm:gap-5">
+              <div class="w-28 sm:w-32 bg-zinc-950/90 border border-zinc-800/90 rounded-xl px-2 py-1.5 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-zinc-400 mb-1">${banded ? 'Resistance' : `Weight (${appState.unit.toUpperCase()})`}</span>
+                <div class="relative w-full rounded-lg bg-zinc-900/70 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport ${isActiveExercise ? '' : 'pointer-events-none'}"
@@ -2984,11 +3018,9 @@
                 </div>
               </div>
 
-              <div class="w-24 sm:w-28 bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
-                <div class="w-full flex items-center justify-center mb-0.5">
-                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400 text-center">Reps</span>
-                </div>
-                <div class="relative w-full rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
+              <div class="w-28 sm:w-32 bg-zinc-950/90 border border-zinc-800/90 rounded-xl px-2 py-1.5 flex flex-col items-center ${isActiveExercise ? '' : 'opacity-50'}">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-zinc-400 mb-1">Reps</span>
+                <div class="relative w-full rounded-lg bg-zinc-900/70 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport ${isActiveExercise ? '' : 'pointer-events-none'}"
@@ -3003,29 +3035,37 @@
               </div>
             </div>
 
+            <!-- Bottom Row: Primary Log Set Action -->
             <button
               type="button"
               ${isActiveExercise ? `data-lift-action="log-set" data-idx="${idx}"` : 'disabled aria-disabled="true"'}
-              class="w-full py-3 px-3 rounded-lg ${
+              class="w-full py-2.5 px-3.5 rounded-xl ${
                 isActiveExercise
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300 shadow-sm shadow-emerald-500/20 active:scale-[0.99] cursor-pointer touch-manipulation'
-                  : 'bg-zinc-900 text-zinc-500 border border-zinc-800 opacity-60 cursor-not-allowed'
-              } text-xs font-bold transition text-center${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 border border-emerald-300/80 shadow-md shadow-emerald-500/15 active:scale-[0.99] cursor-pointer touch-manipulation'
+                  : 'bg-zinc-900/90 text-zinc-500 border border-zinc-800/90 opacity-65 cursor-not-allowed'
+              } text-xs font-extrabold tracking-wide transition flex items-center justify-center gap-1.5${pulsingLogSetIdx === idx ? ' lift-log-set-pulse' : ''}"
             >
-              Log Set (${Math.min(completedSets + 1, targetSets)} of ${targetSets})
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>${isCompleteExercise ? `Completed (${targetSets}/${targetSets} Sets)` : `Log Set ${Math.min(completedSets + 1, targetSets)} of ${targetSets}`}</span>
             </button>
 
-            <div id="lift-cues-panel-${idx}" class="hidden mt-2 bg-zinc-900/90 border border-zinc-800/90 rounded-lg p-2">
-              <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 mb-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Execution &amp; Form Cues</span>
+            <!-- Collapsible Form Cues Panel -->
+            <div id="lift-cues-panel-${idx}" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-400 mb-1.5">
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Execution &amp; Form Cues</span>
+                </div>
+                <span class="text-[10px] font-mono text-zinc-400">${meta.equipment}</span>
               </div>
               <ul class="space-y-1 text-[11px] text-zinc-300">
                 ${meta.cues.map((cue) => `
                   <li class="flex items-start gap-1.5">
-                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                    <span class="text-emerald-400 font-bold mt-0.5">•</span>
                     <span class="leading-snug">${cue}</span>
                   </li>
                 `).join('')}
