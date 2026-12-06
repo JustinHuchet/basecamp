@@ -652,17 +652,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    id="lift-start-workout-btn"
-                    type="button"
-                    class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span id="lift-start-workout-label">Start Workout</span>
-                  </button>
+
 
                   <!-- Editor-Only: New Split Button -->
                   <div id="lift-new-routine-wrapper" class="hidden items-center gap-2 shrink-0">
@@ -832,8 +822,8 @@
       </div>
 
       <!-- MODAL: WORKOUTS SETTINGS, UNITS & BACKUP -->
-      <div id="lift-settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div id="lift-settings-modal-scroll" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6">
+      <div id="lift-settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overscroll-contain">
+        <div id="lift-settings-modal-scroll" class="w-full max-w-xl max-h-[90vh] overflow-y-auto overscroll-contain bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Settings &amp; Data</h3>
             <button id="lift-close-settings-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
@@ -2298,7 +2288,7 @@
               exercises: [
                 { exerciseId: 'bench-press', weight: 185, reps: 6, prescription: '3×5–8', supersetId: null },
                 { exerciseId: 'incline-db-press', weight: 65, reps: 10, prescription: '3×8–12', supersetId: 'ss-pa-1' },
-                { exerciseId: 'banded-tricep-pushdown', weight: 45, reps: 15, prescription: '3×15–20', supersetId: 'ss-pa-1' },
+                { exerciseId: 'banded-tricep-pushdown', weight: 'Heavy', reps: 15, prescription: '3×15–20', supersetId: 'ss-pa-1' },
                 { exerciseId: 'chest-dips', weight: 25, reps: 10, prescription: '3×8–12', supersetId: 'ss-pa-2' },
                 { exerciseId: 'lateral-raise', weight: 25, reps: 14, prescription: '4×12–15', supersetId: 'ss-pa-2' },
                 { exerciseId: 'skullcrushers', weight: 75, reps: 10, prescription: 'Finisher: 3×10–12', supersetId: null }
@@ -2322,7 +2312,7 @@
                 { exerciseId: 'pull-ups', weight: 25, reps: 8, prescription: '3×6–10', supersetId: null },
                 { exerciseId: 'chest-supported-incline-db-row', weight: 60, reps: 10, prescription: '3×8–12', supersetId: 'ss-pla-1' },
                 { exerciseId: 'barbell-curl', weight: 80, reps: 10, prescription: '3×8–12', supersetId: 'ss-pla-1' },
-                { exerciseId: 'banded-straight-arm-pulldown', weight: 40, reps: 14, prescription: '3×12–15', supersetId: 'ss-pla-2' },
+                { exerciseId: 'banded-straight-arm-pulldown', weight: 'Medium', reps: 14, prescription: '3×12–15', supersetId: 'ss-pla-2' },
                 { exerciseId: 'incline-rear-delt-fly', weight: 20, reps: 14, prescription: '4×12–15', supersetId: 'ss-pla-2' },
                 { exerciseId: 'hammer-curl', weight: 35, reps: 11, prescription: 'Finisher: 3×10–12', supersetId: null }
               ]
@@ -2333,9 +2323,9 @@
               exercises: [
                 { exerciseId: 'romanian-deadlift', weight: 205, reps: 7, prescription: '3×6–8', supersetId: null },
                 { exerciseId: 'heel-elevated-goblet-squat', weight: 75, reps: 11, prescription: '3×10–12', supersetId: 'ss-lb-1' },
-                { exerciseId: 'prone-banded-leg-curl', weight: 35, reps: 14, prescription: '3×12–15', supersetId: 'ss-lb-1' },
+                { exerciseId: 'prone-banded-leg-curl', weight: 'Medium', reps: 14, prescription: '3×12–15', supersetId: 'ss-lb-1' },
                 { exerciseId: 'seated-db-calf-raise', weight: 70, reps: 18, prescription: '4×15–20', supersetId: 'ss-lb-2' },
-                { exerciseId: 'banded-pallof-press', weight: 30, reps: 12, prescription: '3×12–15/side', supersetId: 'ss-lb-2' }
+                { exerciseId: 'banded-pallof-press', weight: 'Light', reps: 12, prescription: '3×12–15/side', supersetId: 'ss-lb-2' }
               ]
             },
             {
@@ -2344,7 +2334,7 @@
               exercises: [
                 { exerciseId: 'overhead-press', weight: 125, reps: 6, prescription: '3×5–8', supersetId: null },
                 { exerciseId: 'flat-db-bench-press', weight: 75, reps: 10, prescription: '3×8–12', supersetId: null },
-                { exerciseId: 'incline-db-banded-fly', weight: 35, reps: 13, prescription: '3×12–15', supersetId: 'ss-pb-1' },
+                { exerciseId: 'incline-db-banded-fly', weight: 'Medium', reps: 13, prescription: '3×12–15', supersetId: 'ss-pb-1' },
                 { exerciseId: 'overhead-db-tricep-ext', weight: 65, reps: 11, prescription: '3×10–12', supersetId: 'ss-pb-1' },
                 { exerciseId: 'db-upright-row', weight: 35, reps: 13, prescription: '4×12–15', supersetId: 'ss-pb-2' },
                 { exerciseId: 'close-grip-pushup-bench-dip', weight: 0, reps: 15, prescription: '3×AMRAP', supersetId: 'ss-pb-2' }
@@ -2356,7 +2346,7 @@
               exercises: [
                 { exerciseId: 'front-squat', weight: 165, reps: 8, prescription: '3×8–10', supersetId: null },
                 { exerciseId: 'db-reverse-lunges', weight: 50, reps: 10, prescription: '3×10–12/leg', supersetId: 'ss-lc-1' },
-                { exerciseId: 'banded-lateral-walks-clamshells', weight: 25, reps: 16, prescription: '3×15–20/side', supersetId: 'ss-lc-1' },
+                { exerciseId: 'banded-lateral-walks-clamshells', weight: 'Light', reps: 16, prescription: '3×15–20/side', supersetId: 'ss-lc-1' },
                 { exerciseId: 'cossack-sumo-squat', weight: 60, reps: 11, prescription: '3×10–12', supersetId: 'ss-lc-2' },
                 { exerciseId: 'tibialis-raises', weight: 20, reps: 18, prescription: '3×15–20', supersetId: 'ss-lc-2' }
               ]
@@ -2370,7 +2360,7 @@
                 { exerciseId: 'single-arm-db-row', weight: 70, reps: 11, prescription: '3×10–12/arm', supersetId: 'ss-plb-1' },
                 { exerciseId: 'incline-db-curl', weight: 30, reps: 11, prescription: '3×10–12', supersetId: 'ss-plb-1' },
                 { exerciseId: 'barbell-db-shrugs', weight: 185, reps: 14, prescription: '3×12–15', supersetId: 'ss-plb-2' },
-                { exerciseId: 'banded-face-pulls', weight: 35, reps: 18, prescription: '3×15–20', supersetId: 'ss-plb-2' }
+                { exerciseId: 'banded-face-pulls', weight: 'Medium', reps: 18, prescription: '3×15–20', supersetId: 'ss-plb-2' }
               ]
             },
             {
@@ -2379,7 +2369,7 @@
               exercises: [
                 { exerciseId: 'good-mornings', weight: 135, reps: 9, prescription: '3×8–10', supersetId: null },
                 { exerciseId: 'db-step-ups', weight: 45, reps: 11, prescription: '3×10–12/leg', supersetId: 'ss-ld-1' },
-                { exerciseId: 'bench-banded-glute-bridges', weight: 45, reps: 18, prescription: '3×15–20', supersetId: 'ss-ld-1' },
+                { exerciseId: 'bench-banded-glute-bridges', weight: 'Heavy', reps: 18, prescription: '3×15–20', supersetId: 'ss-ld-1' },
                 { exerciseId: 'single-leg-db-rdl', weight: 45, reps: 10, prescription: '3×10–12/leg', supersetId: 'ss-ld-2' },
                 { exerciseId: 'ab-wheel-rollout', weight: 0, reps: 12, prescription: '3×10–15', supersetId: 'ss-ld-2' }
               ]
@@ -2601,7 +2591,28 @@
         }
       }
 
-      function calculate1RM(weight, reps) {
+      const BAND_OPTIONS = ['Light', 'Medium', 'Heavy', 'X Heavy'];
+
+      function isBandedExercise(exerciseId) {
+        const meta = EXERCISE_LIBRARY.find((e) => e.id === exerciseId);
+        if (!meta) return /band/i.test(String(exerciseId || ''));
+        return /band/i.test(meta.name) || /band/i.test(meta.equipment);
+      }
+
+      function normalizeBandLevel(val) {
+        if (typeof val === 'string' && BAND_OPTIONS.includes(val)) return val;
+        const num = Number(val);
+        if (Number.isFinite(num)) {
+          if (num <= 25) return 'Light';
+          if (num <= 35) return 'Medium';
+          if (num <= 45) return 'Heavy';
+          return 'X Heavy';
+        }
+        return 'Medium';
+      }
+
+      function calculate1RM(weight, reps, exerciseId = null) {
+        if (exerciseId && isBandedExercise(exerciseId)) return 0;
         const w = parseFloat(weight);
         const r = parseInt(reps, 10);
         if (!w || w <= 0 || !r || r <= 0) return 0;
@@ -2743,6 +2754,19 @@
       }
 
       function buildWheelItemsHtml(field, currentValue) {
+        if (field === 'band') {
+          const selectedBand = normalizeBandLevel(currentValue);
+          const itemsHtml = BAND_OPTIONS.map((b) => {
+            const selected = b === selectedBand;
+            return `<div class="lift-wheel-item${selected ? ' is-selected' : ''}" data-wheel-val="${b}">${b}</div>`;
+          }).join('');
+          return `
+            <div class="lift-wheel-spacer"></div>
+            ${itemsHtml}
+            <div class="lift-wheel-spacer"></div>
+          `;
+        }
+
         const isWeight = field === 'weight';
         const step = isWeight ? 5 : 1;
         const min = isWeight ? 0 : 1;
@@ -2777,19 +2801,27 @@
       function syncAllWheelScrollPositions() {
         const viewports = document.querySelectorAll('#lift-workout-exercises-list .lift-wheel-viewport');
         viewports.forEach((vp) => {
-          const val = parseFloat(vp.dataset.currentVal);
+          const isBand = vp.dataset.liftWheel === 'band';
+          const rawCurrent = vp.dataset.currentVal;
           const items = Array.from(vp.querySelectorAll('.lift-wheel-item'));
           if (items.length === 0) return;
-          let targetIdx = items.findIndex((el) => parseFloat(el.dataset.wheelVal) === val);
-          if (targetIdx === -1) {
-            let bestDiff = Infinity;
-            items.forEach((el, idx) => {
-              const diff = Math.abs(parseFloat(el.dataset.wheelVal) - val);
-              if (diff < bestDiff) {
-                bestDiff = diff;
-                targetIdx = idx;
-              }
-            });
+          let targetIdx = -1;
+          if (isBand) {
+            targetIdx = items.findIndex((el) => el.dataset.wheelVal === rawCurrent);
+            if (targetIdx === -1) targetIdx = 1;
+          } else {
+            const val = parseFloat(rawCurrent);
+            targetIdx = items.findIndex((el) => parseFloat(el.dataset.wheelVal) === val);
+            if (targetIdx === -1) {
+              let bestDiff = Infinity;
+              items.forEach((el, idx) => {
+                const diff = Math.abs(parseFloat(el.dataset.wheelVal) - val);
+                if (diff < bestDiff) {
+                  bestDiff = diff;
+                  targetIdx = idx;
+                }
+              });
+            }
           }
           if (targetIdx >= 0) {
             vp.dataset.syncing = '1';
@@ -2804,9 +2836,10 @@
 
       function renderExerciseCard(item, idx, totalCount, isSuperset, subIdx, setProgress) {
         const meta = getExerciseMeta(item.exerciseId);
-        const est1RM = calculate1RM(item.weight, item.reps);
-        const previousBest = getPreviousBest1RM(item.exerciseId);
-        const isPR = est1RM > previousBest && previousBest > 0;
+        const banded = isBandedExercise(item.exerciseId);
+        const est1RM = banded ? 0 : calculate1RM(item.weight, item.reps, item.exerciseId);
+        const previousBest = banded ? 0 : getPreviousBest1RM(item.exerciseId);
+        const isPR = !banded && est1RM > previousBest && previousBest > 0;
 
         const completedSets = setProgress ? setProgress.completed : 0;
         const targetSets = setProgress ? setProgress.target : getTargetSetsCount(item);
@@ -2834,6 +2867,15 @@
           </button>
         ` : '';
 
+        const trendButtonHtml = !banded ? `
+          <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View 1RM Trend" class="px-1.5 py-0.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-teal-400 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+            <span class="hidden sm:inline">Trend</span>
+          </button>
+        ` : '';
+
         const cardBorderClass = isActiveExercise
           ? 'border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-950/15 shadow-md shadow-emerald-500/10'
           : isCompleteExercise
@@ -2844,7 +2886,11 @@
 
         const setsBadgeClass = 'bg-emerald-500/15 border-emerald-500/25 text-emerald-300';
 
-        const snappedWeight = Math.max(0, Math.min(600, Math.round((Number(item.weight) || 0) / 5) * 5));
+        const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
+        if (banded) {
+          item.band = bandLevel;
+        }
+        const snappedWeight = banded ? 0 : Math.max(0, Math.min(600, Math.round((Number(item.weight) || 0) / 5) * 5));
         const snappedReps = Math.max(1, Math.min(50, Math.round(Number(item.reps) || 8)));
 
         return `
@@ -2868,6 +2914,7 @@
 
               <div class="flex items-center gap-1 shrink-0">
                 ${supersetActionHtml}
+                ${trendButtonHtml}
                 <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-1.5 py-0.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -2881,18 +2928,18 @@
             <div class="grid grid-cols-2 gap-1.5 items-stretch mb-1.5">
               <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-2 py-1 flex flex-col ${isActiveExercise ? '' : 'opacity-50'}">
                 <div class="flex items-center justify-between mb-0.5 px-0.5">
-                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">Weight (${appState.unit})</span>
+                  <span class="text-[9px] uppercase tracking-wider font-semibold text-zinc-400">${banded ? 'Band Resistance' : `Weight (${appState.unit})`}</span>
                 </div>
                 <div class="relative rounded-md bg-zinc-950/90 border border-zinc-800/80 overflow-hidden">
                   <div class="lift-wheel-highlight"></div>
                   <div
                     class="lift-wheel-viewport ${isActiveExercise ? '' : 'pointer-events-none'}"
-                    data-lift-wheel="weight"
+                    data-lift-wheel="${banded ? 'band' : 'weight'}"
                     data-idx="${idx}"
                     data-disabled="${isActiveExercise ? '0' : '1'}"
-                    data-current-val="${snappedWeight}"
+                    data-current-val="${banded ? bandLevel : snappedWeight}"
                   >
-                    ${buildWheelItemsHtml('weight', snappedWeight)}
+                    ${banded ? buildWheelItemsHtml('band', bandLevel) : buildWheelItemsHtml('weight', snappedWeight)}
                   </div>
                 </div>
               </div>
@@ -3006,18 +3053,7 @@
             : 'Selected Routine';
         }
 
-        const startBtn = document.getElementById('lift-start-workout-btn');
-        const startLabel = document.getElementById('lift-start-workout-label');
-        const isCurrentActiveWorkout = appState.activeWorkoutId === activeWorkout.id;
-        if (startBtn && startLabel) {
-          if (isCurrentActiveWorkout) {
-            startLabel.textContent = 'Active Workout';
-            startBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/40 transition flex items-center gap-1.5 cursor-default whitespace-nowrap';
-          } else {
-            startLabel.textContent = 'Start Workout';
-            startBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
-          }
-        }
+
 
         const followingWorkout = getNextWorkoutInRotation(activeWorkout.id);
         const nextPreviewEl = document.getElementById('lift-next-workout-preview');
@@ -3128,7 +3164,7 @@
         container.innerHTML = '';
 
         const rawRecords = appState.history
-          .filter((h) => !h.isWorkoutCompletion && h.exerciseId === exerciseId && Number.isFinite(Number(h.est1RM)))
+          .filter((h) => !h.isWorkoutCompletion && !h.isBanded && !isBandedExercise(h.exerciseId) && h.exerciseId === exerciseId && h.est1RM !== null && Number.isFinite(Number(h.est1RM)) && Number(h.est1RM) > 0)
           .sort((a, b) => new Date(a.date) - new Date(b.date));
 
         const dailyMap = new Map();
@@ -3345,8 +3381,21 @@
           const itemsInGroup = groups[groupKey];
           const rowsHtml = itemsInGroup.map(({ entry, historyIdx }) => {
             const meta = getExerciseMeta(entry.exerciseId);
+            const banded = Boolean(entry.isBanded) || isBandedExercise(entry.exerciseId);
             const timeLabel = new Date(entry.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const isSelected = selectedLiftLogIdx === historyIdx;
+            const detailText = banded
+              ? `${timeLabel} • ${normalizeBandLevel(entry.band || entry.weight)} band × ${entry.reps} reps`
+              : `${timeLabel} • ${entry.weight} ${appState.unit} × ${entry.reps} reps`;
+            const rightMetricHtml = banded
+              ? `<div class="text-right">
+                   <span class="text-[10px] text-zinc-400 block">Band</span>
+                   <span class="text-xs font-bold text-zinc-300">${normalizeBandLevel(entry.band || entry.weight)}</span>
+                 </div>`
+              : `<div class="text-right">
+                   <span class="text-[10px] text-zinc-400 block">Est. 1RM</span>
+                   <span class="text-sm font-extrabold lift-font-mono-num text-emerald-400">${entry.est1RM} ${appState.unit}</span>
+                 </div>`;
             return `
               <div
                 data-lift-select-log="${historyIdx}"
@@ -3356,13 +3405,10 @@
               >
                 <div class="min-w-0">
                   <span class="text-sm font-bold text-zinc-100 block truncate">${meta.name}</span>
-                  <span class="text-[11px] text-zinc-400">${timeLabel} • ${entry.weight} ${appState.unit} × ${entry.reps} reps</span>
+                  <span class="text-[11px] text-zinc-400">${detailText}</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
-                  <div class="text-right">
-                    <span class="text-[10px] text-zinc-400 block">Est. 1RM</span>
-                    <span class="text-sm font-extrabold lift-font-mono-num text-emerald-400">${entry.est1RM} ${appState.unit}</span>
-                  </div>
+                  ${rightMetricHtml}
                   ${isSelected ? `
                     <button
                       type="button"
@@ -3421,14 +3467,15 @@
         showToast(meta ? `Deleted ${meta.name} log` : 'Deleted session log');
       }
 
-      function renderAnalyticsView() {
+      function renderAnalyticsView(preselectExerciseId = null) {
         const select = document.getElementById('lift-chart-exercise-select');
 
         const allOptions = [...EXERCISE_LIBRARY]
+          .filter((e) => !isBandedExercise(e.id))
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
           .map((e) => e.id);
 
-        const currentVal = select.value;
+        const currentVal = preselectExerciseId || select.value;
         select.innerHTML = allOptions.map((id) => {
           const meta = getExerciseMeta(id);
           return `<option value="${id}">${meta.name}</option>`;
@@ -3444,7 +3491,7 @@
         renderHistoryLogList();
       }
 
-      function switchSubView(viewName) {
+      function switchSubView(viewName, preselectExerciseId = null) {
         const workoutView = document.getElementById('lift-view-workout');
         const analyticsView = document.getElementById('lift-view-analytics');
         const navWorkout = document.getElementById('lift-nav-workout');
@@ -3465,7 +3512,7 @@
           navAnalytics.classList.remove('text-zinc-400');
           navWorkout.classList.remove('lift-tab-active');
           navWorkout.classList.add('text-zinc-400');
-          renderAnalyticsView();
+          renderAnalyticsView(preselectExerciseId);
         }
       }
 
@@ -3580,12 +3627,14 @@
         const modal = document.getElementById('lift-settings-modal');
         const scrollBox = document.getElementById('lift-settings-modal-scroll');
         modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
         if (scrollBox) scrollBox.scrollTop = 0;
       }
 
       function closeSettingsModal() {
         resetLiftConfirmButtonState();
         document.getElementById('lift-settings-modal').classList.add('hidden');
+        document.body.style.overflow = '';
       }
 
       function resetLiftOnly() {
@@ -3676,10 +3725,11 @@
         if (appState.unit === 'lbs') return;
         const factor = 2.20462;
         appState.workouts.forEach((w) => w.exercises.forEach((ex) => {
+          if (isBandedExercise(ex.exerciseId)) return;
           ex.weight = Math.round((ex.weight * factor) / 5) * 5;
         }));
         appState.history.forEach((h) => {
-          if (h.isWorkoutCompletion) return;
+          if (h.isWorkoutCompletion || h.isBanded || isBandedExercise(h.exerciseId)) return;
           h.weight = Math.round((h.weight * factor) / 5) * 5;
           h.est1RM = Math.round(h.est1RM * factor);
         });
@@ -3698,10 +3748,11 @@
         if (appState.unit === 'kg') return;
         const factor = 0.453592;
         appState.workouts.forEach((w) => w.exercises.forEach((ex) => {
+          if (isBandedExercise(ex.exerciseId)) return;
           ex.weight = Math.round((ex.weight * factor) / 5) * 5;
         }));
         appState.history.forEach((h) => {
-          if (h.isWorkoutCompletion) return;
+          if (h.isWorkoutCompletion || h.isBanded || isBandedExercise(h.exerciseId)) return;
           h.weight = Math.round((h.weight * factor) / 5) * 5;
           h.est1RM = Math.round(h.est1RM * factor);
         });
@@ -3747,10 +3798,12 @@
         const exerciseId = btn.dataset.liftAddEx;
         const workout = getActiveWorkout();
         if (!workout) return;
+        const banded = isBandedExercise(exerciseId);
         const past = [...appState.history].reverse().find((h) => h.exerciseId === exerciseId);
         workout.exercises.push({
           exerciseId,
-          weight: past ? past.weight : (appState.unit === 'lbs' ? 95 : 40),
+          band: banded ? normalizeBandLevel(past ? (past.band || past.weight) : 'Medium') : undefined,
+          weight: banded ? normalizeBandLevel(past ? (past.band || past.weight) : 'Medium') : (past ? past.weight : (appState.unit === 'lbs' ? 95 : 40)),
           reps: past ? past.reps : 8
         });
         saveState();
@@ -3801,10 +3854,17 @@
           saveState();
           renderWorkoutView();
           showToast(`Removed ${getExerciseMeta(removed.exerciseId).name}`);
+        } else if (action === 'view-trend') {
+          const targetExId = actionBtn.dataset.exerciseId;
+          if (!targetExId || isBandedExercise(targetExId)) return;
+          switchSubView('analytics', targetExId);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (action === 'log-set') {
           const item = workout.exercises[idx];
-          const est1RM = calculate1RM(item.weight, item.reps);
-          if (est1RM <= 0) {
+          const banded = isBandedExercise(item.exerciseId);
+          const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
+          const est1RM = banded ? null : calculate1RM(item.weight, item.reps, item.exerciseId);
+          if (!banded && est1RM <= 0) {
             showToast('Select weight and reps first');
             return;
           }
@@ -3816,7 +3876,9 @@
             workoutName: workout.name.split('(')[0].trim(),
             exerciseId: item.exerciseId,
             exerciseIdx: idx,
-            weight: item.weight,
+            isBanded: banded,
+            band: bandLevel,
+            weight: banded ? bandLevel : item.weight,
             reps: item.reps,
             est1RM
           });
@@ -3834,7 +3896,11 @@
             pulsingLogSetTimer = null;
             renderWorkoutView();
           }, 280);
-          showToast(`Logged ${getExerciseMeta(item.exerciseId).name}: ${est1RM} ${appState.unit} Est. 1RM`);
+          showToast(
+            banded
+              ? `Logged ${getExerciseMeta(item.exerciseId).name}: ${bandLevel} band × ${item.reps} reps`
+              : `Logged ${getExerciseMeta(item.exerciseId).name}: ${est1RM} ${appState.unit} Est. 1RM`
+          );
         }
 
         const wheelItem = event.target.closest('.lift-wheel-item');
@@ -3850,16 +3916,7 @@
         }
       });
 
-      document.getElementById('lift-start-workout-btn').addEventListener('click', () => {
-        const workout = getActiveWorkout();
-        if (!workout) return;
-        if (appState.activeWorkoutId === workout.id) return;
-        appState.activeWorkoutId = workout.id;
-        viewedWorkoutId = workout.id;
-        saveState();
-        renderWorkoutView();
-        showToast(`Started "${workout.name}"`);
-      });
+
 
       document.getElementById('lift-copy-backup-btn').addEventListener('click', () => {
         const textarea = document.getElementById('lift-export-textarea');
@@ -3932,15 +3989,21 @@
 
         const selectedIdx = Math.max(0, Math.min(items.length - 1, Math.round(vp.scrollTop / LIFT_WHEEL_ROW_HEIGHT)));
         const selectedEl = items[selectedIdx];
-        const newVal = parseFloat(selectedEl.dataset.wheelVal);
+        const field = vp.dataset.liftWheel;
+        const isBand = field === 'band';
+        const newVal = isBand ? selectedEl.dataset.wheelVal : parseFloat(selectedEl.dataset.wheelVal);
 
         items.forEach((el, i) => el.classList.toggle('is-selected', i === selectedIdx));
 
         const workout = getActiveWorkout();
         const exIdx = parseInt(vp.dataset.idx, 10);
-        const field = vp.dataset.liftWheel;
-        if (workout && workout.exercises[exIdx] && Number.isFinite(newVal)) {
-          workout.exercises[exIdx][field] = newVal;
+        if (workout && workout.exercises[exIdx] && (isBand ? Boolean(newVal) : Number.isFinite(newVal))) {
+          if (isBand) {
+            workout.exercises[exIdx].band = newVal;
+            workout.exercises[exIdx].weight = newVal;
+          } else {
+            workout.exercises[exIdx][field] = newVal;
+          }
           vp.dataset.currentVal = String(newVal);
 
           const existingTimer = wheelSaveTimers.get(vp);
@@ -3960,15 +4023,19 @@
         let loggedCount = 0;
 
         workout.exercises.forEach((item, idx) => {
-          const est1RM = calculate1RM(item.weight, item.reps);
-          if (est1RM > 0 && (completedCounts[idx] || 0) === 0) {
+          const banded = isBandedExercise(item.exerciseId);
+          const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
+          const est1RM = banded ? null : calculate1RM(item.weight, item.reps, item.exerciseId);
+          if ((banded || est1RM > 0) && (completedCounts[idx] || 0) === 0) {
             appState.history.push({
               date: timestamp,
               workoutId: workout.id,
               workoutName: workout.name.split('(')[0].trim(),
               exerciseId: item.exerciseId,
               exerciseIdx: idx,
-              weight: item.weight,
+              isBanded: banded,
+              band: bandLevel,
+              weight: banded ? bandLevel : item.weight,
               reps: item.reps,
               est1RM
             });
@@ -5918,6 +5985,7 @@
         const modalScrollBox = document.getElementById('pq-backupModalScrollBox');
         backupModal.classList.remove('hidden');
         backupModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
         if (modalScrollBox) modalScrollBox.scrollTop = 0;
       }
 
@@ -5925,6 +5993,7 @@
         resetConfirmButtonState();
         backupModal.classList.add('hidden');
         backupModal.classList.remove('flex');
+        document.body.style.overflow = '';
       }
 
       document.getElementById('pq-openBackupBtn').addEventListener('click', openBackupModal);
