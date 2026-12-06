@@ -2952,7 +2952,6 @@
         const pillsContainer = document.getElementById('lift-routine-pills-container');
         if (!pillsContainer) return;
         const scheduledNext = getNextWorkoutInRotation(appState.lastCompletedWorkoutId);
-        const currentActiveId = appState.activeWorkoutId;
         const targetWorkoutId = scheduledNext ? scheduledNext.id : appState.activeWorkoutId;
         if (!targetWorkoutId) return;
 
@@ -2998,6 +2997,7 @@
         if (titleEl) titleEl.textContent = activeWorkout.name;
 
         const scheduledNext = getNextWorkoutInRotation(appState.lastCompletedWorkoutId);
+        const currentActiveId = appState.activeWorkoutId;
         const isUpNext = scheduledNext && scheduledNext.id === activeWorkout.id;
         const statusEl = document.getElementById('lift-rotation-status-text');
         if (statusEl) {
