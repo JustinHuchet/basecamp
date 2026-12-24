@@ -2646,7 +2646,23 @@
         }
       }
 
-      const BAND_OPTIONS = ['Light', 'Medium', 'Heavy', 'X Heavy'];
+      const BAND_OPTIONS = [
+        'L (25 lbs)',
+        'M (40 lbs)',
+        'H (60 lbs)',
+        'L-M (65 lbs)',
+        'xH (85 lbs)',
+        'L-H (85 lbs)',
+        'M-H (100 lbs)',
+        'L-xH (110 lbs)',
+        'M-xH (125 lbs)',
+        'L-M-H (125 lbs)',
+        'H-xH (145 lbs)',
+        'L-M-xH (150 lbs)',
+        'L-H-xH (170 lbs)',
+        'M-H-xH (185 lbs)',
+        'L-M-H-xH (210 lbs)'
+      ];
 
       function isBandedExercise(exerciseId) {
         const meta = EXERCISE_LIBRARY.find((e) => e.id === exerciseId);
@@ -2656,14 +2672,27 @@
 
       function normalizeBandLevel(val) {
         if (typeof val === 'string' && BAND_OPTIONS.includes(val)) return val;
+        if (val === 'Light') return 'L (25 lbs)';
+        if (val === 'Medium') return 'M (40 lbs)';
+        if (val === 'Heavy') return 'H (60 lbs)';
+        if (val === 'X Heavy') return 'xH (85 lbs)';
         const num = Number(val);
         if (Number.isFinite(num)) {
-          if (num <= 25) return 'Light';
-          if (num <= 35) return 'Medium';
-          if (num <= 45) return 'Heavy';
-          return 'X Heavy';
+          if (num <= 25) return 'L (25 lbs)';
+          if (num <= 40) return 'M (40 lbs)';
+          if (num <= 60) return 'H (60 lbs)';
+          if (num <= 65) return 'L-M (65 lbs)';
+          if (num <= 85) return 'xH (85 lbs)';
+          if (num <= 100) return 'M-H (100 lbs)';
+          if (num <= 110) return 'L-xH (110 lbs)';
+          if (num <= 125) return 'M-xH (125 lbs)';
+          if (num <= 145) return 'H-xH (145 lbs)';
+          if (num <= 150) return 'L-M-xH (150 lbs)';
+          if (num <= 170) return 'L-H-xH (170 lbs)';
+          if (num <= 185) return 'M-H-xH (185 lbs)';
+          return 'L-M-H-xH (210 lbs)';
         }
-        return 'Medium';
+        return 'M (40 lbs)';
       }
 
       function calculate1RM(weight, reps, exerciseId = null) {
