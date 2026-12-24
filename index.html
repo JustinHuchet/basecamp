@@ -871,28 +871,50 @@
             </div>
           </div>
 
-          <div class="space-y-4 pt-2 border-t border-zinc-800">
+          <div class="space-y-5 pt-2 border-t border-zinc-800">
             <div>
-              <h4 class="text-sm font-bold text-white">Backup &amp; Restore</h4>
+              <h4 class="text-sm font-bold text-white">Import &amp; Export</h4>
               <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
-                Your routines, logged sets, 1RM history, and unit preferences are saved automatically in your browser's local storage.
+                Routines/exercises and logged exercise data are completely separate workflows—importing or exporting one will not affect the other.
               </p>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-zinc-300">Export Backup JSON</label>
-                <button type="button" id="lift-copy-backup-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer">Copy to Clipboard</button>
+            <!-- 1. Routines & Exercises -->
+            <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Routines &amp; Exercises</h5>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">Splits, exercise order, prescriptions, supersets, and rotation state.</p>
+                </div>
+                <button type="button" id="lift-copy-routines-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer shrink-0">Copy JSON</button>
               </div>
-              <textarea id="lift-export-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
+              <textarea id="lift-export-routines-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
+              <div class="space-y-2">
+                <label for="lift-import-routines-textarea" class="block text-xs font-semibold text-zinc-300">Import Routines &amp; Exercises JSON</label>
+                <textarea id="lift-import-routines-textarea" rows="3" placeholder="Paste exported routines/exercises JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
+                <button type="button" id="lift-import-routines-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
+                  Import Routines &amp; Exercises
+                </button>
+              </div>
             </div>
 
-            <div class="space-y-2">
-              <label class="text-xs font-semibold text-zinc-300">Restore from Backup JSON</label>
-              <textarea id="lift-import-textarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
-              <button type="button" id="lift-import-backup-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
-                Restore Backup Data
-              </button>
+            <!-- 2. Logged Exercise Data -->
+            <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-teal-400">2. Logged Exercise Data</h5>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">Completed sets, weights/bands, reps, 1RM history, and session logs.</p>
+                </div>
+                <button type="button" id="lift-copy-logs-btn" class="text-xs font-semibold text-teal-400 hover:text-teal-300 cursor-pointer shrink-0">Copy JSON</button>
+              </div>
+              <textarea id="lift-export-logs-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
+              <div class="space-y-2">
+                <label for="lift-import-logs-textarea" class="block text-xs font-semibold text-zinc-300">Import Logged Exercise Data JSON</label>
+                <textarea id="lift-import-logs-textarea" rows="3" placeholder="Paste exported logged exercise data JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-teal-500"></textarea>
+                <button type="button" id="lift-import-logs-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
+                  Import Logged Exercise Data
+                </button>
+              </div>
             </div>
           </div>
 
@@ -3767,10 +3789,64 @@
         }
       }
 
+      function buildRoutinesExportPayload() {
+        return {
+          schema: 'apex_lift_routines_v1',
+          unit: appState.unit || 'lbs',
+          activeWorkoutId: appState.activeWorkoutId || null,
+          lastCompletedWorkoutId: appState.lastCompletedWorkoutId || null,
+          lastCompletedAt: appState.lastCompletedAt || null,
+          workouts: Array.isArray(appState.workouts) ? appState.workouts : []
+        };
+      }
+
+      function buildLogsExportPayload() {
+        return {
+          schema: 'apex_lift_logs_v1',
+          unit: appState.unit || 'lbs',
+          history: Array.isArray(appState.history) ? appState.history : []
+        };
+      }
+
+      function syncExportTextareas() {
+        const routinesArea = document.getElementById('lift-export-routines-textarea');
+        const logsArea = document.getElementById('lift-export-logs-textarea');
+        if (routinesArea) {
+          routinesArea.value = JSON.stringify(buildRoutinesExportPayload(), null, 2);
+        }
+        if (logsArea) {
+          logsArea.value = JSON.stringify(buildLogsExportPayload(), null, 2);
+        }
+      }
+
+      function copyTextareaValue(textareaId, fallbackObj, successMessage) {
+        const textarea = document.getElementById(textareaId);
+        if (!textarea) return;
+        if (!textarea.value.trim()) {
+          textarea.value = JSON.stringify(fallbackObj, null, 2);
+        }
+        const textToCopy = textarea.value;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast(successMessage);
+          }).catch(() => {
+            textarea.select();
+            textarea.setSelectionRange(0, textToCopy.length);
+            document.execCommand('copy');
+            showToast(successMessage);
+          });
+        } else {
+          textarea.select();
+          textarea.setSelectionRange(0, textToCopy.length);
+          document.execCommand('copy');
+          showToast(successMessage);
+        }
+      }
+
       function openSettingsModal() {
         resetLiftConfirmButtonState();
         syncUnitButtons();
-        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
+        syncExportTextareas();
         const modal = document.getElementById('lift-settings-modal');
         const scrollBox = document.getElementById('lift-settings-modal-scroll');
         modal.classList.remove('hidden');
@@ -3793,8 +3869,7 @@
         appState = getDefaultState();
         saveState();
         syncUnitButtons();
-        const exportArea = document.getElementById('lift-export-textarea');
-        if (exportArea) exportArea.value = JSON.stringify(appState, null, 2);
+        syncExportTextareas();
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
@@ -3893,7 +3968,7 @@
         appState.unit = 'lbs';
         saveState();
         syncUnitButtons();
-        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
+        syncExportTextareas();
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
@@ -3916,7 +3991,7 @@
         appState.unit = 'kg';
         saveState();
         syncUnitButtons();
-        document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
+        syncExportTextareas();
         renderWorkoutView();
         if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
           renderAnalyticsView();
@@ -4075,61 +4150,118 @@
 
 
 
-      document.getElementById('lift-copy-backup-btn').addEventListener('click', () => {
-        const textarea = document.getElementById('lift-export-textarea');
-        if (!textarea) return;
-        if (!textarea.value) {
-          textarea.value = JSON.stringify(appState, null, 2);
-        }
-        const textToCopy = textarea.value;
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(textToCopy).then(() => {
-            showToast('Backup JSON copied to clipboard');
-          }).catch(() => {
-            textarea.select();
-            textarea.setSelectionRange(0, textToCopy.length);
-            document.execCommand('copy');
-            showToast('Backup JSON copied to clipboard');
-          });
-        } else {
-          textarea.select();
-          textarea.setSelectionRange(0, textToCopy.length);
-          document.execCommand('copy');
-          showToast('Backup JSON copied to clipboard');
-        }
+      document.getElementById('lift-copy-routines-btn').addEventListener('click', () => {
+        copyTextareaValue(
+          'lift-export-routines-textarea',
+          buildRoutinesExportPayload(),
+          'Routines & exercises JSON copied'
+        );
       });
 
-      document.getElementById('lift-import-backup-btn').addEventListener('click', () => {
-        const importArea = document.getElementById('lift-import-textarea');
+      document.getElementById('lift-copy-logs-btn').addEventListener('click', () => {
+        copyTextareaValue(
+          'lift-export-logs-textarea',
+          buildLogsExportPayload(),
+          'Logged exercise data JSON copied'
+        );
+      });
+
+      document.getElementById('lift-import-routines-btn').addEventListener('click', () => {
+        const importArea = document.getElementById('lift-import-routines-textarea');
         if (!importArea) return;
         const raw = importArea.value.trim();
         if (!raw) {
-          showToast('Paste previously exported JSON first');
+          showToast('Paste routines & exercises JSON first');
           return;
         }
         try {
           const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.workouts) || !Array.isArray(parsed.history)) {
-            throw new Error('Invalid backup structure');
+          const importedWorkouts = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.workouts) ? parsed.workouts : null);
+          if (!importedWorkouts) {
+            throw new Error('Invalid routines structure');
           }
-          appState = parsed;
-          ensureHistoryEntryIds();
-          const derivedId = computeDerivedActiveWorkoutId(appState);
-          if (derivedId) {
-            appState.activeWorkoutId = derivedId;
-            viewedWorkoutId = derivedId;
+
+          // Preserve logged exercise data (history) and unit untouched
+          const preservedHistory = Array.isArray(appState.history) ? appState.history : [];
+          const preservedUnit = appState.unit || 'lbs';
+
+          appState.workouts = importedWorkouts;
+          if (!Array.isArray(parsed) && parsed.activeWorkoutId && importedWorkouts.some((w) => w && w.id === parsed.activeWorkoutId)) {
+            appState.activeWorkoutId = parsed.activeWorkoutId;
+          } else if (importedWorkouts.length > 0) {
+            appState.activeWorkoutId = importedWorkouts[0].id;
+          } else {
+            appState.activeWorkoutId = null;
           }
+          if (!Array.isArray(parsed) && 'lastCompletedWorkoutId' in parsed) {
+            appState.lastCompletedWorkoutId = parsed.lastCompletedWorkoutId;
+          }
+          if (!Array.isArray(parsed) && 'lastCompletedAt' in parsed) {
+            appState.lastCompletedAt = parsed.lastCompletedAt;
+          }
+
+          appState.history = preservedHistory;
+          appState.unit = preservedUnit;
+          viewedWorkoutId = appState.activeWorkoutId;
+
           saveState();
           syncUnitButtons();
-          document.getElementById('lift-export-textarea').value = JSON.stringify(appState, null, 2);
+          syncExportTextareas();
+          importArea.value = '';
+          renderWorkoutView();
+          showToast('Routines & exercises imported (logged data untouched)');
+        } catch (_err) {
+          showToast('Invalid routines JSON. Import failed.');
+        }
+      });
+
+      document.getElementById('lift-import-logs-btn').addEventListener('click', () => {
+        const importArea = document.getElementById('lift-import-logs-textarea');
+        if (!importArea) return;
+        const raw = importArea.value.trim();
+        if (!raw) {
+          showToast('Paste logged exercise data JSON first');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const importedHistory = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.history) ? parsed.history : null);
+          if (!importedHistory) {
+            throw new Error('Invalid logs structure');
+          }
+
+          // Preserve routines, exercises, and rotation state untouched
+          const preservedWorkouts = Array.isArray(appState.workouts) ? appState.workouts : [];
+          const preservedActiveWorkoutId = appState.activeWorkoutId;
+          const preservedLastCompletedWorkoutId = appState.lastCompletedWorkoutId;
+          const preservedLastCompletedAt = appState.lastCompletedAt;
+          const preservedUnit = appState.unit || 'lbs';
+
+          appState.history = importedHistory;
+          ensureHistoryEntryIds();
+
+          appState.workouts = preservedWorkouts;
+          appState.activeWorkoutId = preservedActiveWorkoutId;
+          appState.lastCompletedWorkoutId = preservedLastCompletedWorkoutId;
+          appState.lastCompletedAt = preservedLastCompletedAt;
+          appState.unit = preservedUnit;
+          viewedWorkoutId = appState.activeWorkoutId || viewedWorkoutId;
+
+          saveState();
+          syncUnitButtons();
+          syncExportTextareas();
           importArea.value = '';
           renderWorkoutView();
           if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
             renderAnalyticsView();
           }
-          showToast('Backup restored successfully');
+          showToast('Logged exercise data imported (routines untouched)');
         } catch (_err) {
-          showToast('Invalid JSON format. Restore failed.');
+          showToast('Invalid logs JSON. Import failed.');
         }
       });
 
