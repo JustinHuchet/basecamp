@@ -75,7 +75,7 @@
     .lift-app-wrap:not(.bc-hidden),
     .pq-app-wrap:not(.bc-hidden),
     #bc-view-splash:not(.bc-hidden) {
-      animation: bcViewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: bcViewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .bc-hidden {
@@ -139,6 +139,27 @@
 
     .lift-font-mono-num {
       font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Cover the column's side edges outside the header's rounded corners */
+    .lift-subsection-sticky-header::before,
+    .lift-subsection-sticky-header::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .lift-subsection-sticky-header::before {
+      left: -2px;
+      background: radial-gradient(circle at 100% 100%, transparent 16px, #09090b 16.5px);
+    }
+
+    .lift-subsection-sticky-header::after {
+      right: -2px;
+      background: radial-gradient(circle at 0 100%, transparent 16px, #09090b 16.5px);
     }
 
     .lift-app-wrap ::-webkit-scrollbar {
@@ -326,6 +347,27 @@
       }
     }
 
+    /* Cover the column's side edges outside the header's rounded corners */
+    .pq-subsection-sticky-header::before,
+    .pq-subsection-sticky-header::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .pq-subsection-sticky-header::before {
+      left: -2px;
+      background: radial-gradient(circle at 100% 100%, transparent 16px, #070a13 16.5px);
+    }
+
+    .pq-subsection-sticky-header::after {
+      right: -2px;
+      background: radial-gradient(circle at 0 100%, transparent 16px, #070a13 16.5px);
+    }
+
     .pq-app-wrap ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -354,70 +396,78 @@
       animation: pqFloatUpFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes pqHabitHighlightFadePos {
-      0% {
-        background-color: rgba(6, 78, 59, 0.45);
-        border-color: rgba(16, 185, 129, 0.65);
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.5);
-        opacity: 1;
-      }
-      25% {
-        background-color: rgba(6, 78, 59, 0.45);
-        border-color: rgba(16, 185, 129, 0.65);
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.5);
-        opacity: 1;
-      }
-      100% {
-        background-color: rgba(6, 78, 59, 0.15);
-        border-color: rgba(16, 185, 129, 0.2);
-        box-shadow: none;
-        opacity: 0;
-      }
+    @keyframes pqHabitExitPos {
+      0% { opacity: 1; transform: scale(0.97); max-height: 63px; }
+      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(6, 78, 59, 0.45); box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(6, 78, 59, 0.15); }
     }
 
-    @keyframes pqHabitHighlightFadeTodo {
-      0% {
-        background-color: rgba(136, 19, 55, 0.45);
-        border-color: rgba(244, 63, 94, 0.65);
-        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.5);
-        opacity: 1;
-      }
-      25% {
-        background-color: rgba(136, 19, 55, 0.45);
-        border-color: rgba(244, 63, 94, 0.65);
-        box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.5);
-        opacity: 1;
-      }
-      100% {
-        background-color: rgba(136, 19, 55, 0.15);
-        border-color: rgba(244, 63, 94, 0.2);
-        box-shadow: none;
-        opacity: 0;
-      }
+    @keyframes pqHabitExitTodo {
+      0% { opacity: 1; transform: scale(0.97); max-height: 63px; }
+      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(136, 19, 55, 0.45); box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.55); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(136, 19, 55, 0.15); }
     }
 
-    .pq-habit-exit-pos {
-      animation: pqHabitHighlightFadePos 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .pq-habit-exit-pos,
+    .pq-habit-exit-todo {
+      overflow: hidden;
       pointer-events: none;
+      animation: pqHabitExitPos 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .pq-habit-exit-todo {
-      animation: pqHabitHighlightFadeTodo 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-name: pqHabitExitTodo;
+    }
+
+    /* Linked groups press, flash and collapse as a single block */
+    @keyframes pqGroupExit {
+      0% { opacity: 1; transform: scale(0.97); max-height: var(--pq-group-height); }
+      40% { opacity: 1; transform: scale(1); max-height: var(--pq-group-height); background-color: rgba(6, 78, 59, 0.45); border-color: rgba(16, 185, 129, 0.65); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; margin-top: 0; border-width: 0; background-color: rgba(6, 78, 59, 0.15); }
+    }
+
+    .pq-app-wrap [data-pq-habit-group] {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pq-app-wrap [data-pq-habit-group]:has([data-pq-trigger-habit]:active) {
+      transform: scale(0.97);
+    }
+
+    .pq-app-wrap [data-pq-habit-group] [data-pq-trigger-habit]:active {
+      transform: none;
+    }
+
+    .pq-group-exit {
+      overflow: hidden !important;
       pointer-events: none;
+      animation: pqGroupExit 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Press-in, matching the Basecamp launcher cards */
+    .pq-app-wrap [data-pq-trigger-habit] {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pq-app-wrap [data-pq-trigger-habit]:active {
+      transform: scale(0.97);
     }
 
     @keyframes pqHabitPulsePos {
       0% {
+        transform: scale(0.97);
         background-color: rgba(6, 78, 59, 0.5);
         border-color: rgba(16, 185, 129, 0.75);
         box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55);
       }
       30% {
+        transform: scale(1);
         background-color: rgba(6, 78, 59, 0.45);
         border-color: rgba(16, 185, 129, 0.65);
         box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
       }
       100% {
+        transform: scale(1);
         background-color: rgb(2, 6, 23);
         border-color: rgba(99, 102, 241, 0.4);
         box-shadow: none;
@@ -425,7 +475,7 @@
     }
 
     .pq-habit-pulse-pos {
-      animation: pqHabitPulsePos 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pqHabitPulsePos 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes pqSlideInToast {
@@ -469,6 +519,11 @@
       animation: pqConfettiBurst var(--pq-dur, 800ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
+  <script>
+    // Always start at the top after a refresh instead of restoring the old position.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.addEventListener('load', () => window.scrollTo(0, 0));
+  </script>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- ==================== SECTION 0: BASECAMP SPLASH HUB (#/) ==================== -->
@@ -516,8 +571,8 @@
                   <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
                 </div>
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Logged 1RM Sets</span>
-                  <span id="bc-summary-lift-logs" class="text-xs font-bold font-mono text-white mt-0.5 block">0</span>
+                  <span class="text-[11px] text-zinc-400 block">Consecutive Rest Days</span>
+                  <span id="bc-summary-lift-rest" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
                 </div>
               </div>
             </div>
@@ -543,7 +598,7 @@
                   <span id="bc-summary-pq-balance" class="text-xs font-bold font-mono text-slate-400 mt-0.5 block">0 PTS</span>
                 </div>
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Remaining Today</span>
+                  <span id="bc-summary-pq-remaining-label" class="text-[11px] text-zinc-400 block truncate">Remaining Today</span>
                   <span id="bc-summary-pq-remaining" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
                 </div>
               </div>
@@ -770,6 +825,16 @@
               </div>
             </div>
 
+            <div id="lift-merge-panel" class="hidden mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5">
+              <p id="lift-merge-note" class="text-xs text-amber-200"></p>
+              <button id="lift-merge-open-btn" type="button" class="mt-2.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition cursor-pointer">Merge logs into another exercise</button>
+              <div id="lift-merge-form" class="hidden mt-2.5 flex flex-col sm:flex-row gap-2">
+                <select id="lift-merge-target" aria-label="Exercise to move the logs into" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500"></select>
+                <button id="lift-merge-confirm-btn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-zinc-950 text-xs font-bold cursor-pointer"></button>
+                <button id="lift-merge-cancel-btn" type="button" class="px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white cursor-pointer">Cancel</button>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
               <div class="bg-zinc-950/80 border border-zinc-800/90 rounded-xl p-3.5">
                 <span class="text-xs text-zinc-400 block">Current Est. 1RM</span>
@@ -842,6 +907,19 @@
           </div>
 
           <div id="lift-search-results-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- MODAL: WORKOUT SCORE -->
+      <div id="lift-score-modal" role="dialog" aria-modal="true" aria-labelledby="lift-score-verdict" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl text-center space-y-4">
+          <div>
+            <p class="text-6xl font-extrabold text-emerald-400 lift-font-mono-num"><span id="lift-score-value"></span><span class="text-lg text-zinc-500"> / 100</span></p>
+            <h3 id="lift-score-verdict" class="text-lg font-bold text-white mt-2"></h3>
+            <p id="lift-score-subtitle" class="text-xs text-zinc-400 mt-1"></p>
+          </div>
+          <ul id="lift-score-rows" class="space-y-2 text-left text-xs"></ul>
+          <button id="lift-score-close-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-bold cursor-pointer">Done</button>
         </div>
       </div>
 
@@ -1066,7 +1144,7 @@
                     </button>
                   </div>
 
-                  <div class="flex sm:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
+                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
                     <button id="pq-tabPosBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition">
                       Positive Habits
                     </button>
@@ -1144,7 +1222,7 @@
                     </button>
                   </div>
 
-                  <div class="flex sm:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
+                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
                     <button id="pq-tabPosBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
                       Positive Habits
                     </button>
@@ -1485,9 +1563,10 @@
         liftView: document.getElementById('lift-app-container'),
         pqView: document.getElementById('pq-app-container'),
         summaryLiftRoutine: document.getElementById('bc-summary-lift-routine'),
-        summaryLiftLogs: document.getElementById('bc-summary-lift-logs'),
+        summaryLiftRest: document.getElementById('bc-summary-lift-rest'),
         summaryPqBalance: document.getElementById('bc-summary-pq-balance'),
         summaryPqRemaining: document.getElementById('bc-summary-pq-remaining'),
+        summaryPqRemainingLabel: document.getElementById('bc-summary-pq-remaining-label'),
       };
 
       function getRoute() {
@@ -1547,16 +1626,32 @@
         return workouts.find((w) => w.id === liftState.activeWorkoutId) || completedNextWorkout || latestSetWorkout || workouts[0];
       }
 
+      // Calendar days (local time) since the latest logged set or completed workout.
+      function getRestDays(liftState) {
+        if (!liftState) return null;
+        const history = Array.isArray(liftState.history) ? liftState.history : [];
+        const times = history
+          .map((entry) => Date.parse(entry && entry.date))
+          .concat(Date.parse(liftState.lastCompletedAt))
+          .filter(Number.isFinite);
+        if (times.length === 0) return null;
+        const dayNumber = (ms) => {
+          const d = new Date(ms);
+          return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+        };
+        const latest = times.reduce((a, b) => Math.max(a, b));
+        return Math.max(0, dayNumber(Date.now()) - dayNumber(latest));
+      }
+
       function updateSplashSummaries() {
         const liftState = readJsonSafe(LIFT_STORAGE_KEY);
+        const restDays = getRestDays(liftState);
+        bcEls.summaryLiftRest.textContent = restDays === null ? '—' : `${restDays} ${restDays === 1 ? 'day' : 'days'}`;
         if (liftState && Array.isArray(liftState.workouts) && liftState.workouts.length > 0) {
           const activeWorkout = resolveSplashActiveWorkout(liftState);
           bcEls.summaryLiftRoutine.textContent = activeWorkout ? activeWorkout.name : '—';
-          const historyCount = Array.isArray(liftState.history) ? liftState.history.length : 0;
-          bcEls.summaryLiftLogs.textContent = String(historyCount);
         } else {
           bcEls.summaryLiftRoutine.textContent = '—';
-          bcEls.summaryLiftLogs.textContent = '0';
         }
 
         const pqState = readJsonSafe(PQ_STORAGE_KEY);
@@ -1600,9 +1695,20 @@
             }
           });
 
-          bcEls.summaryPqRemaining.textContent = `${openHabitsCount} habits · ${activeTodosCount} to-dos`;
+          const pinned = posHabits.find((h) => h.pinned && !h.groupId && Number(h.dailyLimit) > 1);
+          if (pinned) {
+            const done = logs.filter((l) => l && l.habitId === pinned.id && l.category === 'positive'
+              && Date.parse(l.timestamp) >= lastResetMs).length;
+            const limit = Number(pinned.dailyLimit);
+            bcEls.summaryPqRemainingLabel.textContent = [pinned.icon, pinned.title].filter(Boolean).join(' ');
+            bcEls.summaryPqRemaining.textContent = `${Math.max(0, limit - done)} / ${limit} remaining`;
+          } else {
+            bcEls.summaryPqRemainingLabel.textContent = 'Remaining Today';
+            bcEls.summaryPqRemaining.textContent = `${openHabitsCount} habits · ${activeTodosCount} to-dos`;
+          }
         } else {
           bcEls.summaryPqBalance.textContent = '0 PTS';
+          bcEls.summaryPqRemainingLabel.textContent = 'Remaining Today';
           bcEls.summaryPqRemaining.textContent = '11 habits · 4 to-dos';
         }
       }
@@ -1629,6 +1735,11 @@
             updateSplashSummaries();
           }
         }
+      });
+
+      // Refresh when returning to the tab, so the rest-day count rolls over.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getRoute() === 'splash') updateSplashSummaries();
       });
 
       if (!window.location.hash) {
@@ -2590,7 +2701,7 @@
         const subHeader = document.getElementById('lift-workoutStickyHeader');
         const wrap = document.getElementById('lift-app-container');
 
-        if (mainHeader && subHeader && wrap) {
+        if (mainHeader && subHeader && wrap && !wrap.getAnimations().length) {
           const headerRect = mainHeader.getBoundingClientRect();
           const subRect = subHeader.getBoundingClientRect();
           if (headerRect.height > 0 && subRect.top >= headerRect.bottom) {
@@ -2601,13 +2712,17 @@
         }
       }
 
+      // Measure again once the page's fade-in has finished.
+      document.getElementById('lift-app-container').addEventListener('animationend', (event) => {
+        if (event.target === event.currentTarget) updateLiftHeaderHeightOffset();
+      });
+
       function updateLiftHeaderHeightOffset() {
         if (!isRouteActive()) return;
         const mainHeader = document.getElementById('lift-mainHeader');
         const wrap = document.getElementById('lift-app-container');
         if (mainHeader && wrap) {
-          const rect = mainHeader.getBoundingClientRect();
-          const stickyHeight = Math.max(48, Math.round(rect.bottom > 0 ? rect.bottom : mainHeader.offsetHeight));
+          const stickyHeight = Math.max(48, mainHeader.offsetHeight);
           wrap.style.setProperty('--lift-header-height', stickyHeight + 'px');
         }
         captureLiftInitialGapIfNeeded();
@@ -2734,7 +2849,50 @@
         return Math.round((epley + brzycki) / 2);
       }
 
+      // User-edited cues override the library defaults, per exercise.
       function getExerciseMeta(exerciseId) {
+        const meta = getLibraryMeta(exerciseId);
+        const custom = appState.customCues && appState.customCues[exerciseId];
+        return Array.isArray(custom) ? { ...meta, cues: custom } : meta;
+      }
+
+      function escapeCue(text) {
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderCuesList(exerciseId, idx) {
+        const cues = getExerciseMeta(exerciseId).cues;
+        if (isLiftEditorMode) {
+          return `
+            ${cues.map((cue, cueIdx) => `
+              <li class="flex items-center gap-1.5">
+                <input type="text" value="${escapeCue(cue)}" data-idx="${idx}" data-cue-idx="${cueIdx}" data-lift-cue-input aria-label="Form cue ${cueIdx + 1}" placeholder="Type a cue" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" />
+                <button type="button" data-lift-action="remove-cue" data-idx="${idx}" data-cue-idx="${cueIdx}" title="Remove cue" aria-label="Remove cue" class="px-2 py-1 rounded-lg text-rose-400 hover:bg-rose-500/15 text-sm font-bold cursor-pointer shrink-0">×</button>
+              </li>
+            `).join('')}
+            <li><button type="button" data-lift-action="add-cue" data-idx="${idx}" class="mt-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer">+ Add cue</button></li>
+          `;
+        }
+        const filled = cues.filter((cue) => String(cue).trim());
+        if (filled.length === 0) return '<li class="text-zinc-500">No cues yet. Use Editor mode to add one.</li>';
+        return filled.map((cue) => `
+          <li class="flex items-start gap-1.5">
+            <span class="text-emerald-400 font-bold mt-0.5">•</span>
+            <span class="leading-snug">${escapeCue(cue)}</span>
+          </li>
+        `).join('');
+      }
+
+      // Copy the current cues into saved state so they can be changed.
+      function getEditableCues(exerciseId) {
+        if (!appState.customCues) appState.customCues = {};
+        if (!Array.isArray(appState.customCues[exerciseId])) {
+          appState.customCues[exerciseId] = [...getLibraryMeta(exerciseId).cues];
+        }
+        return appState.customCues[exerciseId];
+      }
+
+      function getLibraryMeta(exerciseId) {
         return EXERCISE_LIBRARY.find((e) => e.id === exerciseId) || {
           id: exerciseId,
           name: exerciseId,
@@ -2852,6 +3010,90 @@
         });
 
         return counts;
+      }
+
+      // Score out of 100: strength (60) and volume (15) against last time, plus planned sets done (25).
+      // Call before the completion marker and any auto-filled sets are added, then pass those in.
+      function computeWorkoutScore(workout, history, boundaryMs, autoFilled, completedCounts, nowMs) {
+        const SESSION_MS = 12 * 60 * 60 * 1000;
+        const short = workout.name.split('(')[0].trim();
+        const mine = history.filter((h) => h && !h.isWorkoutCompletion && Number.isFinite(Date.parse(h.date))
+          && (h.workoutId ? h.workoutId === workout.id : (h.workoutName === workout.name || h.workoutName === short)));
+        const start = Math.max(boundaryMs, nowMs - SESSION_MS);
+        const current = mine.filter((h) => Date.parse(h.date) > start).concat(autoFilled);
+        const earlier = mine.filter((h) => Date.parse(h.date) <= start);
+        const lastMs = earlier.reduce((max, h) => Math.max(max, Date.parse(h.date)), 0);
+        const previous = earlier.filter((h) => Date.parse(h.date) >= lastMs - SESSION_MS);
+
+        // Best estimated 1RM and total volume per weighted exercise.
+        const summarize = (entries) => entries.reduce((map, h) => {
+          const oneRm = Number(h.est1RM);
+          if (h.isBanded || !(oneRm > 0)) return map;
+          const row = map.get(h.exerciseId) || { best: 0, volume: 0 };
+          row.best = Math.max(row.best, oneRm);
+          row.volume += (Number(h.weight) || 0) * (Number(h.reps) || 0);
+          return map.set(h.exerciseId, row);
+        }, new Map());
+        const now = summarize(current);
+        const then = summarize(previous);
+        const shared = [...now.keys()].filter((id) => then.has(id));
+
+        const targets = workout.exercises.map((item) => getTargetSetsCount(item));
+        const planned = targets.reduce((a, b) => a + b, 0);
+        const done = targets.reduce((sum, t, i) => sum + Math.min(t, completedCounts[i] || 0), 0);
+        const completion = planned ? done / planned : 0;
+        const result = { done, planned, compared: shared.length, improved: 0, change: null, volumeRatio: null, parts: null };
+
+        if (shared.length === 0) {
+          result.score = Math.round(completion * 100);
+          return result;
+        }
+
+        const change = shared.reduce((sum, id) => sum + now.get(id).best / then.get(id).best - 1, 0) / shared.length;
+        const volumeNow = shared.reduce((sum, id) => sum + now.get(id).volume, 0);
+        const volumeThen = shared.reduce((sum, id) => sum + then.get(id).volume, 0);
+        const volumeRatio = volumeThen ? volumeNow / volumeThen : 1;
+
+        // Matching last time earns 48 of 60; +2.5% earns all 60; -10% earns none.
+        const strength = change >= 0
+          ? 48 + 12 * Math.min(1, change / 0.025)
+          : 48 * Math.max(0, 1 + change / 0.1);
+        const parts = {
+          strength: Math.round(strength),
+          volume: Math.round(15 * Math.min(1, volumeRatio)),
+          sets: Math.round(25 * completion)
+        };
+        result.parts = parts;
+        result.change = change;
+        result.volumeRatio = volumeRatio;
+        result.improved = shared.filter((id) => now.get(id).best > then.get(id).best).length;
+        result.score = parts.strength + parts.volume + parts.sets;
+        return result;
+      }
+
+      function showWorkoutScore(result, workoutName, nextName) {
+        const s = result.score;
+        const verdict = !result.parts ? 'Baseline set'
+          : s >= 90 ? 'Outstanding' : s >= 80 ? 'Strong session' : s >= 65 ? 'Solid work' : s >= 50 ? 'Tough day' : 'Light day';
+        const signed = (n) => `${n >= 0 ? '+' : ''}${(n * 100).toFixed(1)}%`;
+        const rows = result.parts
+          ? [
+              [`Strength: est. 1RM ${signed(result.change)}, ${result.improved} of ${result.compared} lifts up`, `${result.parts.strength}/60`],
+              [`Volume: ${signed(result.volumeRatio - 1)} vs last time`, `${result.parts.volume}/15`],
+              [`Sets logged: ${result.done} of ${result.planned}`, `${result.parts.sets}/25`]
+            ]
+          : [[`Sets logged: ${result.done} of ${result.planned}`, 'No earlier session to compare']];
+        document.getElementById('lift-score-value').textContent = String(s);
+        document.getElementById('lift-score-verdict').textContent = verdict;
+        document.getElementById('lift-score-subtitle').textContent = `${workoutName} complete. Next up: ${nextName}`;
+        document.getElementById('lift-score-rows').innerHTML = rows.map(([label, value]) => `
+          <li class="flex items-center justify-between gap-3 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
+            <span class="text-zinc-300">${label}</span>
+            <span class="font-bold text-white text-right">${value}</span>
+          </li>
+        `).join('');
+        document.getElementById('lift-score-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
       }
 
       const LIFT_WHEEL_ROW_HEIGHT = 32;
@@ -3027,17 +3269,11 @@
             <div class="flex items-start justify-between gap-2.5">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-bold lift-font-mono-num px-1.5 py-0.5 rounded-md ${
-                    isActiveExercise
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
-                  }">${String(idx + 1).padStart(2, '0')}</span>
                   <h3 class="text-sm sm:text-[15px] font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-white'} leading-snug truncate">${meta.name}</h3>
                   ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold tracking-wide">1RM PR</span>' : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px] font-semibold">${meta.muscle}</span>
                   <span class="px-2 py-0.5 rounded-md ${setsBadgeClass} border text-[10px] lift-font-mono-num font-bold inline-flex items-center gap-1.5">
                     <span>${completedSets}/${targetSets} sets</span>
                     <span class="inline-flex items-center gap-1">${setPipsHtml}</span>
@@ -3123,12 +3359,7 @@
                 <span class="text-[10px] font-mono text-zinc-400">${meta.equipment}</span>
               </div>
               <ul class="space-y-1 text-[11px] text-zinc-300">
-                ${meta.cues.map((cue) => `
-                  <li class="flex items-start gap-1.5">
-                    <span class="text-emerald-400 font-bold mt-0.5">•</span>
-                    <span class="leading-snug">${cue}</span>
-                  </li>
-                `).join('')}
+                ${renderCuesList(item.exerciseId, idx)}
               </ul>
             </div>
           </div>
@@ -3400,8 +3631,8 @@
           deltaEl.textContent = '--';
           container.innerHTML = `
             <div class="w-full h-full flex flex-col items-center justify-center text-center p-6">
-              <p class="text-sm font-semibold text-zinc-400">No logged sets for this lift yet.</p>
-              <p class="text-xs text-zinc-500 mt-1">Complete a workout or tap "Log Set" to plot your 1RM trend.</p>
+              <p class="text-sm font-semibold text-zinc-400">${isBandedExercise(exerciseId) ? 'Band exercises have no 1RM chart.' : 'No logged sets for this lift yet.'}</p>
+              <p class="text-xs text-zinc-500 mt-1">${isBandedExercise(exerciseId) ? 'Your sets are still saved.' : 'Complete a workout or tap "Log Set" to plot your 1RM trend.'}</p>
             </div>
           `;
           return;
@@ -3662,18 +3893,87 @@
         showToast(meta ? `Deleted ${meta.name} log` : 'Deleted session log');
       }
 
+      function getWorkoutExerciseIds() {
+        return new Set(appState.workouts.flatMap((w) => w.exercises.map((e) => e.exerciseId)));
+      }
+
+      function getLoggedSets(exerciseId) {
+        return appState.history.filter((h) => h && !h.isWorkoutCompletion && h.exerciseId === exerciseId);
+      }
+
+      function getOrphanedExerciseIds() {
+        const used = getWorkoutExerciseIds();
+        return new Set(appState.history
+          .filter((h) => h && !h.isWorkoutCompletion && h.exerciseId && !used.has(h.exerciseId))
+          .map((h) => h.exerciseId));
+      }
+
+      function compareExerciseNames(a, b) {
+        return getExerciseMeta(a).name.localeCompare(getExerciseMeta(b).name, undefined, { sensitivity: 'base' });
+      }
+
+      function syncMergeButton() {
+        const sourceId = document.getElementById('lift-chart-exercise-select').value;
+        const targetId = document.getElementById('lift-merge-target').value;
+        const btn = document.getElementById('lift-merge-confirm-btn');
+        const count = getLoggedSets(sourceId).length;
+        btn.disabled = !targetId;
+        btn.dataset.armed = '';
+        btn.textContent = `Move ${count} ${count === 1 ? 'set' : 'sets'}`;
+      }
+
+      function renderMergePanel() {
+        const sourceId = document.getElementById('lift-chart-exercise-select').value;
+        const panel = document.getElementById('lift-merge-panel');
+        const flagged = getOrphanedExerciseIds().has(sourceId);
+        panel.classList.toggle('hidden', !flagged);
+        document.getElementById('lift-merge-open-btn').classList.remove('hidden');
+        document.getElementById('lift-merge-form').classList.add('hidden');
+        if (!flagged) return;
+
+        const count = getLoggedSets(sourceId).length;
+        document.getElementById('lift-merge-note').textContent =
+          `🚩 ${getExerciseMeta(sourceId).name} isn't in any workout. It has ${count} logged ${count === 1 ? 'set' : 'sets'}.`;
+
+        // Band and weight logs can't be mixed, so only offer the matching kind.
+        const banded = isBandedExercise(sourceId);
+        const used = getWorkoutExerciseIds();
+        const targets = [...new Set([...used, ...EXERCISE_LIBRARY.map((e) => e.id)])]
+          .filter((id) => id !== sourceId && isBandedExercise(id) === banded)
+          .sort(compareExerciseNames);
+        const group = (label, ids) => ids.length
+          ? `<optgroup label="${label}">${ids.map((id) => `<option value="${escapeCue(id)}">${escapeCue(getExerciseMeta(id).name)}</option>`).join('')}</optgroup>`
+          : '';
+        document.getElementById('lift-merge-target').innerHTML = '<option value="">Choose an exercise…</option>'
+          + group('In your workouts', targets.filter((id) => used.has(id)))
+          + group('Other exercises', targets.filter((id) => !used.has(id)));
+        syncMergeButton();
+      }
+
+      function mergeExerciseLogs(sourceId, targetId) {
+        const entries = getLoggedSets(sourceId);
+        entries.forEach((entry) => { entry.exerciseId = targetId; });
+        selectedLiftLogIdx = null;
+        saveState();
+        syncExportTextareas();
+        renderAnalyticsView(targetId);
+        showToast(`Moved ${entries.length} ${entries.length === 1 ? 'set' : 'sets'} to ${getExerciseMeta(targetId).name}`);
+      }
+
       function renderAnalyticsView(preselectExerciseId = null) {
         const select = document.getElementById('lift-chart-exercise-select');
 
-        const allOptions = [...EXERCISE_LIBRARY]
-          .filter((e) => !isBandedExercise(e.id))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-          .map((e) => e.id);
+        // Library lifts, plus logged exercises that no workout uses any more.
+        const orphans = getOrphanedExerciseIds();
+        const allOptions = [...new Set([
+          ...EXERCISE_LIBRARY.filter((e) => !isBandedExercise(e.id)).map((e) => e.id),
+          ...orphans
+        ])].sort(compareExerciseNames);
 
         const currentVal = preselectExerciseId || select.value;
         select.innerHTML = allOptions.map((id) => {
-          const meta = getExerciseMeta(id);
-          return `<option value="${id}">${meta.name}</option>`;
+          const flag = orphans.has(id) ? ' 🚩' : '';
+          return `<option value="${escapeCue(id)}">${escapeCue(getExerciseMeta(id).name)}${flag}</option>`;
         }).join('');
 
         if (currentVal && allOptions.includes(currentVal)) {
@@ -3682,6 +3982,7 @@
           select.value = allOptions[0];
         }
 
+        renderMergePanel();
         renderTrendChart();
         renderHistoryLogList();
       }
@@ -3750,7 +4051,7 @@
                 <h4 class="text-sm font-bold text-white">${ex.name}</h4>
                 <span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 text-[10px] font-semibold">${ex.muscle}</span>
               </div>
-              <p class="text-xs text-zinc-400 mt-1 line-clamp-1">Cue: ${ex.cues[0]}</p>
+              <p class="text-xs text-zinc-400 mt-1 line-clamp-1">Cue: ${escapeCue(getExerciseMeta(ex.id).cues[0] || '—')}</p>
             </div>
             <button data-lift-add-ex="${ex.id}" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold transition cursor-pointer">
               + Add
@@ -3822,7 +4123,8 @@
           activeWorkoutId: appState.activeWorkoutId || null,
           lastCompletedWorkoutId: appState.lastCompletedWorkoutId || null,
           lastCompletedAt: appState.lastCompletedAt || null,
-          workouts: Array.isArray(appState.workouts) ? appState.workouts : []
+          workouts: Array.isArray(appState.workouts) ? appState.workouts : [],
+          customCues: appState.customCues || {}
         };
       }
 
@@ -3915,8 +4217,14 @@
         showToast(`Started "${workout.name}"`);
       });
       document.getElementById('lift-toggle-editor-btn').addEventListener('click', toggleLiftEditorMode);
-      document.getElementById('lift-nav-workout').addEventListener('click', () => switchSubView('workout'));
-      document.getElementById('lift-nav-analytics').addEventListener('click', () => switchSubView('analytics'));
+      document.getElementById('lift-nav-workout').addEventListener('click', () => {
+        switchSubView('workout');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('lift-nav-analytics').addEventListener('click', () => {
+        switchSubView('analytics');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
       document.getElementById('lift-open-settings-btn').addEventListener('click', openSettingsModal);
       document.getElementById('lift-close-settings-btn').addEventListener('click', closeSettingsModal);
       document.getElementById('lift-open-new-routine-btn').addEventListener('click', openNewRoutineModal);
@@ -3924,7 +4232,29 @@
       document.getElementById('lift-open-search-btn').addEventListener('click', openExerciseSearchModal);
       document.getElementById('lift-close-search-btn').addEventListener('click', closeExerciseSearchModal);
       document.getElementById('lift-exercise-search-input').addEventListener('input', filterExerciseLibrary);
-      document.getElementById('lift-chart-exercise-select').addEventListener('change', renderTrendChart);
+      document.getElementById('lift-chart-exercise-select').addEventListener('change', () => {
+        renderTrendChart();
+        renderMergePanel();
+      });
+      document.getElementById('lift-merge-open-btn').addEventListener('click', (event) => {
+        event.currentTarget.classList.add('hidden');
+        document.getElementById('lift-merge-form').classList.remove('hidden');
+      });
+      document.getElementById('lift-merge-cancel-btn').addEventListener('click', renderMergePanel);
+      document.getElementById('lift-merge-target').addEventListener('change', syncMergeButton);
+      document.getElementById('lift-merge-confirm-btn').addEventListener('click', (event) => {
+        const btn = event.currentTarget;
+        const sourceId = document.getElementById('lift-chart-exercise-select').value;
+        const targetId = document.getElementById('lift-merge-target').value;
+        if (!targetId) return;
+        // Merging can't be undone, so ask for a second click.
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1';
+          btn.textContent = 'Click again to confirm';
+          return;
+        }
+        mergeExerciseLogs(sourceId, targetId);
+      });
       document.getElementById('lift-undo-last-btn').addEventListener('click', undoLastLiftLog);
 
       document.getElementById('lift-history-log-list').addEventListener('click', (event) => {
@@ -4106,6 +4436,21 @@
         } else if (action === 'toggle-cues') {
           const panel = document.getElementById(`lift-cues-panel-${idx}`);
           if (panel) panel.classList.toggle('hidden');
+        } else if (action === 'add-cue' || action === 'remove-cue') {
+          if (!isLiftEditorMode) return;
+          const exerciseId = workout.exercises[idx].exerciseId;
+          const cues = getEditableCues(exerciseId);
+          if (action === 'add-cue') cues.push('');
+          else cues.splice(Number(actionBtn.dataset.cueIdx), 1);
+          saveState();
+          syncExportTextareas();
+          const list = document.querySelector(`#lift-cues-panel-${idx} ul`);
+          if (!list) return;
+          list.innerHTML = renderCuesList(exerciseId, idx);
+          if (action === 'add-cue') {
+            const inputs = list.querySelectorAll('[data-lift-cue-input]');
+            inputs[inputs.length - 1].focus();
+          }
         } else if (action === 'remove-exercise') {
           if (!isLiftEditorMode) return;
           const removed = workout.exercises.splice(idx, 1)[0];
@@ -4214,6 +4559,11 @@
           const preservedUnit = appState.unit || 'lbs';
 
           appState.workouts = importedWorkouts;
+          if (!Array.isArray(parsed) && parsed.customCues && typeof parsed.customCues === 'object') {
+            appState.customCues = Object.fromEntries(
+              Object.entries(parsed.customCues).filter(([, list]) => Array.isArray(list))
+            );
+          }
           if (!Array.isArray(parsed) && parsed.activeWorkoutId && importedWorkouts.some((w) => w && w.id === parsed.activeWorkoutId)) {
             appState.activeWorkoutId = parsed.activeWorkoutId;
           } else if (importedWorkouts.length > 0) {
@@ -4292,6 +4642,17 @@
       });
 
       const exercisesListEl = document.getElementById('lift-workout-exercises-list');
+
+      // Save cue text as it is typed.
+      exercisesListEl.addEventListener('input', (event) => {
+        const input = event.target.closest('[data-lift-cue-input]');
+        const workout = getActiveWorkout();
+        if (!input || !isLiftEditorMode || !workout) return;
+        const exercise = workout.exercises[Number(input.dataset.idx)];
+        if (!exercise) return;
+        getEditableCues(exercise.exerciseId)[Number(input.dataset.cueIdx)] = input.value;
+        saveState();
+      });
       const wheelSaveTimers = new WeakMap();
 
       exercisesListEl.addEventListener('scroll', (event) => {
@@ -4336,6 +4697,8 @@
         const timestamp = new Date().toISOString();
         const completedCounts = getCompletedSetsForWorkoutSession(workout);
         let loggedCount = 0;
+        const boundaryMs = getCurrentSessionBoundaryMs(workout);
+        const historyBefore = appState.history.slice();
 
         workout.exercises.forEach((item, idx) => {
           const banded = isBandedExercise(item.exerciseId);
@@ -4358,10 +4721,16 @@
           }
         });
 
+        const result = computeWorkoutScore(
+          workout, historyBefore, boundaryMs,
+          appState.history.slice(historyBefore.length), completedCounts, Date.parse(timestamp)
+        );
+
         appState.history.push({
           date: timestamp,
           workoutId: workout.id,
           workoutName: workout.name.split('(')[0].trim(),
+          score: result.score,
           isWorkoutCompletion: true
         });
 
@@ -4376,7 +4745,12 @@
         saveState();
         renderWorkoutView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(`Workout complete! ${loggedCount > 0 ? `Logged ${loggedCount} remaining lifts. ` : ''}Next up: ${nextWorkout ? nextWorkout.name : 'Done'}`);
+        showWorkoutScore(result, workout.name, nextWorkout ? nextWorkout.name : 'Done');
+      });
+
+      document.getElementById('lift-score-close-btn').addEventListener('click', () => {
+        document.getElementById('lift-score-modal').classList.add('hidden');
+        document.body.style.overflow = '';
       });
 
       window.addEventListener('basecamp:route', (event) => {
@@ -4626,6 +5000,7 @@
         appState.habits = appState.habits.map((h, index) => ({
           ...h,
           dailyLimit: getEffectiveDailyLimit(h),
+          pinned: Boolean(h.pinned) && !h.groupId && getEffectiveDailyLimit(h) > 1,
           completed: h.type === 'negative' ? Boolean(h.completed) : false,
           order: index
         }));
@@ -4656,7 +5031,7 @@
           document.getElementById('pq-activityColumnHeader');
         const wrap = document.getElementById('pq-app-container');
 
-        if (mainHeader && firstSubHeader && wrap) {
+        if (mainHeader && firstSubHeader && wrap && !wrap.getAnimations().length) {
           const headerRect = mainHeader.getBoundingClientRect();
           const subRect = firstSubHeader.getBoundingClientRect();
           if (headerRect.height > 0 && subRect.top >= headerRect.bottom) {
@@ -4667,13 +5042,17 @@
         }
       }
 
+      // Measure again once the page's fade-in has finished.
+      document.getElementById('pq-app-container').addEventListener('animationend', (event) => {
+        if (event.target === event.currentTarget) updateHeaderHeightOffset();
+      });
+
       function updateHeaderHeightOffset() {
         if (!isRouteActive()) return;
         const mainHeader = document.getElementById('pq-mainHeader');
         const wrap = document.getElementById('pq-app-container');
         if (mainHeader && wrap) {
-          const rect = mainHeader.getBoundingClientRect();
-          const stickyHeight = Math.max(48, Math.round(rect.bottom > 0 ? rect.bottom : mainHeader.offsetHeight));
+          const stickyHeight = Math.max(48, mainHeader.offsetHeight);
           wrap.style.setProperty('--pq-header-height', stickyHeight + 'px');
         }
         captureInitialGapIfNeeded();
@@ -5163,7 +5542,7 @@
 
           const isAnimatingExit = !isEditingHabits && animatingHabitIds.has(h.id);
           const isPulsing = !isEditingHabits && pulsingHabitIds.has(h.id);
-          const exitAnimClass = isAnimatingExit
+          const exitAnimClass = isAnimatingExit && !inGroup
             ? (isPositive ? 'pq-habit-exit-pos' : 'pq-habit-exit-todo')
             : isPulsing
             ? 'pq-habit-pulse-pos'
@@ -5176,11 +5555,11 @@
             const showLinkButton = pairingHabitId === null || isBeingPaired;
 
             return `
-              <div class="space-y-1.5 ${inGroup ? 'p-1.5' : ''}">
+              <div class="space-y-1.5 ${inGroup ? (isBeingEditingThis ? 'px-1.5 pb-1.5' : 'px-1.5') : ''}">
                 <div
                   data-pq-edit-card="${h.id}"
                   data-pq-is-pos="${isPositive ? '1' : '0'}"
-                  class="group flex items-center justify-between gap-2 px-3.5 min-h-[50px] py-1.5 ${
+                  class="group flex items-center justify-between gap-2 px-3.5 min-h-[63px] py-1.5 ${
                     inGroup ? 'rounded-lg hover:bg-emerald-950/20' : 'rounded-xl bg-slate-950 border border-indigo-500/40'
                   } ${
                     isBeingEditingThis
@@ -5246,6 +5625,17 @@
                         class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition cursor-pointer"
                       >
                         Restore
+                      </button>
+                    ` : ''}
+                    ${isPositive && !h.groupId && maxLimit > 1 ? `
+                      <button
+                        type="button"
+                        data-pq-pin-id="${h.id}"
+                        aria-pressed="${h.pinned ? 'true' : 'false'}"
+                        title="${h.pinned ? 'Remove from the Basecamp page' : 'Show remaining count on the Basecamp page'}"
+                        class="px-2 py-0.5 rounded-lg ${h.pinned ? 'bg-indigo-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700'} text-[11px] font-semibold transition cursor-pointer"
+                      >
+                        ${h.pinned ? '📌 Pinned' : 'Pin'}
                       </button>
                     ` : ''}
                     ${isPositive && showLinkButton ? (
@@ -5371,7 +5761,7 @@
           return `
             <div
               data-pq-trigger-habit="${h.id}"
-              class="group flex items-center justify-between px-3.5 min-h-[50px] py-1.5 ${cardBg} ${exitAnimClass} transition-colors duration-200 cursor-pointer select-none"
+              class="group flex items-center justify-between px-3.5 min-h-[63px] py-1.5 ${cardBg} ${exitAnimClass} transition-colors duration-200 cursor-pointer select-none"
             >
               <div class="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
                 <span class="text-xl sm:text-2xl leading-none shrink-0 select-none" aria-hidden="true">${escapeHtml(emojiChar)}</span>
@@ -5436,7 +5826,11 @@
                 }).join('');
 
                 renderedPos.push(`
-                  <div class="rounded-2xl bg-slate-950 border border-indigo-500/40 overflow-visible">
+                  <div
+                    ${isEditingHabits ? '' : 'data-pq-habit-group'}
+                    class="rounded-2xl bg-slate-950 border border-indigo-500/40 overflow-visible ${!isEditingHabits && groupItems.some((gm) => animatingHabitIds.has(gm.id)) ? 'pq-group-exit' : ''}"
+                    style="--pq-group-height: ${groupItems.length * 63 + 2}px"
+                  >
                     ${isEditingHabits ? `
                       <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/20 rounded-t-2xl">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
@@ -5772,8 +6166,13 @@
 
         const willDisappearAfterTap = !isPositive || Boolean(habit.groupId) || (completedBefore + 1 >= maxLimit);
 
+        const exitingIds = habit.groupId
+          ? appState.habits.filter((h) => h.groupId === habit.groupId).map((h) => h.id)
+          : [habit.id];
+
         if (willDisappearAfterTap) {
-          animatingHabitIds.add(habit.id);
+          // Linked habits leave together, so animate every member of the group.
+          exitingIds.forEach((id) => animatingHabitIds.add(id));
         } else {
           pulsingHabitIds.add(habit.id);
         }
@@ -5788,14 +6187,14 @@
 
         if (willDisappearAfterTap) {
           window.setTimeout(() => {
-            animatingHabitIds.delete(habit.id);
+            exitingIds.forEach((id) => animatingHabitIds.delete(id));
             preserveScroll(() => renderAll());
-          }, 220);
+          }, 360);
         } else {
           window.setTimeout(() => {
             pulsingHabitIds.delete(habit.id);
             preserveScroll(() => renderAll());
-          }, 200);
+          }, 300);
         }
       }
 
@@ -5875,7 +6274,10 @@
         const sectionEl = document.getElementById('pq-habitsSection');
         const headerEl = document.getElementById('pq-mainHeader');
         if (!sectionEl) return;
-        const headerOffset = headerEl ? headerEl.offsetHeight + 12 : 68;
+        // Match the resting layout: header height plus the space above the section.
+        const mainEl = sectionEl.closest('main');
+        const gap = mainEl ? parseFloat(window.getComputedStyle(mainEl).paddingTop) || 0 : 16;
+        const headerOffset = (headerEl ? headerEl.offsetHeight : 56) + gap;
         const targetY = sectionEl.getBoundingClientRect().top + window.scrollY - headerOffset;
         window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
       }
@@ -6034,6 +6436,16 @@
         if (unlinkBtn) {
           event.stopPropagation();
           unlinkHabitGroup(unlinkBtn.dataset.pqUnlinkId, false);
+          return;
+        }
+
+        const pinBtn = event.target.closest('[data-pq-pin-id]');
+        if (pinBtn) {
+          event.stopPropagation();
+          const hid = pinBtn.dataset.pqPinId;
+          appState.habits.forEach((h) => { h.pinned = h.id === hid && !h.pinned; });
+          saveState();
+          preserveScroll(() => renderHabits());
           return;
         }
 
