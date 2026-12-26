@@ -6888,7 +6888,12 @@
         <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 text-lg">‹</a>
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 flex items-center justify-center text-zinc-950 font-extrabold">$</span>
         <h1 class="text-sm font-bold text-white flex-1">Investments</h1>
-        <label class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" class="hidden" /></label>
+        <button id="inv-settings-btn" type="button" aria-label="Settings" title="Settings" class="p-1.5 sm:p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+        </button>
       </div>
     </header>
     <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-28 space-y-4">
@@ -6896,6 +6901,30 @@
       <div id="inv-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
       <div id="inv-content" class="space-y-4"></div>
     </main>
+    <div id="inv-settings" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div class="flex-1 min-h-0 overflow-y-auto p-6 space-y-4 overscroll-contain">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Settings &amp; Data</h3>
+            <button id="inv-settings-close" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 text-xl cursor-pointer">×</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+            <h4 class="text-sm font-bold text-white">Transactions</h4>
+            <p class="text-[11px] text-zinc-400">Importing replaces your transaction list and keeps entered prices.</p>
+            <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" class="hidden" /></label>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+            <h4 class="text-sm font-bold text-white">Price Lookup</h4>
+            <label for="inv-key" class="block text-[11px] text-zinc-400">Alpha Vantage API key (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-sky-400 underline">get a free one</a>). Saved only in this browser.</label>
+            <input id="inv-key" type="password" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+          </div>
+          <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
+            <span class="text-xs text-zinc-400">Erase all Investments data, including your key?</span>
+            <button id="inv-reset" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold cursor-pointer shrink-0">Reset Everything</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
   <script>
     (function () {
@@ -6913,6 +6942,7 @@
       const CRYPTO = { BTC: 'bitcoin', ETH: 'ethereum', LINK: 'chainlink', MATIC: 'polygon-ecosystem-token' };
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       let updating = false;
+      let fxStatus = 'loading';
       const getJson = async (url) => {
         const res = await fetch(url);
         if (!res.ok) throw new Error(res.status);
@@ -6944,7 +6974,7 @@
             render();
           }
           if (stocks.length && !state.apiKey) {
-            status('Add a free Alpha Vantage key below to look up stock and ETF prices.');
+            status('Add a free Alpha Vantage key in Settings to look up stock and ETF prices.');
             return;
           }
           for (let i = 0; i < stocks.length; i++) {
@@ -7077,7 +7107,7 @@
         $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 py-2 rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
         const list = holdings();
         if (!list.length) {
-          $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Import a CSV with these columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
+          $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Import a CSV in Settings with these columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
           return;
         }
         const ready = list.filter((h) => h.value !== null);
@@ -7092,16 +7122,15 @@
           <div class="${card}">
             <p class="text-xs text-zinc-400">Combined ${metric.label.toLowerCase()} return (CAD)</p>
             <p class="text-3xl font-extrabold mt-1">${pct(total)}</p>
-            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : '<p class="text-xs text-amber-300 mt-2">USD exchange rates are unavailable.</p>'}
+            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-amber-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable.'}</p>`}
             ${complete ? '' : `<p class="text-xs text-amber-300 mt-1">Partial: includes ${ready.length} of ${list.length} holdings. Enter the missing prices below.</p>`}
             <p class="text-[11px] text-zinc-500 mt-2">${metric.help}</p>
           </div>
           <div class="${card} space-y-2 text-xs">
-            <label class="block text-zinc-400">Alpha Vantage API key (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-sky-400 underline">get a free one</a>). Saved only in this browser.
-              <input id="inv-key" type="password" autocomplete="off" value="${esc(state.apiKey || '')}" class="mt-1 w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-base sm:text-xs text-white" /></label>
             <button type="button" data-update class="w-full py-2 rounded-xl bg-sky-500 text-zinc-950 font-bold">Update prices</button>
           </div>
-          ${state.manualFx || (!flows) ? `<label class="${card} flex items-center justify-between gap-2 text-xs">One USD→CAD rate for all dates (approximate)<input id="inv-fx" type="number" step="any" min="0" value="${state.manualFx || ''}" class="${input}" /></label>` : ''}
+          ${list.some((h) => h.currency === 'USD') ? `<p class="text-[11px] text-zinc-500 px-1">${fxNote()}</p>` : ''}
+          ${state.manualFx || (!flows && fxStatus === 'failed') ? `<label class="${card} flex items-center justify-between gap-2 text-xs">One USD→CAD rate for all dates (approximate)<input id="inv-fx" type="number" step="any" min="0" value="${state.manualFx || ''}" class="${input}" /></label>` : ''}
           ${list.map((h) => {
             const own = h.value !== null ? flowsFor([h], false) : null;
             return `<div class="${card} flex flex-wrap items-center justify-between gap-3">
@@ -7120,6 +7149,13 @@
         } catch (_e) { /* preview only */ }
       }
 
+      function fxNote() {
+        if (state.manualFx) return 'USD converted at the rate you entered.';
+        const latest = Object.keys(state.fx).sort().pop();
+        if (latest) return `USD converted with Bank of Canada daily rates (latest ${state.fx[latest]} on ${latest})${fxStatus === 'failed' ? '. Could not refresh; using saved rates.' : '.'}`;
+        return fxStatus === 'loading' ? 'Loading exchange rates…' : 'Exchange rates could not be loaded. Reopen this app to retry.';
+      }
+
       async function loadRates() {
         const usd = state.txns.filter((t) => t.currency === 'USD').map((t) => t.date).sort();
         if (!usd.length) return;
@@ -7130,8 +7166,10 @@
           const data = await res.json();
           data.observations.forEach((o) => { state.fx[o.d] = Number(o.FXUSDCAD.v); });
           state.manualFx = null;
+          fxStatus = 'ok';
           save();
         } catch (_e) {
+          fxStatus = 'failed';
           $('inv-status').textContent = 'Could not load exchange rates from the Bank of Canada.';
         }
         render();
@@ -7152,16 +7190,11 @@
           $('inv-status').textContent = `Import failed. ${err.message}`;
         }
         event.target.value = '';
+        closeSettings();
       });
       $('inv-content').addEventListener('change', (event) => {
         const el = event.target;
         const value = Number(el.value);
-        if (el.id === 'inv-key') {
-          state.apiKey = el.value.trim();
-          save();
-          updatePrices();
-          return;
-        }
         if (el.id === 'inv-fx') state.manualFx = value > 0 ? value : null;
         else if (el.dataset.price) {
           if (value > 0) state.prices[el.dataset.price] = { value, date: today(), fetched: today() };
@@ -7178,8 +7211,48 @@
         if (btn) { view = btn.dataset.view; render(); }
       });
 
+      let resetArmed = null;
+      function disarmReset() {
+        clearTimeout(resetArmed);
+        resetArmed = null;
+        $('inv-reset').textContent = 'Reset Everything';
+      }
+      function closeSettings() {
+        disarmReset();
+        $('inv-settings').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      $('inv-settings-btn').addEventListener('click', () => {
+        $('inv-key').value = state.apiKey || '';
+        $('inv-settings').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+      $('inv-settings-close').addEventListener('click', closeSettings);
+      $('inv-settings').addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) closeSettings();
+      });
+      $('inv-key').addEventListener('change', (event) => {
+        state.apiKey = event.target.value.trim();
+        save();
+        updatePrices();
+      });
+      $('inv-reset').addEventListener('click', () => {
+        // Needs a second click within a few seconds.
+        if (!resetArmed) {
+          $('inv-reset').textContent = 'Click again to confirm';
+          resetArmed = setTimeout(disarmReset, 4000);
+          return;
+        }
+        try {
+          localStorage.removeItem(KEY);
+          localStorage.removeItem(`${KEY}_summary`);
+        } catch (_e) { /* nothing saved */ }
+        window.location.reload();
+      });
+
       function show() {
         const active = window.location.hash === '#/investments';
+        if (!$('inv-settings').classList.contains('hidden')) closeSettings();
         $('inv-app').classList.toggle('bc-hidden', !active);
         if (active) { render(); loadRates().then(updatePrices); }
       }
