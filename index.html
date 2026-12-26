@@ -7346,7 +7346,7 @@
         event.target.value = '';
         closeSettings();
         render();
-        loadRates().then(updatePrices);
+        loadRates();
       });
       $('inv-content').addEventListener('change', (event) => {
         const el = event.target;
@@ -7403,7 +7403,7 @@
         save();
         renderManual();
         render();
-        loadRates().then(updatePrices);
+        loadRates();
       }
       $('inv-add-type').addEventListener('change', (event) => {
         $('inv-add-qty-wrap').classList.toggle('hidden', event.target.value === 'dividend');
@@ -7467,7 +7467,6 @@
       $('inv-key').addEventListener('change', (event) => {
         state.apiKey = event.target.value.trim();
         save();
-        updatePrices();
       });
       $('inv-reset').addEventListener('click', () => {
         // Needs a second click within a few seconds.
@@ -7487,7 +7486,7 @@
         const active = window.location.hash === '#/investments';
         if (!$('inv-settings').classList.contains('hidden')) closeSettings();
         $('inv-app').classList.toggle('bc-hidden', !active);
-        if (active) { render(); loadRates().then(updatePrices); }
+        if (active) { render(); loadRates(); }
       }
       window.addEventListener('hashchange', show);
       show();
