@@ -6910,8 +6910,24 @@
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
             <h4 class="text-sm font-bold text-white">Transactions</h4>
-            <p class="text-[11px] text-zinc-400">Importing replaces your transaction list and keeps entered prices.</p>
-            <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" class="hidden" /></label>
+            <p class="text-[11px] text-zinc-400">Add raw RBC, Wealthsimple or Questrade exports, or this app’s own CSV. Only trades and dividends are read. A file replaces only the dates it covers for the same account.</p>
+            <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" multiple class="hidden" /></label>
+            <button id="inv-export" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Export CSV</button>
+            <p id="inv-export-hint" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
+            <h4 class="text-sm font-bold text-white">Add a Transaction</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] text-zinc-400 space-y-1">Date<input id="inv-add-date" type="date" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Type<select id="inv-add-type" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option value="buy">Buy</option><option value="sell">Sell</option><option value="dividend">Dividend</option></select></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Symbol<input id="inv-add-symbol" type="text" autocapitalize="characters" autocomplete="off" placeholder="e.g. VFV" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Currency<select id="inv-add-currency" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option>CAD</option><option>USD</option></select></label>
+              <label id="inv-add-qty-wrap" class="text-[11px] text-zinc-400 space-y-1">Shares<input id="inv-add-qty" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Total amount<input id="inv-add-cash" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+            </div>
+            <button id="inv-add-btn" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold cursor-pointer">Add Transaction</button>
+            <p id="inv-add-status" role="status" class="text-[11px] text-amber-300"></p>
+            <ul id="inv-manual-list" class="space-y-1"></ul>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
             <h4 class="text-sm font-bold text-white">Price Lookup</h4>
@@ -6949,7 +6965,7 @@
         return res.json();
       };
       function setPrice(key, value, date) {
-        state.prices[key] = { value, date, fetched: today() };
+        state.prices[key] = { value, date, fetched: today(), updatedAt: Date.now() };
         save();
       }
 
@@ -6960,7 +6976,9 @@
         // One successful lookup per holding per day keeps within the free limit.
         const stale = holdings().filter((h) => h.open && !(state.prices[h.key] && state.prices[h.key].fetched === today()));
         const coins = stale.filter((h) => CRYPTO[h.symbol]);
-        const stocks = stale.filter((h) => !CRYPTO[h.symbol]);
+        // Oldest first (never-priced before that), so a daily limit doesn't keep skipping the same ones.
+        const age = (h) => { const p = state.prices[h.key]; return p ? p.updatedAt || Date.parse(p.fetched || p.date) || 0 : 0; };
+        const stocks = stale.filter((h) => !CRYPTO[h.symbol]).sort((a, b) => age(a) - age(b));
         const missed = [];
         try {
           if (coins.length) {
@@ -6989,7 +7007,7 @@
               data = await getJson(url);
             }
             if (data.Note || data.Information) {
-              status(`Price limit reached or key rejected. ${stocks.length - i} prices not updated; try again tomorrow.`);
+              status(`Not all prices were updated: ${stocks.length - i + missed.length} still out of date. The daily limit was reached or the key was rejected. The oldest will update first next time.`);
               return;
             }
             const quote = data['Global Quote'] || {};
@@ -6999,30 +7017,149 @@
             } else missed.push(h.symbol);
             await wait(1300);
           }
-          status(missed.length ? `No price found for ${missed.join(', ')}. Enter it by hand.` : stale.length ? '✓ Prices updated' : 'Prices are already up to date for today.');
+          status(missed.length ? `Not all prices were updated. No price found for ${missed.join(', ')}; enter by hand.` : stale.length ? '✓ Prices updated' : 'Prices are already up to date for today.');
         } catch (_e) {
-          status('Could not reach the price service. Try again later.');
+          status('Not all prices were updated: could not reach the price service. Try again later.');
         } finally {
           updating = false;
         }
       }
 
+      // CSV rows, allowing quoted fields that contain commas or line breaks.
+      function csvRows(text) {
+        const rows = [];
+        let row = [], cell = '', quoted = false;
+        const src = text.replace(/^\uFEFF/, '');
+        for (let i = 0; i < src.length; i++) {
+          const c = src[i];
+          if (quoted) {
+            // Lenient: RBC leaves quotes unescaped, so only a quote at the end of a field closes it.
+            const ends = (ch) => ch === undefined || ch === ',' || ch === '\r' || ch === '\n';
+            if (c !== '"') cell += c;
+            else if (ends(src[i + 1])) quoted = false;
+            else if (src[i + 1] === '"' && !ends(src[i + 2])) { cell += '"'; i++; }
+            else cell += c;
+          } else if (c === '"') quoted = true;
+          else if (c === ',') { row.push(cell.trim()); cell = ''; }
+          else if (c === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+          else if (c !== '\r') cell += c;
+        }
+        row.push(cell.trim());
+        rows.push(row);
+        return rows.filter((r) => r.some(Boolean));
+      }
+
+      const amount = (v) => {
+        const t = String(v || '').replace(/[,$\s]/g, '');
+        return t ? Number(/^\(.*\)$/.test(t) ? `-${t.slice(1, -1)}` : t) : NaN;
+      };
+      // Only the last few characters of an account number are kept.
+      const tail = (id) => String(id || '').replace(/(CAD|USD)$/i, '').replace(/\s/g, '').slice(-4);
+
+      // One entry per platform format: how to recognise it and how to read a row. Null rows are skipped.
+      const FORMATS = [
+        {
+          needs: ['currencycode_group_account', 'trade date', 'action', 'net amount'], // Questrade
+          read(get) {
+            const action = get('action').toLowerCase();
+            const type = action === 'buy' || action === 'sell' ? action : action.startsWith('div') ? 'dividend' : null;
+            const symbol = get('symbol').replace(/^\./, '');
+            if (!type || !symbol) return null;
+            const [d, m, y] = get('trade date').split('-');
+            const group = get('currencycode_group_account');
+            return {
+              date: `20${y}-${m}-${d}`, type, symbol, currency: /^U\.?S/i.test(group) ? 'USD' : 'CAD',
+              qty: type === 'dividend' ? 0 : Math.abs(amount(get('quantity'))), cash: amount(get('net amount')),
+              source: `Questrade ${tail(group)}`
+            };
+          }
+        },
+        {
+          needs: ['date', 'activity', 'symbol', 'quantity', 'account', 'value', 'currency'], // RBC Direct Investing
+          read(get) {
+            const action = get('activity').toLowerCase();
+            const type = action === 'buy' || action === 'sell' ? action : /^(dividend|distribution)/.test(action) ? 'dividend' : null;
+            if (!type || !get('symbol')) return null;
+            const d = new Date(`${get('date')} 00:00:00 UTC`);
+            return {
+              date: Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10), type, symbol: get('symbol'), currency: get('currency'),
+              qty: type === 'dividend' ? 0 : Math.abs(amount(get('quantity'))), cash: amount(get('value')),
+              source: `RBC ${tail(get('account'))}`
+            };
+          }
+        },
+        {
+          needs: ['effective_date', 'account_id', 'activity_type', 'net_cash_amount'], // Wealthsimple
+          read(get) {
+            const activity = get('activity_type').toLowerCase();
+            const type = activity === 'trade' ? get('activity_sub_type').toLowerCase() : activity === 'dividend' ? 'dividend' : null;
+            if (!type || !get('symbol')) return null;
+            // US trades paid in CAD note the rate used: restate them in USD, the stock's own currency.
+            let currency = get('currency'), cash = amount(get('net_cash_amount'));
+            const fx = get('description').match(/FX Rate: ([\d.]+)/);
+            if (type !== 'dividend' && currency === 'CAD' && fx && Number(fx[1]) > 0) {
+              currency = 'USD';
+              cash = Math.round((cash / Number(fx[1])) * 1e6) / 1e6;
+            }
+            return {
+              date: get('effective_date'), type, symbol: get('symbol'), currency,
+              qty: type === 'dividend' ? 0 : Math.abs(amount(get('quantity'))), cash,
+              source: `Wealthsimple ${tail(get('account_id'))}`
+            };
+          }
+        },
+        {
+          needs: ['transaction_date', 'activity_sub_type', 'symbol', 'currency', 'quantity', 'net_cash_amount'], // this app's own
+          read(get) {
+            return {
+              date: get('transaction_date'), type: get('activity_sub_type').toLowerCase(), symbol: get('symbol'), currency: get('currency'),
+              qty: amount(get('quantity')), cash: amount(get('net_cash_amount')), source: get('source')
+            };
+          }
+        }
+      ];
+
       function parseCsv(text) {
-        const rows = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim())
-          .map((l) => l.split(',').map((c) => c.trim().replace(/^"|"$/g, '')));
-        const head = (rows.shift() || []).map((h) => h.toLowerCase());
-        const col = ['transaction_date', 'activity_sub_type', 'symbol', 'currency', 'quantity', 'net_cash_amount'].map((name) => {
-          const i = head.indexOf(name);
-          if (i < 0) throw new Error(`Missing column: ${name}`);
-          return i;
+        const rows = csvRows(text);
+        // Some exports put title lines above the column headings, so look for the heading row.
+        let head, format;
+        const start = rows.slice(0, 30).findIndex((r) => {
+          head = r.map((h) => h.toLowerCase());
+          format = FORMATS.find((f) => f.needs.every((name) => head.includes(name)));
+          return format;
         });
-        return rows.map((r, n) => {
-          const [date, type, symbol, currency, qty, cash] = col.map((i) => r[i] || '');
-          const t = { date, type: type.toLowerCase(), symbol: symbol.toUpperCase(), currency: currency.toUpperCase(), qty: Number(qty), cash: Number(cash) };
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !t.symbol || !Number.isFinite(t.qty) || !Number.isFinite(t.cash)) throw new Error(`Could not read row ${n + 2}`);
+        if (start < 0) throw new Error('Unrecognised file format');
+        return rows.slice(start + 1).map((r, n) => {
+          const t = format.read((name) => r[head.indexOf(name)] || '');
+          if (!t) return null;
+          t.symbol = t.symbol.toUpperCase();
+          t.currency = t.currency.toUpperCase();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date) || !t.symbol || !Number.isFinite(t.qty) || !Number.isFinite(t.cash)) throw new Error(`Could not read data row ${n + 1}`);
           if (!['CAD', 'USD'].includes(t.currency)) throw new Error(`Row ${n + 2}: only CAD and USD are supported`);
           return t;
+        }).filter(Boolean);
+      }
+
+      // A file replaces only the dates it covers, and only for the sources (platform and account) in it.
+      function mergeTxns(existing, incoming) {
+        const ranges = new Map();
+        incoming.forEach((t) => {
+          const r = ranges.get(t.source || '') || [t.date, t.date];
+          ranges.set(t.source || '', [t.date < r[0] ? t.date : r[0], t.date > r[1] ? t.date : r[1]]);
         });
+        return existing.filter((t) => {
+          const r = ranges.get(t.source || '');
+          return !r || t.date < r[0] || t.date > r[1];
+        }).concat(incoming).sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function latestBySource() {
+        const latest = new Map();
+        state.txns.forEach((t) => {
+          const key = t.source || 'Other';
+          if (!latest.has(key) || t.date > latest.get(key)) latest.set(key, t.date);
+        });
+        return [...latest].sort((a, b) => a[0].localeCompare(b[0]));
       }
 
       // Annualised money-weighted return (XIRR) from dated cash flows, by bisection.
@@ -7051,9 +7188,13 @@
 
       function holdings() {
         const map = new Map();
+        const traded = new Set(state.txns.filter((t) => t.type !== 'dividend').map((t) => `${t.symbol}|${t.currency}`));
         state.txns.forEach((t) => {
-          const key = `${t.symbol}|${t.currency}`;
-          const h = map.get(key) || { key, symbol: t.symbol, currency: t.currency, shares: 0, txns: [] };
+          // A dividend paid in the other currency still belongs to the holding that was traded.
+          const other = `${t.symbol}|${t.currency === 'CAD' ? 'USD' : 'CAD'}`;
+          let key = `${t.symbol}|${t.currency}`;
+          if (!traded.has(key) && traded.has(other)) key = other;
+          const h = map.get(key) || { key, symbol: t.symbol, currency: key.split('|')[1], shares: 0, txns: [] };
           h.shares += t.type === 'sell' ? -Math.abs(t.qty) : t.qty;
           h.txns.push(t);
           map.set(key, h);
@@ -7072,12 +7213,13 @@
       function flowsFor(list, cad) {
         const flows = [];
         for (const h of list) {
-          const items = h.txns.map((t) => ({ date: t.date, amount: t.cash }));
-          if (h.value) items.push({ date: h.asOf, amount: h.value });
+          const items = h.txns.map((t) => ({ date: t.date, amount: t.cash, currency: t.currency }));
+          if (h.value) items.push({ date: h.asOf, amount: h.value, currency: h.currency });
+          const target = cad ? 'CAD' : h.currency;
           for (const f of items) {
-            const rate = cad && h.currency === 'USD' ? usdCad(f.date) : 1;
+            const rate = f.currency === target ? 1 : usdCad(f.date);
             if (!rate) return null;
-            flows.push({ date: f.date, amount: f.amount * rate });
+            flows.push({ date: f.date, amount: f.currency === 'USD' && target === 'CAD' ? f.amount * rate : f.amount / rate });
           }
         }
         return flows;
@@ -7107,7 +7249,7 @@
         $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 py-2 rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
         const list = holdings();
         if (!list.length) {
-          $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Import a CSV in Settings with these columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
+          $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Add transactions or import a CSV in Settings. CSV columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
           return;
         }
         const ready = list.filter((h) => h.value !== null);
@@ -7124,6 +7266,9 @@
             <p class="text-3xl font-extrabold mt-1">${pct(total)}</p>
             ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-amber-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable.'}</p>`}
             ${complete ? '' : `<p class="text-xs text-amber-300 mt-1">Partial: includes ${ready.length} of ${list.length} holdings. Enter the missing prices below.</p>`}
+            <div class="text-xs text-zinc-300 mt-2"><p>Latest transaction uploaded</p>
+              ${latestBySource().map(([source, date]) => `<p class="flex justify-between gap-3 text-zinc-400"><span>${esc(source)}</span><span class="font-bold text-white">${date}</span></p>`).join('')}
+            </div>
             <p class="text-[11px] text-zinc-500 mt-2">${metric.help}</p>
           </div>
           <div class="${card} space-y-2 text-xs">
@@ -7157,8 +7302,8 @@
       }
 
       async function loadRates() {
-        const usd = state.txns.filter((t) => t.currency === 'USD').map((t) => t.date).sort();
-        if (!usd.length) return;
+        if (!state.txns.some((t) => t.currency === 'USD')) return;
+        const usd = state.txns.map((t) => t.date).sort();
         const from = new Date(Date.parse(usd[0]) - 10 * DAY).toISOString().slice(0, 10);
         try {
           const res = await fetch(`https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=${from}`);
@@ -7176,28 +7321,39 @@
       }
 
       $('inv-file').addEventListener('change', async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        try {
-          const txns = parseCsv(await file.text());
-          if (!txns.length) throw new Error('The file has no transactions');
-          state.txns = txns;
-          save();
-          $('inv-status').textContent = `✓ Import successful: ${txns.length} transactions`;
-          render();
-          loadRates().then(updatePrices);
-        } catch (err) {
-          $('inv-status').textContent = `Import failed. ${err.message}`;
+        const files = [...event.target.files];
+        if (!files.length) return;
+        const before = state.txns.length;
+        let read = 0;
+        const failed = [];
+        for (const file of files) {
+          try {
+            const txns = parseCsv(await file.text());
+            if (!txns.length) throw new Error('No trades or dividends found');
+            state.txns = mergeTxns(state.txns, txns);
+            read += txns.length;
+          } catch (err) {
+            failed.push(`${file.name}: ${err.message}`);
+          }
         }
+        save();
+        const mixed = state.txns.some((t) => !t.source) && state.txns.some((t) => t.source);
+        $('inv-status').textContent = [
+          read ? `✓ Import successful: read ${read} trades and dividends, history now has ${state.txns.length} (was ${before}).` : '',
+          failed.length ? `Import failed for ${failed.join('; ')}.` : '',
+          mixed ? 'Some older rows have no source and may be counted twice. To fix, reset and import your files again.' : ''
+        ].filter(Boolean).join(' ');
         event.target.value = '';
         closeSettings();
+        render();
+        loadRates().then(updatePrices);
       });
       $('inv-content').addEventListener('change', (event) => {
         const el = event.target;
         const value = Number(el.value);
         if (el.id === 'inv-fx') state.manualFx = value > 0 ? value : null;
         else if (el.dataset.price) {
-          if (value > 0) state.prices[el.dataset.price] = { value, date: today(), fetched: today() };
+          if (value > 0) state.prices[el.dataset.price] = { value, date: today(), fetched: today(), updatedAt: Date.now() };
           else delete state.prices[el.dataset.price];
         } else return;
         save();
@@ -7209,6 +7365,75 @@
       $('inv-tabs').addEventListener('click', (event) => {
         const btn = event.target.closest('[data-view]');
         if (btn) { view = btn.dataset.view; render(); }
+      });
+
+      const CSV_HEADER = 'transaction_date,activity_sub_type,symbol,currency,quantity,net_cash_amount,source';
+      // Made-up rows showing each kind of transaction: money paid out is negative, money received positive.
+      const DEMO_ROWS = [
+        '2024-01-15,buy,VFV,CAD,10,-1150.00,Manual',
+        '2024-03-01,buy,VTI,USD,2.5,-637.50,Manual',
+        '2024-06-28,dividend,VFV,CAD,0,8.40,Manual',
+        '2024-09-10,sell,VFV,CAD,4,520.00,Manual',
+        '2025-02-03,buy,BTC,CAD,0.005,-700.00,Manual'
+      ];
+
+      $('inv-export').addEventListener('click', () => {
+        const demo = !state.txns.length;
+        const rows = demo ? DEMO_ROWS : state.txns.map((t) => [t.date, t.type, t.symbol, t.currency, t.qty, t.cash, t.source || ''].join(','));
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([[CSV_HEADER, ...rows].join('\n') + '\n'], { type: 'text/csv' }));
+        link.download = demo ? 'investments-demo.csv' : `investments-${today()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        $('inv-status').textContent = `✓ Export successful: ${link.download}`;
+        closeSettings();
+      });
+
+      // Hand-entered rows are tagged "Manual" so file imports from platforms never replace them.
+      function renderManual() {
+        $('inv-manual-list').innerHTML = state.txns.map((t, i) => (t.source !== 'Manual' ? '' : `
+          <li class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 bg-zinc-900 rounded-lg px-2 py-1.5">
+            <span>${esc(t.date)} · ${esc(t.type)} ${t.qty ? +t.qty.toFixed(6) : ''} ${esc(t.symbol)} · ${money(Math.abs(t.cash), t.currency)}</span>
+            <button type="button" data-remove="${i}" aria-label="Remove transaction" class="text-rose-400 px-2 text-sm cursor-pointer">×</button>
+          </li>`)).join('');
+      }
+      function afterEdit() {
+        save();
+        renderManual();
+        render();
+        loadRates().then(updatePrices);
+      }
+      $('inv-add-type').addEventListener('change', (event) => {
+        $('inv-add-qty-wrap').classList.toggle('hidden', event.target.value === 'dividend');
+      });
+      $('inv-add-btn').addEventListener('click', () => {
+        const type = $('inv-add-type').value;
+        const date = $('inv-add-date').value;
+        const symbol = $('inv-add-symbol').value.trim().toUpperCase();
+        const qty = type === 'dividend' ? 0 : Number($('inv-add-qty').value);
+        const total = Number($('inv-add-cash').value);
+        const problem = !date || date > today() ? 'Enter a date that is not in the future.'
+          : !/^[A-Z0-9.\-]{1,12}$/.test(symbol) ? 'Enter a ticker symbol.'
+          : type !== 'dividend' && !(qty > 0) ? 'Enter the number of shares.'
+          : !(total > 0) ? 'Enter the total amount.' : '';
+        if (problem) {
+          $('inv-add-status').textContent = problem;
+          return;
+        }
+        state.txns.push({ date, type, symbol, currency: $('inv-add-currency').value, qty, cash: type === 'buy' ? -total : total, source: 'Manual' });
+        state.txns.sort((a, b) => a.date.localeCompare(b.date));
+        ['inv-add-symbol', 'inv-add-qty', 'inv-add-cash'].forEach((id) => { $(id).value = ''; });
+        $('inv-add-status').textContent = `✓ Added ${type} of ${symbol}`;
+        afterEdit();
+      });
+      $('inv-manual-list').addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-remove]');
+        if (!btn) return;
+        state.txns.splice(Number(btn.dataset.remove), 1);
+        $('inv-add-status').textContent = 'Transaction removed.';
+        afterEdit();
       });
 
       let resetArmed = null;
@@ -7224,6 +7449,14 @@
       }
       $('inv-settings-btn').addEventListener('click', () => {
         $('inv-key').value = state.apiKey || '';
+        $('inv-add-status').textContent = '';
+        if (!$('inv-add-date').value) $('inv-add-date').value = today();
+        renderManual();
+        const demo = !state.txns.length;
+        $('inv-export').textContent = demo ? 'Download Demo CSV' : 'Export CSV';
+        $('inv-export-hint').textContent = demo
+          ? 'Give the demo file and your own transaction history to an AI tool, and ask it to convert yours to the same format: YYYY-MM-DD dates, CAD or USD, negative amounts for money paid, positive for money received, no commas inside numbers, and the platform name in the source column. Remove account numbers and other personal details first.'
+          : 'Downloads your transactions in the same format that Import accepts.';
         $('inv-settings').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       });
