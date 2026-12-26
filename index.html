@@ -162,6 +162,13 @@
       background: radial-gradient(circle at 0 100%, transparent 16px, #09090b 16.5px);
     }
 
+    /* Keep the Settings scrollbar clear of the rounded corners */
+    #lift-settings-modal-scroll::-webkit-scrollbar-track,
+    #pq-backupModalScrollBox::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 16px 0;
+    }
+
     .lift-app-wrap ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -650,7 +657,7 @@
       <div id="lift-stickyGapMask" aria-hidden="true"></div>
 
       <!-- Toast Notification Container -->
-      <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+      <div id="lift-toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
       <!-- Sticky Top Navigation Header -->
       <header id="lift-mainHeader" class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
@@ -949,7 +956,8 @@
 
       <!-- MODAL: WORKOUTS SETTINGS, UNITS & BACKUP -->
       <div id="lift-settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overscroll-contain">
-        <div id="lift-settings-modal-scroll" class="w-full max-w-xl max-h-[90vh] overflow-y-auto overscroll-contain bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6">
+        <div class="w-full max-w-xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div id="lift-settings-modal-scroll" class="flex-1 min-h-0 overflow-y-auto p-6 space-y-6 overscroll-contain">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Settings &amp; Data</h3>
             <button id="lift-close-settings-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
@@ -1027,6 +1035,7 @@
               Reset Everything
             </button>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -1432,7 +1441,8 @@
 
       <!-- Settings / Schedule / Backup / Export / Import / Reset Modal -->
       <div id="pq-backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div id="pq-backupModalScrollBox" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-6">
+        <div class="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div id="pq-backupModalScrollBox" class="flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Settings, Schedule &amp; Data</h3>
             <button id="pq-closeBackupBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
@@ -1442,70 +1452,56 @@
             </button>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-4">
+          <div class="space-y-4 pt-2 border-t border-slate-800">
             <div>
-              <h4 class="text-sm font-bold text-white">Habit Reset &amp; Scheduled Points</h4>
-              <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                Positive habits reset automatically at the scheduled UTC refresh time, and any remaining uncompleted to-dos deduct their negative point values.
-              </p>
+              <h4 class="text-sm font-bold text-white">Daily Reset &amp; Points</h4>
+              <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Habits refresh once a day, and open to-dos cost points.</p>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <label for="pq-resetTimeInput" class="text-xs font-semibold text-slate-300">Daily Reset Time (UTC)</label>
-                <span class="text-[11px] text-indigo-400 font-medium">Next occurrence auto-updates</span>
+            <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+              <div>
+                <h5 class="text-xs font-bold text-white">Reset Time</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">Next refresh: <span id="pq-nextRefreshTimeLabel" class="font-semibold text-indigo-400">--</span></p>
               </div>
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <input
-                  type="time"
-                  id="pq-resetTimeInput"
-                  class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-indigo-500"
-                />
-                <div class="flex items-center gap-1.5 text-xs text-indigo-400 font-medium bg-indigo-500/10 border border-indigo-500/20 px-3 py-2 rounded-xl">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span id="pq-detectedTimezoneLabel">UTC Time</span>
-                </div>
+              <div class="space-y-1.5">
+                <label for="pq-resetTimeInput" class="text-xs font-semibold text-slate-300">Daily time (<span id="pq-detectedTimezoneLabel">UTC Time</span>)</label>
+                <input type="time" id="pq-resetTimeInput" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
               </div>
-            </div>
-
-            <div class="p-3 bg-slate-900/90 border border-indigo-500/30 rounded-xl space-y-0.5">
-              <span class="block text-[10px] uppercase tracking-wider font-bold text-indigo-400">Next Scheduled Refresh (UTC)</span>
-              <p id="pq-nextRefreshTimeLabel" class="text-xs font-bold text-white">--</p>
               <div class="hidden">
                 <p id="pq-lastResetDateDebugLabel">--</p>
                 <p id="pq-initialOpenDateDebugLabel">--</p>
               </div>
             </div>
 
-            <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
               <div>
-                <label class="text-xs font-semibold text-slate-300">Scheduled Daily Point Adjustment (Optional)</label>
-                <p class="text-[11px] text-slate-400 mt-0.5">Automatically add bonus points or deduct points when a scheduled refresh triggers.</p>
+                <h5 class="text-xs font-bold text-white">Daily Point Adjustment</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">Optional bonus or deduction applied at each refresh.</p>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  id="pq-scheduledTitleInput"
-                  placeholder="Reason (e.g., Daily Baseline Upkeep)"
-                  class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"
-                />
-                <input
-                  type="number"
-                  id="pq-scheduledPointsInput"
-                  placeholder="+/- Points (e.g. 10 or -15)"
-                  class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div class="flex justify-end pt-1">
-                <button type="button" id="pq-saveScheduleBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition cursor-pointer">
-                  Save Schedule
-                </button>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="space-y-1.5 sm:col-span-2">
+                  <label for="pq-scheduledTitleInput" class="text-xs font-semibold text-slate-300">Reason</label>
+                  <input type="text" id="pq-scheduledTitleInput" placeholder="e.g. Daily upkeep" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div class="space-y-1.5">
+                  <label for="pq-scheduledPointsInput" class="text-xs font-semibold text-slate-300">Points (+/-)</label>
+                  <input type="number" id="pq-scheduledPointsInput" placeholder="e.g. -15" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+                </div>
               </div>
             </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+              <div>
+                <h5 class="text-xs font-bold text-white">Open To-Do Penalty</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">An unchecked to-do costs this much more after each refresh. 0 turns it off.</p>
+              </div>
+              <div class="space-y-1.5">
+                <label for="pq-todoEscalationInput" class="text-xs font-semibold text-slate-300">Extra points per day</label>
+                <input type="number" id="pq-todoEscalationInput" min="0" step="1" inputmode="numeric" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <button type="button" id="pq-saveScheduleBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition cursor-pointer">Save Reset Settings</button>
           </div>
 
           <div class="space-y-4 pt-2 border-t border-slate-800">
@@ -1516,20 +1512,42 @@
               </p>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-300">Export Backup JSON</label>
-                <button type="button" id="pq-copyBackupBtn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">Copy to Clipboard</button>
+            <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+              <div>
+                <h5 class="text-xs font-bold text-white">Habits, To-Dos &amp; Rewards</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">Your setup and reset schedule. Importing leaves your logs and points alone.</p>
               </div>
-              <textarea id="pq-exportTextarea" readonly rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-slate-300 focus:outline-none"></textarea>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="pq-exportSetupTextarea" class="text-xs font-semibold text-slate-300">Export JSON</label>
+                  <button type="button" id="pq-copySetupBtn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">Copy JSON</button>
+                </div>
+                <textarea id="pq-exportSetupTextarea" readonly rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-slate-300 focus:outline-none"></textarea>
+              </div>
+              <div class="space-y-2">
+                <label for="pq-importSetupTextarea" class="text-xs font-semibold text-slate-300">Import JSON</label>
+                <textarea id="pq-importSetupTextarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+                <button type="button" id="pq-importSetupBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer">Import Habits, To-Dos &amp; Rewards</button>
+              </div>
             </div>
 
-            <div class="space-y-2">
-              <label class="text-xs font-semibold text-slate-300">Restore from Backup JSON</label>
-              <textarea id="pq-importTextarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
-              <button type="button" id="pq-importBackupBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer">
-                Restore Backup Data
-              </button>
+            <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+              <div>
+                <h5 class="text-xs font-bold text-white">Activity Logs &amp; Points</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5">Your history and point balance. Importing leaves habits, to-dos and rewards alone.</p>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="pq-exportLogsTextarea" class="text-xs font-semibold text-slate-300">Export JSON</label>
+                  <button type="button" id="pq-copyLogsBtn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">Copy JSON</button>
+                </div>
+                <textarea id="pq-exportLogsTextarea" readonly rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-slate-300 focus:outline-none"></textarea>
+              </div>
+              <div class="space-y-2">
+                <label for="pq-importLogsTextarea" class="text-xs font-semibold text-slate-300">Import JSON</label>
+                <textarea id="pq-importLogsTextarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+                <button type="button" id="pq-importLogsBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer">Import Activity Logs &amp; Points</button>
+              </div>
             </div>
           </div>
 
@@ -1544,10 +1562,11 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
 
       <!-- Toast Notification Container -->
-      <div id="pq-toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+      <div id="pq-toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
     </section>
 
   <!-- ==================== SCRIPT 0: BASECAMP ROUTER & SPLASH SUMMARIES (IIFE) ==================== -->
@@ -3096,6 +3115,8 @@
         document.body.style.overflow = 'hidden';
       }
 
+      const cueVisibility = new Map();
+
       const LIFT_WHEEL_ROW_HEIGHT = 32;
 
       function getRepGoalText(item) {
@@ -3348,7 +3369,7 @@
             </button>
 
             <!-- Collapsible Form Cues Panel -->
-            <div id="lift-cues-panel-${idx}" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
+            <div id="lift-cues-panel-${idx}" class="${(cueVisibility.has(item.exerciseId) ? cueVisibility.get(item.exerciseId) : isActiveExercise) ? '' : 'hidden'} bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
               <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-400 mb-1.5">
                 <div class="flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3963,10 +3984,11 @@
       function renderAnalyticsView(preselectExerciseId = null) {
         const select = document.getElementById('lift-chart-exercise-select');
 
-        // Library lifts, plus logged exercises that no workout uses any more.
+        // Library lifts, plus everything in a workout or in the logs, including ones outside the library.
         const orphans = getOrphanedExerciseIds();
         const allOptions = [...new Set([
           ...EXERCISE_LIBRARY.filter((e) => !isBandedExercise(e.id)).map((e) => e.id),
+          ...getWorkoutExerciseIds(),
           ...orphans
         ])].sort(compareExerciseNames);
 
@@ -4158,16 +4180,16 @@
           navigator.clipboard.writeText(textToCopy).then(() => {
             showToast(successMessage);
           }).catch(() => {
-            textarea.select();
-            textarea.setSelectionRange(0, textToCopy.length);
-            document.execCommand('copy');
-            showToast(successMessage);
+            copySelected();
           });
         } else {
+          copySelected();
+        }
+
+        function copySelected() {
           textarea.select();
           textarea.setSelectionRange(0, textToCopy.length);
-          document.execCommand('copy');
-          showToast(successMessage);
+          showToast(document.execCommand('copy') ? successMessage : 'Copy failed. Select the text and copy it manually.');
         }
       }
 
@@ -4435,7 +4457,8 @@
           showToast('Unlinked from Superset');
         } else if (action === 'toggle-cues') {
           const panel = document.getElementById(`lift-cues-panel-${idx}`);
-          if (panel) panel.classList.toggle('hidden');
+          // Remember a manual show/hide so re-rendering doesn't undo it.
+          if (panel) cueVisibility.set(workout.exercises[idx].exerciseId, !panel.classList.toggle('hidden'));
         } else if (action === 'add-cue' || action === 'remove-cue') {
           if (!isLiftEditorMode) return;
           const exerciseId = workout.exercises[idx].exerciseId;
@@ -4467,8 +4490,8 @@
           const banded = isBandedExercise(item.exerciseId);
           const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
           const est1RM = banded ? null : calculate1RM(item.weight, item.reps, item.exerciseId);
-          if (!banded && est1RM <= 0) {
-            showToast('Select weight and reps first');
+          if (!banded && !(Number(item.reps) > 0)) {
+            showToast('Select reps first');
             return;
           }
           appState.activeWorkoutId = workout.id;
@@ -4502,7 +4525,9 @@
           showToast(
             banded
               ? `Logged ${getExerciseMeta(item.exerciseId).name}: ${bandLevel} band × ${item.reps} reps`
-              : `Logged ${getExerciseMeta(item.exerciseId).name}: ${est1RM} ${appState.unit} Est. 1RM`
+              : est1RM > 0
+                ? `Logged ${getExerciseMeta(item.exerciseId).name}: ${est1RM} ${appState.unit} Est. 1RM`
+                : `Logged ${getExerciseMeta(item.exerciseId).name}: ${item.reps} reps`
           );
         }
 
@@ -4525,7 +4550,7 @@
         copyTextareaValue(
           'lift-export-routines-textarea',
           buildRoutinesExportPayload(),
-          'Routines & exercises JSON copied'
+          '✓ Export successful: routines copied to clipboard'
         );
       });
 
@@ -4533,7 +4558,7 @@
         copyTextareaValue(
           'lift-export-logs-textarea',
           buildLogsExportPayload(),
-          'Logged exercise data JSON copied'
+          '✓ Export successful: logged data copied to clipboard'
         );
       });
 
@@ -4587,7 +4612,7 @@
           syncExportTextareas();
           importArea.value = '';
           renderWorkoutView();
-          showToast('Routines & exercises imported (logged data untouched)');
+          showToast(`✓ Import successful: ${importedWorkouts.length} ${importedWorkouts.length === 1 ? 'routine' : 'routines'} (logged data untouched)`);
         } catch (_err) {
           showToast('Invalid routines JSON. Import failed.');
         }
@@ -4635,7 +4660,7 @@
           if (!document.getElementById('lift-view-analytics').classList.contains('hidden')) {
             renderAnalyticsView();
           }
-          showToast('Logged exercise data imported (routines untouched)');
+          showToast(`✓ Import successful: ${importedHistory.length} log ${importedHistory.length === 1 ? 'entry' : 'entries'} (routines untouched)`);
         } catch (_err) {
           showToast('Invalid logs JSON. Import failed.');
         }
@@ -4704,7 +4729,7 @@
           const banded = isBandedExercise(item.exerciseId);
           const bandLevel = banded ? normalizeBandLevel(item.band || item.weight) : null;
           const est1RM = banded ? null : calculate1RM(item.weight, item.reps, item.exerciseId);
-          if ((banded || est1RM > 0) && (completedCounts[idx] || 0) === 0) {
+          if ((banded || Number(item.reps) > 0) && (completedCounts[idx] || 0) === 0) {
             appState.history.push({
               date: timestamp,
               workoutId: workout.id,
@@ -4793,6 +4818,7 @@
           time: '07:00',
           scheduledTitle: 'Midnight Daily Baseline Penalty',
           scheduledPoints: -50,
+          todoEscalation: 1,
           lastExtractDate: '1970-01-01',
           initialStartupDate: null,
           lastRefreshDate: null,
@@ -5245,6 +5271,17 @@
         return computeNextResetMs(timeStr, config, nowMs);
       }
 
+      // A to-do's current penalty: its own points plus what it has built up while left open.
+      function getDisplayPoints(h) {
+        const base = Math.abs(Number(h.points) || 0);
+        return h.type === 'negative' ? base + (Number(h.extraPenalty) || 0) : base;
+      }
+
+      function getTodoEscalation(cfg) {
+        const value = Number(cfg && cfg.todoEscalation);
+        return Number.isFinite(value) && value >= 0 ? value : 1;
+      }
+
       function checkResetRollover() {
         const now = new Date();
         const nowMs = now.getTime();
@@ -5267,7 +5304,9 @@
 
           appState.habits.forEach((h) => {
             if (h.type === 'negative' && !h.completed) {
-              const penalty = Math.abs(Number(h.points) || 0);
+              const penalty = getDisplayPoints(h);
+              // Still open, so it costs more next time.
+              h.extraPenalty = (Number(h.extraPenalty) || 0) + getTodoEscalation(cfg);
               if (penalty > 0) {
                 appState.balance -= penalty;
                 const displayTitle = h.icon ? `${h.icon} ${h.title}` : h.title;
@@ -5523,7 +5562,8 @@
           const showProgress = isPositive && !h.groupId && maxLimit > 1;
           const showSubtext = Boolean((h.subtext || '').trim());
           const isTodoCompleted = !isPositive && Boolean(h.completed);
-          const isZeroPts = Number(h.points) === 0;
+          const shownPts = getDisplayPoints(h);
+          const isZeroPts = shownPts === 0;
           const accentBadge = isZeroPts
             ? 'bg-slate-800 text-slate-400'
             : isPositive
@@ -5661,7 +5701,7 @@
                     ) : ''}
 
                     <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${accentBadge}">
-                      ${isZeroPts ? '0 pts' : (isPositive ? `+${h.points} pts` : `-${h.points} pts`)}
+                      ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts`)}
                     </span>
                   </div>
                 </div>
@@ -5787,7 +5827,7 @@
               </div>
 
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${accentBadge} shrink-0">
-                ${isZeroPts ? '0 pts' : (isPositive ? `+${h.points} pts` : `-${h.points} pts`)}
+                ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts`)}
               </span>
             </div>
           `;
@@ -6418,6 +6458,7 @@
           const h = appState.habits.find((x) => x.id === restoreBtn.dataset.pqRestoreTodo);
           if (h) {
             h.completed = false;
+            h.extraPenalty = 0;
             saveState();
             preserveScroll(() => renderHabits());
             showToast(`Restored "${h.title}" to active to-dos`, 'info');
@@ -6697,13 +6738,75 @@
         previewEl.textContent = nextDate.toUTCString().replace('GMT', 'UTC');
       }
 
+      function syncPqExportTextareas() {
+        const { habits, rewards, resetConfig, balance, logs } = appState;
+        document.getElementById('pq-exportSetupTextarea').value = JSON.stringify({ habits, rewards, resetConfig }, null, 2);
+        document.getElementById('pq-exportLogsTextarea').value = JSON.stringify({ balance, logs }, null, 2);
+      }
+
+      function copyPqExport(textareaId, label) {
+        const textarea = document.getElementById(textareaId);
+        textarea.select();
+        if (document.execCommand('copy')) {
+          showToast(`✓ Export successful: ${label} copied to clipboard`, 'success');
+        } else {
+          showToast('Copy failed. Select the text and copy it manually.', 'danger');
+        }
+      }
+
+      // Read a pasted export, apply it, and report the result. Old full backups work in either box.
+      function importPqData(textareaId, apply) {
+        const textarea = document.getElementById(textareaId);
+        const raw = textarea.value.trim();
+        if (!raw) {
+          showToast('Paste valid JSON first', 'danger');
+          return;
+        }
+        try {
+          const message = apply(JSON.parse(raw));
+          saveState();
+          renderAll();
+          closeBackupModal();
+          textarea.value = '';
+          showToast(message, 'success');
+        } catch (_err) {
+          showToast('Invalid JSON format. Import failed.', 'danger');
+        }
+      }
+
+      function applyPqSetup(parsed) {
+        if (!parsed || !Array.isArray(parsed.habits)) throw new Error('Invalid setup');
+        const habits = parsed.habits.map(normalizeHabit);
+        // Take the schedule settings but keep this device's refresh history.
+        const incoming = parsed.resetConfig || {};
+        const config = { ...appState.resetConfig };
+        ['time', 'scheduledTitle', 'scheduledPoints', 'todoEscalation'].forEach((key) => {
+          if (incoming[key] !== undefined) config[key] = incoming[key];
+        });
+        if (incoming.time !== undefined) {
+          config.nextScheduledRefreshDate = new Date(computeNextRefreshMsForTime(config.time, Date.now())).toISOString();
+        }
+        appState.habits = habits;
+        appState.rewards = Array.isArray(parsed.rewards) ? parsed.rewards : [];
+        appState.resetConfig = config;
+        return `✓ Import successful: ${habits.length} habits and to-dos, ${appState.rewards.length} rewards`;
+      }
+
+      function applyPqLogs(parsed) {
+        if (!parsed || !Array.isArray(parsed.logs) || typeof parsed.balance !== 'number') throw new Error('Invalid logs');
+        appState.logs = parsed.logs;
+        appState.balance = parsed.balance;
+        return `✓ Import successful: ${parsed.logs.length} log ${parsed.logs.length === 1 ? 'entry' : 'entries'}`;
+      }
+
       function openBackupModal() {
         resetConfirmButtonState();
-        document.getElementById('pq-exportTextarea').value = JSON.stringify(appState, null, 2);
+        syncPqExportTextareas();
 
         const cfg = appState.resetConfig || DEFAULT_STATE.resetConfig;
         document.getElementById('pq-resetTimeInput').value = cfg.time || '07:00';
         document.getElementById('pq-scheduledTitleInput').value = cfg.scheduledTitle || '';
+        document.getElementById('pq-todoEscalationInput').value = getTodoEscalation(cfg);
         document.getElementById('pq-scheduledPointsInput').value =
           typeof cfg.scheduledPoints === 'number' && cfg.scheduledPoints !== 0 ? cfg.scheduledPoints : '';
 
@@ -6746,77 +6849,34 @@
           return;
         }
 
+        const escalationRaw = document.getElementById('pq-todoEscalationInput').value.trim();
+        const escalationVal = escalationRaw === '' ? 1 : Number(escalationRaw);
+        if (!Number.isInteger(escalationVal) || escalationVal < 0) {
+          showToast('Extra to-do penalty must be a whole number, 0 or higher', 'danger');
+          return;
+        }
+
         const nextMs = computeNextRefreshMsForTime(timeVal, Date.now());
         appState.resetConfig = {
           ...appState.resetConfig,
           time: timeVal,
           scheduledTitle: schedTitleVal || 'Scheduled Daily Adjustment',
           scheduledPoints: schedPointsVal,
+          todoEscalation: escalationVal,
           nextScheduledRefreshDate: new Date(nextMs).toISOString()
         };
 
         saveState();
         updateNextRefreshPreview();
-        document.getElementById('pq-exportTextarea').value = JSON.stringify(appState, null, 2);
+        syncPqExportTextareas();
         const nextUtcStr = new Date(nextMs).toUTCString().replace('GMT', 'UTC');
         showToast(`Schedule saved! Next refresh: ${nextUtcStr}`, 'success');
       });
 
-      document.getElementById('pq-copyBackupBtn').addEventListener('click', () => {
-        const textarea = document.getElementById('pq-exportTextarea');
-        textarea.select();
-        document.execCommand('copy');
-        showToast('Backup JSON copied to clipboard!', 'success');
-      });
-
-      document.getElementById('pq-importBackupBtn').addEventListener('click', () => {
-        const raw = document.getElementById('pq-importTextarea').value.trim();
-        if (!raw) {
-          showToast('Paste valid JSON first', 'danger');
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.balance !== 'number' || !Array.isArray(parsed.habits)) {
-            throw new Error('Invalid structure');
-          }
-          const now = new Date();
-          const nowMs = now.getTime();
-          const importedCfg = parsed.resetConfig
-            ? { ...DEFAULT_STATE.resetConfig, ...parsed.resetConfig }
-            : { ...DEFAULT_STATE.resetConfig };
-
-          if (!importedCfg.lastRefreshDate && !importedCfg.lastResetTimestamp) {
-            importedCfg.lastRefreshDate = now.toISOString();
-            importedCfg.lastResetTimestamp = nowMs;
-            importedCfg.hasRefreshedOnce = false;
-          } else if (!importedCfg.lastResetTimestamp && importedCfg.lastRefreshDate) {
-            const p = Date.parse(importedCfg.lastRefreshDate);
-            if (!Number.isNaN(p)) importedCfg.lastResetTimestamp = p;
-          }
-
-          if (!importedCfg.nextScheduledRefreshDate || Number.isNaN(Date.parse(importedCfg.nextScheduledRefreshDate))) {
-            importedCfg.nextScheduledRefreshDate = new Date(
-              computeNextRefreshMsForTime(importedCfg.time || '07:00', nowMs)
-            ).toISOString();
-          }
-
-          appState = {
-            balance: parsed.balance,
-            resetConfig: importedCfg,
-            habits: parsed.habits.map(normalizeHabit),
-            rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
-            logs: Array.isArray(parsed.logs) ? parsed.logs : []
-          };
-          saveState();
-          renderAll();
-          closeBackupModal();
-          document.getElementById('pq-importTextarea').value = '';
-          showToast('Backup restored successfully!', 'success');
-        } catch (_err) {
-          showToast('Invalid JSON format. Restore failed.', 'danger');
-        }
-      });
+      document.getElementById('pq-copySetupBtn').addEventListener('click', () => copyPqExport('pq-exportSetupTextarea', 'habits, to-dos and rewards'));
+      document.getElementById('pq-copyLogsBtn').addEventListener('click', () => copyPqExport('pq-exportLogsTextarea', 'activity logs'));
+      document.getElementById('pq-importSetupBtn').addEventListener('click', () => importPqData('pq-importSetupTextarea', applyPqSetup));
+      document.getElementById('pq-importLogsBtn').addEventListener('click', () => importPqData('pq-importLogsTextarea', applyPqLogs));
 
       document.getElementById('pq-resetConfirmBtn').addEventListener('click', () => {
         const btn = document.getElementById('pq-resetConfirmBtn');
