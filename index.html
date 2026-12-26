@@ -6898,7 +6898,7 @@
     </header>
     <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-28 space-y-4">
       <p id="inv-status" role="status" class="text-xs text-amber-300"></p>
-      <div id="inv-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
+      <div id="inv-tabs" class="flex overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
       <div id="inv-content" class="space-y-4"></div>
     </main>
     <div id="inv-settings" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -7225,28 +7225,192 @@
         return flows;
       }
 
-      // Add future views here (e.g. time-weighted return): each gives a label and a result for cash flows.
-      // Time-weighted returns will also need historical prices on each transaction date.
+      function annualise(total, days) {
+        return days < 365 ? { value: total - 1, note: 'period' } : { value: Math.pow(total, 365 / days) - 1, note: 'per year' };
+      }
+
+      // Price of a holding on a date: downloaded weekly close, else estimated between your own trade prices.
+      function priceOn(h, date) {
+        const history = (state.history || {})[h.key] || {};
+        for (let i = 0, t = Date.parse(date); i < 10; i++, t -= DAY) {
+          const close = history[new Date(t).toISOString().slice(0, 10)];
+          if (close) return close;
+        }
+        if (!h.points) {
+          h.points = h.txns.filter((t) => t.type !== 'dividend' && t.qty).map((t) => {
+            const paid = Math.abs(t.cash / t.qty);
+            const fx = t.currency === h.currency ? 1 : (t.currency === 'USD' ? usdCad(t.date) : 1 / usdCad(t.date));
+            return [t.date, paid * fx];
+          });
+          if (h.open && state.prices[h.key]) h.points.push([state.prices[h.key].date, state.prices[h.key].value]);
+          h.points.sort((a, b) => a[0].localeCompare(b[0]));
+        }
+        const next = h.points.findIndex((x) => x[0] >= date);
+        if (!h.points.length) return 0;
+        if (next === 0) return h.points[0][1];
+        if (next < 0) return h.points[h.points.length - 1][1];
+        const [d0, p0] = h.points[next - 1], [d1, p1] = h.points[next];
+        return p0 + (p1 - p0) * ((Date.parse(date) - Date.parse(d0)) / (Date.parse(d1) - Date.parse(d0) || 1));
+      }
+
+      // Walk the dates in order, giving value, money added and dividends at each one. Null without FX rates.
+      function timeline(list, cad, extraDates) {
+        const rate = (from, to, date) => (from === to ? 1 : from === 'USD' ? usdCad(date) : 1 / usdCad(date));
+        const all = list.flatMap((h) => h.txns.map((t) => ({ ...t, h }))).sort((a, b) => a.date.localeCompare(b.date));
+        const end = list.reduce((a, h) => (h.asOf > a ? h.asOf : a), '');
+        const dates = [...new Set(all.map((t) => t.date).concat(extraDates || [], end))].filter((d) => d <= end).sort();
+        const shares = new Map();
+        const out = [];
+        let n = 0;
+        for (const date of dates) {
+          let added = 0, income = 0, value = 0;
+          for (; n < all.length && all[n].date <= date; n++) {
+            const t = all[n];
+            const fx = rate(t.currency, cad ? 'CAD' : t.h.currency, t.date);
+            if (!Number.isFinite(fx) || !fx) return null;
+            if (t.type === 'dividend') income += t.cash * fx;
+            else {
+              added -= t.cash * fx;
+              shares.set(t.h, (shares.get(t.h) || 0) + (t.type === 'sell' ? -Math.abs(t.qty) : t.qty));
+            }
+          }
+          for (const [h, qty] of shares) {
+            if (qty <= 1e-6) continue;
+            const fx = rate(h.currency, cad ? 'CAD' : h.currency, date);
+            if (!Number.isFinite(fx) || !fx) return null;
+            value += qty * priceOn(h, date) * fx;
+          }
+          out.push({ date, value, added, income });
+        }
+        return out;
+      }
+
+      const panel = (title, body) => `<div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2"><p class="text-sm font-bold text-white">${title}</p>${body}</div>`;
+      const bar = (label, share, text) => `<div class="text-xs"><div class="flex justify-between gap-2 text-zinc-300"><span>${esc(label)}</span><span>${text}</span></div><div class="h-1.5 mt-1 rounded-full bg-zinc-800"><div class="h-1.5 rounded-full bg-sky-400" style="width:${Math.max(0, Math.min(100, share * 100))}%"></div></div></div>`;
+      const historyButton = () => panel('Price history', '<p class="text-[11px] text-zinc-400">Past values are estimated from your trade prices until history is downloaded. The free key may need more than one day. Crypto stays estimated.</p><button type="button" data-history class="w-full py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Download price history</button>');
+
+      // Return views have compute(holdings, inCad); other views have render(holdings).
       const METRICS = {
         mwr: {
           label: 'Money-Weighted',
-          help: 'Annualised return that accounts for the size and timing of every buy and sell. Histories under a year show the return for the period.',
-          compute(flows) {
-            const rate = xirr(flows);
-            if (rate === null) return null;
+          help: 'Your personal return: accounts for the size and timing of every buy, sell and dividend. Histories under a year show the return for the period.',
+          compute(list, cad) {
+            const flows = flowsFor(list, cad);
+            const r = flows ? xirr(flows) : null;
+            if (r === null) return null;
             const times = flows.map((f) => Date.parse(f.date));
-            const years = (Math.max(...times) - Math.min(...times)) / DAY / 365;
-            return years < 1 ? { value: Math.pow(1 + rate, years) - 1, note: 'period' } : { value: rate, note: 'per year' };
+            const days = (Math.max(...times) - Math.min(...times)) / DAY;
+            return annualise(Math.pow(1 + r, days / 365), days);
+          }
+        },
+        twr: {
+          label: 'Time-Weighted',
+          help: 'How the investments performed regardless of when you added money. Use this to compare against an index.',
+          compute(list, cad) {
+            const line = timeline(list, cad);
+            if (!line || !line.length) return null;
+            let total = 1, before = 0, days = 0, last = null;
+            for (const point of line) {
+              if (before > 0) {
+                total *= (point.value - point.added + point.income) / before;
+                days += (Date.parse(point.date) - Date.parse(last)) / DAY;
+              } else if (point.added > 0 && point.value > 0) total *= point.value / point.added;
+              before = point.value;
+              last = point.date;
+            }
+            return total > 0 ? annualise(total, days) : null;
+          }
+        },
+        growth: {
+          label: 'Growth',
+          render(list) {
+            const first = list.reduce((a, h) => h.txns.reduce((b, t) => (t.date < b ? t.date : b), a), today());
+            const months = [];
+            for (let d = new Date(`${first}T00:00:00Z`); d.toISOString().slice(0, 10) < today(); d.setUTCMonth(d.getUTCMonth() + 1, 1)) months.push(d.toISOString().slice(0, 10));
+            const line = timeline(list, true, months);
+            if (!line || line.length < 2) return panel('Growth', '<p class="text-xs text-zinc-400">Not enough data or exchange rates yet.</p>');
+            let invested = 0;
+            const points = line.map((p) => ({ t: Date.parse(p.date), value: p.value, invested: (invested += p.added) }));
+            const max = Math.max(1, ...points.map((p) => Math.max(p.value, p.invested)));
+            const t0 = points[0].t, span = points[points.length - 1].t - t0 || 1;
+            const path = (k, color) => `<polyline fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" points="${points.map((p) => `${(((p.t - t0) / span) * 300).toFixed(1)},${(150 - (Math.max(0, p[k]) / max) * 145).toFixed(1)}`).join(' ')}" />`;
+            const end = points[points.length - 1];
+            return panel('Value vs money invested (CAD)', `<svg viewBox="0 0 300 150" preserveAspectRatio="none" class="w-full h-48" role="img" aria-label="Portfolio value and money invested over time">${path('invested', '#71717a')}${path('value', '#38bdf8')}</svg>
+              <div class="flex justify-between text-[10px] text-zinc-500"><span>${first}</span><span>peak ${money(max, 'CAD')}</span><span>${line[line.length - 1].date}</span></div>
+              <p class="text-xs"><span class="text-sky-400">● Value ${money(end.value, 'CAD')}</span> · <span class="text-zinc-400">● Net invested ${money(end.invested, 'CAD')}</span></p>`) + historyButton();
+          }
+        },
+        income: {
+          label: 'Dividends',
+          render() {
+            const years = new Map(), symbols = new Map();
+            let total = 0, recent = 0;
+            const yearAgo = new Date(Date.now() - 365 * DAY).toISOString().slice(0, 10);
+            for (const t of state.txns.filter((x) => x.type === 'dividend')) {
+              const v = t.cash * (t.currency === 'USD' ? usdCad(t.date) : 1);
+              if (!v) continue;
+              years.set(t.date.slice(0, 4), (years.get(t.date.slice(0, 4)) || 0) + v);
+              symbols.set(t.symbol, (symbols.get(t.symbol) || 0) + v);
+              total += v;
+              if (t.date >= yearAgo) recent += v;
+            }
+            if (!total) return panel('Dividends', '<p class="text-xs text-zinc-400">No dividends in your data.</p>');
+            const bars = (entries) => { const max = Math.max(...entries.map((e) => e[1])); return entries.map(([k, v]) => bar(k, v / max, money(v, 'CAD'))).join(''); };
+            return panel('Dividend income (CAD)', `<p class="text-xs text-zinc-300">Last 12 months ${money(recent, 'CAD')} · All time ${money(total, 'CAD')}</p>`)
+              + panel('By year', bars([...years].sort())) + panel('By holding', bars([...symbols].sort((a, b) => b[1] - a[1])));
+          }
+        },
+        allocation: {
+          label: 'Allocation',
+          render(list) {
+            const rows = list.filter((h) => h.value > 0).map((h) => ({ h, v: h.value * (h.currency === 'USD' ? usdCad(h.asOf) : 1) })).sort((a, b) => b.v - a.v);
+            const total = rows.reduce((a, r) => a + r.v, 0);
+            if (!total) return panel('Allocation', '<p class="text-xs text-zinc-400">Add current prices and exchange rates to see this.</p>');
+            const group = (keyOf) => { const m = new Map(); rows.forEach((r) => m.set(keyOf(r.h), (m.get(keyOf(r.h)) || 0) + r.v)); return [...m].sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(k, v / total, `${((v / total) * 100).toFixed(1)}%`)).join(''); };
+            const top = rows.slice(0, 5).reduce((a, r) => a + r.v, 0) / total;
+            return panel('Concentration', `<p class="text-xs text-zinc-300">Your top ${Math.min(5, rows.length)} holdings are ${(top * 100).toFixed(1)}% of the portfolio.</p>`)
+              + panel('By trading currency', group((h) => h.currency)) + panel('By type', group((h) => (CRYPTO[h.symbol] ? 'Crypto' : 'Stocks & ETFs'))) + panel('By holding', group((h) => h.symbol));
           }
         }
       };
+
+      async function updateHistory() {
+        if (updating) return;
+        const status = (text) => { $('inv-status').textContent = text; };
+        if (!state.apiKey) { status('Add a free Alpha Vantage key in Settings first.'); return; }
+        updating = true;
+        state.history = state.history || {};
+        const todo = holdings().filter((h) => !CRYPTO[h.symbol] && !state.history[h.key]);
+        try {
+          for (let i = 0; i < todo.length; i++) {
+            const h = todo[i];
+            const symbol = h.symbol.replace('.', '-') + (h.currency === 'CAD' ? '.TRT' : '');
+            status(`Downloading history… ${i + 1} of ${todo.length}`);
+            const data = await getJson(`https://www.alphavantage.co/query?function=TIME_SERIES_WEEKLY&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(state.apiKey)}`);
+            if (data.Note || data.Information) {
+              status(`Not all history was downloaded: ${todo.length - i} left. The limit was reached or the key was rejected; try again tomorrow.`);
+              return;
+            }
+            const from = h.txns.reduce((a, t) => (t.date < a ? t.date : a), today());
+            state.history[h.key] = Object.fromEntries(Object.entries(data['Weekly Time Series'] || {}).filter(([d]) => d >= from).map(([d, row]) => [d, Number(row['4. close'])]));
+            save();
+            await wait(13000);
+          }
+          status('✓ Price history is up to date');
+        } catch (_e) {
+          status('Could not reach the price service. Try again later.');
+        } finally {
+          updating = false;
+          render();
+        }
+      }
 
       const money = (n, currency) => n.toLocaleString('en-CA', { style: 'currency', currency });
       const pct = (r) => (r ? `<span class="${r.value >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${(r.value * 100).toFixed(2)}%</span> <span class="text-[10px] text-zinc-500">${r.note}</span>` : '<span class="text-zinc-500">—</span>');
 
       function render() {
         const metric = METRICS[view];
-        $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 py-2 rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
+        $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
         const list = holdings();
         if (!list.length) {
           $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Add transactions or import a CSV in Settings. CSV columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
@@ -7254,12 +7418,21 @@
         }
         const ready = list.filter((h) => h.value !== null);
         const flows = flowsFor(ready, true);
-        const total = flows ? metric.compute(flows) : null;
+        const total = flows && metric.compute ? metric.compute(ready, true) : null;
         const value = flows ? ready.reduce((s, h) => s + (h.value ? h.value * (h.currency === 'USD' ? usdCad(h.asOf) : 1) : 0), 0) : null;
         const gain = flows ? flows.reduce((s, f) => s + f.amount, 0) : null;
         const complete = ready.length === list.length;
         const card = 'p-4 rounded-2xl bg-zinc-900 border border-zinc-800';
         const input = 'w-28 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-base sm:text-xs text-white';
+        // The homepage preview always shows the money-weighted figure.
+        const preview = METRICS.mwr.compute(ready, true);
+        try {
+          localStorage.setItem(`${KEY}_summary`, JSON.stringify({ ret: preview ? `${(preview.value * 100).toFixed(2)}%${complete ? '' : ' (partial)'}` : '—', count: list.filter((h) => h.open).length }));
+        } catch (_e) { /* preview only */ }
+        if (!metric.compute) {
+          $('inv-content').innerHTML = (complete ? '' : '<p class="text-xs text-amber-300">Holdings without a current price are left out.</p>') + metric.render(ready);
+          return;
+        }
         $('inv-content').innerHTML = `
           <div class="${card}">
             <p class="text-xs text-zinc-400">Combined ${metric.label.toLowerCase()} return (CAD)</p>
@@ -7271,6 +7444,7 @@
             </div>
             <p class="text-[11px] text-zinc-500 mt-2">${metric.help}</p>
           </div>
+          ${view === 'twr' ? historyButton() : ''}
           <div class="${card} space-y-2 text-xs">
             <button type="button" data-update class="w-full py-2 rounded-xl bg-sky-500 text-zinc-950 font-bold">Update prices</button>
           </div>
@@ -7282,16 +7456,14 @@
               <div class="min-w-[8rem]">
                 <p class="text-sm font-bold text-white">${esc(h.symbol)} <span class="text-[10px] text-zinc-500">${h.currency}</span></p>
                 <p class="text-[11px] text-zinc-400">${h.open ? `${+h.shares.toFixed(4)} shares` : 'Sold'}${h.value ? ` · ${money(h.value, h.currency)}` : ''}</p>
+                ${h.value && value > 0 ? `<p class="text-[11px] text-sky-300">${((h.value * (h.currency === 'USD' ? usdCad(h.asOf) : 1)) / value * 100).toFixed(1)}% of portfolio${complete ? '' : ' (priced holdings)'}</p>` : ''}
               </div>
               ${h.open ? `<label class="text-[11px] text-zinc-400">Current price<br><input data-price="${esc(h.key)}" type="number" step="any" min="0" value="${state.prices[h.key] ? state.prices[h.key].value : ''}" class="${input}" />${state.prices[h.key] ? `<span class="block text-[10px] text-zinc-500">as of ${state.prices[h.key].date}</span>` : ''}</label>` : ''}
-              <div class="text-right text-lg font-bold ml-auto">${pct(own ? metric.compute(own) : null)}
+              <div class="text-right text-lg font-bold ml-auto">${pct(own ? metric.compute([h], false) : null)}
                 ${own ? `<p class="text-[11px] font-normal text-zinc-400">Gain ${money(own.reduce((s, f) => s + f.amount, 0), h.currency)}</p>` : ''}
               </div>
             </div>`;
           }).join('')}`;
-        try {
-          localStorage.setItem(`${KEY}_summary`, JSON.stringify({ ret: total ? `${(total.value * 100).toFixed(2)}%${complete ? '' : ' (partial)'}` : '—', count: list.filter((h) => h.open).length }));
-        } catch (_e) { /* preview only */ }
       }
 
       function fxNote() {
@@ -7361,6 +7533,7 @@
       });
       $('inv-content').addEventListener('click', (event) => {
         if (event.target.closest('[data-update]')) updatePrices();
+        if (event.target.closest('[data-history]')) updateHistory();
       });
       $('inv-tabs').addEventListener('click', (event) => {
         const btn = event.target.closest('[data-view]');
