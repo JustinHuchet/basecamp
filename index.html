@@ -7170,7 +7170,9 @@
           const key = t.source || 'Other';
           if (!latest.has(key) || t.date > latest.get(key)) latest.set(key, t.date);
         });
-        return [...latest].sort((a, b) => a[0].localeCompare(b[0]));
+        // Platform A–Z (the source without its account digits), then newest first.
+        const platform = (source) => source.split(' ')[0];
+        return [...latest].sort((a, b) => platform(a[0]).localeCompare(platform(b[0])) || b[1].localeCompare(a[1]));
       }
 
       // Annualised money-weighted return (XIRR) from dated cash flows, by bisection.
@@ -7466,7 +7468,7 @@
             return `<div class="${card} flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-[8rem]">
                 <p class="text-sm font-bold text-white">${esc(h.symbol)} <span class="text-[10px] text-zinc-500">${h.currency}</span></p>
-                <p class="text-[11px] text-zinc-400">${h.open ? `${+h.shares.toFixed(4)} shares` : 'Sold'}${h.value ? ` · ${money(h.value, h.currency)}` : ''}</p>
+                <p class="text-[11px] text-zinc-400">${h.open ? `${+h.shares.toPrecision(7)} shares` : 'Sold'}${h.value ? ` · ${money(h.value, h.currency)}` : ''}</p>
                 ${h.value && value > 0 ? `<p class="text-[11px] text-sky-300">${((h.value * (h.currency === 'USD' ? usdCad(h.asOf) : 1)) / value * 100).toFixed(1)}% of portfolio${complete ? '' : ' (priced holdings)'}</p>` : ''}
               </div>
               ${h.open ? `<label class="text-[11px] text-zinc-400">Current price<br><input data-price="${esc(h.key)}" type="number" step="any" min="0" value="${state.prices[h.key] ? state.prices[h.key].value : ''}" class="${input}" />${state.prices[h.key] ? `<span class="block text-[10px] text-zinc-500">as of ${state.prices[h.key].date}</span>` : ''}</label>` : ''}
@@ -7579,7 +7581,7 @@
       function renderManual() {
         $('inv-manual-list').innerHTML = state.txns.map((t, i) => (t.source !== 'Manual' ? '' : `
           <li class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 bg-zinc-900 rounded-lg px-2 py-1.5">
-            <span>${esc(t.date)} · ${esc(t.type)} ${t.qty ? +t.qty.toFixed(6) : ''} ${esc(t.symbol)} · ${money(Math.abs(t.cash), t.currency)}</span>
+            <span>${esc(t.date)} · ${esc(t.type)} ${t.qty ? +t.qty.toPrecision(7) : ''} ${esc(t.symbol)} · ${money(Math.abs(t.cash), t.currency)}</span>
             <button type="button" data-remove="${i}" aria-label="Remove transaction" class="text-rose-400 px-2 text-sm cursor-pointer">×</button>
           </li>`)).join('');
       }
