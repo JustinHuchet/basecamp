@@ -536,6 +536,24 @@
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     window.addEventListener('load', () => window.scrollTo(0, 0));
   </script>
+  <style>
+    #inv-app, #nut-app { font-family: 'Inter', sans-serif; }
+
+    /* Rounded corners where content scrolls under a pinned toggle */
+    .ll-round-under { --ll-side: 0px; }
+    .ll-round-under.ll-inset { --ll-side: 0.75rem; --ll-bg: #09090b; }
+    @media (min-width: 640px) { .ll-round-under.ll-inset { --ll-side: 1.5rem; } }
+    .ll-round-under::before, .ll-round-under::after {
+      content: ""; position: absolute; top: 100%; width: 16px; height: 16px; pointer-events: none; opacity: 0;
+    }
+    .ll-round-under::before { left: var(--ll-side); background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--ll-bg) 16px); }
+    .ll-round-under::after { right: var(--ll-side); background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--ll-bg) 16px); }
+    html.ll-scrolled .ll-round-under::before, html.ll-scrolled .ll-round-under::after { opacity: 1; }
+  </style>
+  <script>
+    // Only round the corners once something has scrolled underneath.
+    window.addEventListener('scroll', () => document.documentElement.classList.toggle('ll-scrolled', window.scrollY > 4), { passive: true });
+  </script>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- ==================== SECTION 0: LifeLogs SPLASH HUB (#/) ==================== -->
@@ -686,32 +704,13 @@
 
       <!-- Sticky Top Navigation Header -->
       <header id="lift-mainHeader" class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-nowrap items-center justify-between gap-2 min-w-0">
-          <!-- Back to LifeLogs + Workouts Brand Mark -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <a
-              href="#/"
-              title="Back to LifeLogs"
-              class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-semibold transition active:scale-95 shrink-0"
-            >
-              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              <span class="hidden sm:inline">Back</span>
-            </a>
-
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-              <svg class="w-4 h-4 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <div class="max-w-3xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+          <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-emerald-400 text-lg shrink-0">‹</a>
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
-              </svg>
-            </div>
-            <span class="hidden md:inline text-sm font-extrabold tracking-tight text-white">Workouts</span>
-          </div>
-
-
-          <!-- Editor Toggle & Settings Controls -->
-          <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button
+              </svg></span>
+          <h1 class="text-sm font-bold text-white flex-1 min-w-0 truncate">Workouts</h1>
+          <button
               id="lift-toggle-editor-btn"
               type="button"
               class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap"
@@ -721,8 +720,7 @@
               </svg>
               <span id="lift-toggle-editor-label">Editor</span>
             </button>
-
-            <button
+          <button
               id="lift-open-settings-btn"
               type="button"
               title="Settings, Units & Backup"
@@ -733,17 +731,33 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </button>
-          </div>
         </div>
       </header>
 
       <!-- Main Content Area -->
-      <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 pb-28">
+      <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 pt-0 pb-28">
         <!-- VIEW 1: ACTIVE WORKOUT -->
-        <section id="lift-view-workout" class="space-y-6">
+        <section id="lift-view-workout" class="space-y-2">
+          <div id="lift-routineBar" class="ll-round-under sticky z-30 py-2 bg-[#09090b]" style="top: var(--lift-header-height); --ll-bg: #09090b">
+            <div class="flex items-center gap-1 overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800" id="lift-routine-pills-container"></div>
+          </div>
+
+          <!-- Start Workout -->
+          <button
+                    id="lift-start-workout-btn"
+                    type="button"
+                    class="w-full justify-center px-3 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="lift-start-workout-label">Start Workout</span>
+                  </button>
+
           <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/20">
             <!-- Sticky Current Workout & Horizontal Routine Selector -->
-            <div id="lift-workoutStickyHeader" class="lift-subsection-sticky-header mb-4 space-y-3">
+            <div id="lift-workoutStickyHeader" class="mb-4">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -762,17 +776,7 @@
                 <div class="flex items-center gap-2 shrink-0">
 
 
-                  <button
-                    id="lift-start-workout-btn"
-                    type="button"
-                    class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span id="lift-start-workout-label">Start Workout</span>
-                  </button>
+
 
                   <!-- Editor-Only: New Split Button -->
                   <div id="lift-new-routine-wrapper" class="hidden items-center gap-2 shrink-0">
@@ -786,8 +790,7 @@
                 </div>
               </div>
 
-              <!-- Horizontal Workout Switcher Pills -->
-              <div class="pt-0.5 flex items-center gap-2 overflow-x-auto pb-0.5" id="lift-routine-pills-container"></div>
+
             </div>
 
             <!-- Editor-Only Action Bar: Add Exercise Search Trigger -->
@@ -812,13 +815,9 @@
             <div id="lift-workout-exercises-list" class="space-y-2.5"></div>
           </div>
 
-          <!-- Complete Workout Footer Card -->
-          <div id="lift-complete-workout-card" class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-black/20">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-white">Finished with this session?</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">Completing saves your logged sets and advances your routine rotation.</p>
-            </div>
-            <button id="lift-complete-workout-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+          <!-- Complete Workout -->
+          <div id="lift-complete-workout-card">
+            <button id="lift-complete-workout-btn" class="w-full justify-center px-3 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -1064,73 +1063,24 @@
       <div id="pq-stickyGapMask" aria-hidden="true"></div>
 
       <!-- Solid Top Sticky Header -->
-      <header id="pq-mainHeader" class="sticky top-0 z-40 border-b border-slate-800 bg-[#070a13]">
-        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5">
-          <div class="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-            <!-- Back to LifeLogs + Habits Logo -->
-            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-              <a
-                id="pq-backToBasecampBtn"
-                href="#/"
-                title="Back to LifeLogs"
-                class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition active:scale-95 shrink-0"
-              >
-                <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="hidden sm:inline">Back</span>
-              </a>
-
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-                  <svg class="w-4 h-4 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <header id="pq-mainHeader" class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
+        <div class="max-w-3xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+          <a id="pq-backToBasecampBtn" href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-indigo-400 text-lg shrink-0">‹</a>
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2zm3 0v16m3-11h4m-4 4h4" />
-                  </svg>
-                </div>
-                <div class="hidden sm:block">
-                  <div class="text-sm font-extrabold tracking-tight leading-none text-white">
-                    Habits
-                  </div>
-                  <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase mt-0.5">Habits, To-Dos &amp; Rewards</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Centered Live Balance Pill & Today Stats (Matched to h-8 icon height) -->
-            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 min-w-0">
-              <div class="relative h-8 flex items-center gap-1.5 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-2.5 sm:px-3 shadow-lg shadow-indigo-950/40 shrink-0">
-                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden lg:inline">Balance:</span>
-                <div class="flex items-baseline gap-1">
-                  <span id="pq-liveBalance" class="text-base sm:text-lg font-black tracking-tight text-slate-400 leading-none">0</span>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-400 leading-none">PTS</span>
-                </div>
-                <div id="pq-floatingDeltaContainer" class="pointer-events-none absolute -top-2 right-1.5"></div>
-              </div>
-
-              <div class="h-8 flex items-center gap-1 sm:gap-2 bg-slate-900/90 border border-slate-800/80 rounded-xl px-2 sm:px-3 text-[10px] sm:text-xs shrink-0 whitespace-nowrap">
-                <span class="text-slate-400 font-medium">Today:</span>
-                <span id="pq-todayEarned" class="font-bold text-emerald-400">+0</span>
-                <span class="text-slate-700">/</span>
-                <span id="pq-todayLost" class="font-bold text-rose-400">-0</span>
-                <span class="text-slate-700">/</span>
-                <span id="pq-todaySpent" class="font-bold text-amber-400">0</span>
-              </div>
-            </div>
-
-            <!-- Action Controls & Quick Buttons -->
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-              <button
+                  </svg></span>
+          <h1 class="text-sm font-bold text-white flex-1 min-w-0 truncate">Habits</h1>
+          <button
                 id="pq-toggleEditHabitsBtn"
                 type="button"
-                class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/90 transition cursor-pointer whitespace-nowrap"
+                class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap"
               >
                 <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 <span id="pq-toggleEditHabitsLabel">Editor</span>
               </button>
-
-              <button
+          <button
                 id="pq-openBackupBtn"
                 type="button"
                 title="Settings, Schedule, Backup & Reset"
@@ -1141,20 +1091,46 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </button>
-            </div>
-          </div>
         </div>
       </header>
 
       <!-- Main Dashboard Grid -->
-      <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-6">
+      <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-0 space-y-2">
         <!-- Section 1: Positive Habits & Outstanding To-Dos (Unified 2-Column Grid) -->
+        <div id="pq-mainTabs" class="ll-round-under sticky z-30 py-2 bg-[#070a13]" style="top: var(--pq-header-height); --ll-bg: #070a13">
+          <nav class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+            <button type="button" data-pq-tab="positive" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Habits</button>
+            <button type="button" data-pq-tab="negative" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">To-Dos</button>
+            <button type="button" data-pq-tab="rewards" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Rewards</button>
+            <button type="button" data-pq-tab="activity" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Activity</button>
+          </nav>
+        </div>
+        <!-- Centered Live Balance Pill & Today Stats (Matched to h-8 icon height) -->
+            <div id="pq-statsSection" class="grid grid-cols-2 gap-2">
+              <div class="relative h-11 flex items-center justify-center gap-1.5 min-w-0 bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-2.5 sm:px-3 shadow-lg shadow-indigo-950/40 shrink-0">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden lg:inline">Balance:</span>
+                <div class="flex items-baseline gap-1">
+                  <span id="pq-liveBalance" class="text-base sm:text-lg font-black tracking-tight text-slate-400 leading-none">0</span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-400 leading-none">PTS</span>
+                </div>
+                <div id="pq-floatingDeltaContainer" class="pointer-events-none absolute -top-2 right-1.5"></div>
+              </div>
+
+              <div class="h-11 flex items-center justify-center gap-1 sm:gap-2 min-w-0 bg-zinc-900/90 border border-zinc-800/80 rounded-xl px-2 sm:px-3 text-[10px] sm:text-xs shrink-0 whitespace-nowrap">
+                <span class="text-slate-400 font-medium">Today:</span>
+                <span id="pq-todayEarned" class="font-bold text-emerald-400">+0</span>
+                <span class="text-slate-700">/</span>
+                <span id="pq-todayLost" class="font-bold text-rose-400">-0</span>
+                <span class="text-slate-700">/</span>
+                <span id="pq-todaySpent" class="font-bold text-amber-400">0</span>
+              </div>
+            </div>
         <section id="pq-habitsSection" aria-labelledby="pq-habits-heading">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <div>
             <!-- Positive Habits Column -->
             <div id="pq-positiveColumn" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/20">
               <div>
-                <div id="pq-positiveColumnHeader" class="pq-subsection-sticky-header mb-4 space-y-2.5">
+                <div id="pq-positiveColumnHeader" class="mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                       <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shrink-0">+</div>
@@ -1172,14 +1148,6 @@
                     </button>
                   </div>
 
-                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
-                    <button id="pq-tabPosBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition">
-                      Positive Habits
-                    </button>
-                    <button id="pq-tabNegBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
-                      Outstanding To-Dos
-                    </button>
-                  </div>
                 </div>
 
                 <form id="pq-positiveForm" class="hidden mb-4 p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-2.5">
@@ -1228,7 +1196,7 @@
             <!-- Negative Habits / Outstanding To-Dos Column -->
             <div id="pq-negativeColumn" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 flex flex-col shadow-xl shadow-black/25">
               <div>
-                <div id="pq-negativeColumnHeader" class="pq-subsection-sticky-header mb-4 space-y-2.5">
+                <div id="pq-negativeColumnHeader" class="mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                       <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">
@@ -1250,14 +1218,6 @@
                     </button>
                   </div>
 
-                  <div class="flex md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 w-full">
-                    <button id="pq-tabPosBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition">
-                      Positive Habits
-                    </button>
-                    <button id="pq-tabNegBtn2" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition">
-                      Outstanding To-Dos
-                    </button>
-                  </div>
                 </div>
 
                 <form id="pq-negativeForm" class="hidden mb-4 p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 space-y-2.5">
@@ -1306,8 +1266,8 @@
         </section>
 
         <!-- Section 2: Reward Store -->
-        <section aria-labelledby="pq-rewards-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
-          <div id="pq-rewardsColumnHeader" class="pq-subsection-sticky-header mb-4">
+        <section id="pq-rewardsSection" aria-labelledby="pq-rewards-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
+          <div id="pq-rewardsColumnHeader" class="mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
@@ -1360,12 +1320,12 @@
             </div>
           </form>
 
-          <div id="pq-rewardStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+          <div id="pq-rewardStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </section>
 
         <!-- Section 3: Activity Feed -->
         <section id="pq-activitySection" aria-labelledby="pq-log-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
-          <div id="pq-activityColumnHeader" class="pq-subsection-sticky-header mb-4">
+          <div id="pq-activityColumnHeader" class="mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
@@ -2683,19 +2643,11 @@
 
       function captureLiftInitialGapIfNeeded() {
         if (liftInitialGapCaptured || !isRouteActive()) return;
-        const mainHeader = document.getElementById('lift-mainHeader');
-        const subHeader = document.getElementById('lift-workoutStickyHeader');
-        const wrap = document.getElementById('lift-app-container');
-
-        if (mainHeader && subHeader && wrap && !wrap.getAnimations().length) {
-          const headerRect = mainHeader.getBoundingClientRect();
-          const subRect = subHeader.getBoundingClientRect();
-          if (headerRect.height > 0 && subRect.top >= headerRect.bottom) {
-            liftCapturedGapPx = Math.max(8, Math.round(subRect.top - headerRect.bottom));
-            liftInitialGapCaptured = true;
-            wrap.style.setProperty('--lift-sticky-gap', liftCapturedGapPx + 'px');
-          }
-        }
+        const main = document.querySelector('#lift-app-container main');
+        if (!main) return;
+        liftCapturedGapPx = Math.max(8, Math.round(parseFloat(window.getComputedStyle(main).paddingTop) || 16) + 1);
+        liftInitialGapCaptured = true;
+        document.getElementById('lift-app-container').style.setProperty('--lift-sticky-gap', liftCapturedGapPx + 'px');
       }
 
       // Measure again once the page's fade-in has finished.
@@ -3447,7 +3399,7 @@
             startBtn.classList.remove('hidden');
             startBtn.classList.add('flex');
             startLabel.textContent = 'Start Workout';
-            startBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+            startBtn.className = 'w-full justify-center px-3 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold border border-emerald-300/60 transition flex items-center gap-1.5 cursor-pointer';
           }
         }
 
@@ -3480,10 +3432,10 @@
           const isActive = w.id === activeWorkout.id;
           const isCurrentActive = currentActiveId === w.id;
           return `
-            <button data-lift-select-workout="${w.id}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 cursor-pointer ${
+            <button data-lift-select-workout="${w.id}" class="flex-1 shrink-0 justify-center whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
               isActive
-                ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
-                : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : 'text-zinc-400 hover:text-zinc-100'
             }">
               <span>${w.name}</span>
               ${isCurrentActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Active workout"></span>' : ''}
@@ -4345,13 +4297,7 @@
         viewedWorkoutId = selectedId;
         renderWorkoutView(selectedId);
 
-        const workoutSection = document.getElementById('lift-view-workout');
-        const mainHeader = document.getElementById('lift-mainHeader');
-        if (workoutSection) {
-          const headerOffset = mainHeader ? mainHeader.offsetHeight + 12 : 68;
-          const targetY = workoutSection.getBoundingClientRect().top + window.scrollY - headerOffset;
-          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-        }
+        window.scrollTo(0, 0);
       });
 
       document.getElementById('lift-muscle-filter-chips').addEventListener('click', (event) => {
@@ -4993,23 +4939,12 @@
 
       function captureInitialGapIfNeeded() {
         if (initialGapCaptured || !isRouteActive()) return;
-        const mainHeader = document.getElementById('pq-mainHeader');
-        const firstSubHeader =
-          document.getElementById('pq-positiveColumnHeader') ||
-          document.getElementById('pq-negativeColumnHeader') ||
-          document.getElementById('pq-rewardsColumnHeader') ||
-          document.getElementById('pq-activityColumnHeader');
-        const wrap = document.getElementById('pq-app-container');
-
-        if (mainHeader && firstSubHeader && wrap && !wrap.getAnimations().length) {
-          const headerRect = mainHeader.getBoundingClientRect();
-          const subRect = firstSubHeader.getBoundingClientRect();
-          if (headerRect.height > 0 && subRect.top >= headerRect.bottom) {
-            capturedGapPx = Math.max(8, Math.round(subRect.top - headerRect.bottom));
-            initialGapCaptured = true;
-            wrap.style.setProperty('--pq-sticky-gap', capturedGapPx + 'px');
-          }
-        }
+        const main = document.querySelector('#pq-app-container main');
+        if (!main) return;
+        // Page padding above the columns, plus the column's 1px border.
+        capturedGapPx = Math.max(8, Math.round(parseFloat(window.getComputedStyle(main).paddingTop) || 16) + 1);
+        initialGapCaptured = true;
+        document.getElementById('pq-app-container').style.setProperty('--pq-sticky-gap', capturedGapPx + 'px');
       }
 
       // Measure again once the page's fade-in has finished.
@@ -5301,38 +5236,20 @@
         }
       }
 
+      // Show one area at a time, and highlight its toggle in that area's colour.
       function syncHabitColumnLayout() {
-        const posCol = document.getElementById('pq-positiveColumn');
-        const negCol = document.getElementById('pq-negativeColumn');
-        if (!posCol || !negCol) return;
-
-        const isDesktop = window.innerWidth >= 768;
-        if (isDesktop) {
-          posCol.classList.remove('hidden');
-          negCol.classList.remove('hidden');
-        } else {
-          const showNeg = activeMobileHabitTab === 'negative';
-          posCol.classList.toggle('hidden', showNeg);
-          negCol.classList.toggle('hidden', !showNeg);
-        }
-
-        const tabConfigs = [
-          { posId: 'pq-tabPosBtn', negId: 'pq-tabNegBtn' },
-          { posId: 'pq-tabPosBtn2', negId: 'pq-tabNegBtn2' }
-        ];
-        tabConfigs.forEach(({ posId, negId }) => {
-          const posBtn = document.getElementById(posId);
-          const negBtn = document.getElementById(negId);
-          if (posBtn) {
-            posBtn.className = activeMobileHabitTab === 'positive'
-              ? 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-300 transition'
-              : 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
-          }
-          if (negBtn) {
-            negBtn.className = activeMobileHabitTab === 'negative'
-              ? 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/20 text-rose-300 transition'
-              : 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-400 transition';
-          }
+        const areas = {
+          positive: ['pq-positiveColumn', 'bg-emerald-500/20 text-emerald-300'],
+          negative: ['pq-negativeColumn', 'bg-rose-500/20 text-rose-300'],
+          rewards: ['pq-rewardsSection', 'bg-amber-500/20 text-amber-300'],
+          activity: ['pq-activitySection', 'bg-indigo-500/20 text-indigo-300']
+        };
+        document.getElementById('pq-habitsSection').classList.toggle('hidden', activeMobileHabitTab === 'rewards' || activeMobileHabitTab === 'activity');
+        document.querySelectorAll('[data-pq-tab]').forEach((btn) => {
+          const [sectionId, colour] = areas[btn.dataset.pqTab];
+          const active = btn.dataset.pqTab === activeMobileHabitTab;
+          document.getElementById(sectionId).classList.toggle('hidden', !active);
+          btn.className = `flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer ${active ? colour : 'text-zinc-400 hover:text-zinc-100'}`;
         });
       }
 
@@ -6254,38 +6171,12 @@
       document.getElementById('pq-cancelRewardFormBtn').addEventListener('click', () => toggleForm('pq-rewardForm'));
       document.getElementById('pq-undoLastBtn').addEventListener('click', undoLastAction);
 
-      function scrollToHabitsSectionTop() {
-        const sectionEl = document.getElementById('pq-habitsSection');
-        const headerEl = document.getElementById('pq-mainHeader');
-        if (!sectionEl) return;
-        // Match the resting layout: header height plus the space above the section.
-        const mainEl = sectionEl.closest('main');
-        const gap = mainEl ? parseFloat(window.getComputedStyle(mainEl).paddingTop) || 0 : 16;
-        const headerOffset = (headerEl ? headerEl.offsetHeight : 56) + gap;
-        const targetY = sectionEl.getBoundingClientRect().top + window.scrollY - headerOffset;
-        window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-      }
-
-      ['pq-tabPosBtn', 'pq-tabPosBtn2'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', () => {
-            activeMobileHabitTab = 'positive';
-            syncHabitColumnLayout();
-            scrollToHabitsSectionTop();
-          });
-        }
-      });
-
-      ['pq-tabNegBtn', 'pq-tabNegBtn2'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('click', () => {
-            activeMobileHabitTab = 'negative';
-            syncHabitColumnLayout();
-            scrollToHabitsSectionTop();
-          });
-        }
+      document.getElementById('pq-mainTabs').addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-pq-tab]');
+        if (!tab) return;
+        activeMobileHabitTab = tab.dataset.pqTab;
+        syncHabitColumnLayout();
+        window.scrollTo(0, 0);
       });
 
       document.getElementById('pq-positiveForm').addEventListener('submit', (e) => {
@@ -6882,8 +6773,9 @@
   </script>
   <!-- ==================== INVESTMENTS SUB-APP (#/investments) ==================== -->
   <section id="inv-app" class="bc-hidden min-h-screen bg-zinc-950 text-zinc-100">
-    <header class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
-      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
+    <header class="sticky top-0 z-40 bg-zinc-950">
+      <div class="border-b border-zinc-800/80">
+      <div class="max-w-3xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
         <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 text-lg">‹</a>
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-600 flex items-center justify-center text-zinc-950 font-extrabold">$</span>
         <h1 class="text-sm font-bold text-white flex-1">Investments</h1>
@@ -6894,10 +6786,14 @@
               </svg>
         </button>
       </div>
+      </div>
+      <div class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+        <div id="inv-tabs" class="flex overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
+      </div>
     </header>
-    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-28 space-y-4">
+    <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-2 pb-28 space-y-4">
       <p id="inv-status" role="status" class="text-xs text-amber-300"></p>
-      <div id="inv-tabs" class="flex overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
+      <button id="inv-update-btn" type="button" class="hidden w-full justify-center px-3 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-extrabold border border-sky-300/60 transition flex items-center gap-1.5 cursor-pointer">Update Prices</button>
       <div id="inv-content" class="space-y-4"></div>
     </main>
     <div id="inv-settings" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -6913,6 +6809,7 @@
             <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" multiple class="hidden" /></label>
             <button id="inv-export" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Export CSV</button>
             <p id="inv-export-hint" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+            <div id="inv-latest" class="text-xs pt-2 border-t border-zinc-800"></div>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
             <h4 class="text-sm font-bold text-white">Add a Transaction</h4>
@@ -6933,6 +6830,11 @@
             <p class="text-[11px] text-zinc-400">A separate CSV of current prices: symbol, currency, price, date. Export it, edit prices, and import it back.</p>
             <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import Prices<input id="inv-price-file" type="file" accept=".csv,text/csv" class="hidden" /></label>
             <button id="inv-price-export" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Export Prices</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+            <h4 class="text-sm font-bold text-white">USD → CAD Rate</h4>
+            <label for="inv-fx" class="block text-[11px] text-zinc-400">Optional backup, used only for dates with no Bank of Canada rate. Leave blank otherwise.</label>
+            <input id="inv-fx" type="number" step="any" min="0" inputmode="decimal" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
             <h4 class="text-sm font-bold text-white">Price Lookup</h4>
@@ -6956,6 +6858,10 @@
       const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
       let state = { txns: [], prices: {}, fx: {}, manualFx: null };
       try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_e) { /* start empty */ }
+      if (state.history) {
+        delete state.history;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) { /* try again next time */ }
+      }
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) { $('inv-status').textContent = 'Could not save in this browser.'; } };
       let view = 'mwr';
 
@@ -7185,12 +7091,11 @@
 
       // USD to CAD on a date: the latest published rate on or before it.
       function usdCad(date) {
-        if (state.manualFx) return state.manualFx;
         for (let i = 0, t = Date.parse(date); i < 10; i++, t -= DAY) {
           const rate = state.fx[new Date(t).toISOString().slice(0, 10)];
           if (rate) return rate;
         }
-        return null;
+        return state.manualFx || null;
       }
 
       function holdings() {
@@ -7236,66 +7141,8 @@
         return days < 365 ? { value: total - 1, note: 'period' } : { value: Math.pow(total, 365 / days) - 1, note: 'per year' };
       }
 
-      // Price of a holding on a date: downloaded weekly close, else estimated between your own trade prices.
-      function priceOn(h, date) {
-        const history = (state.history || {})[h.key] || {};
-        for (let i = 0, t = Date.parse(date); i < 10; i++, t -= DAY) {
-          const close = history[new Date(t).toISOString().slice(0, 10)];
-          if (close) return close;
-        }
-        if (!h.points) {
-          h.points = h.txns.filter((t) => t.type !== 'dividend' && t.qty).map((t) => {
-            const paid = Math.abs(t.cash / t.qty);
-            const fx = t.currency === h.currency ? 1 : (t.currency === 'USD' ? usdCad(t.date) : 1 / usdCad(t.date));
-            return [t.date, paid * fx];
-          });
-          if (h.open && state.prices[h.key]) h.points.push([state.prices[h.key].date, state.prices[h.key].value]);
-          h.points.sort((a, b) => a[0].localeCompare(b[0]));
-        }
-        const next = h.points.findIndex((x) => x[0] >= date);
-        if (!h.points.length) return 0;
-        if (next === 0) return h.points[0][1];
-        if (next < 0) return h.points[h.points.length - 1][1];
-        const [d0, p0] = h.points[next - 1], [d1, p1] = h.points[next];
-        return p0 + (p1 - p0) * ((Date.parse(date) - Date.parse(d0)) / (Date.parse(d1) - Date.parse(d0) || 1));
-      }
-
-      // Walk the dates in order, giving value, money added and dividends at each one. Null without FX rates.
-      function timeline(list, cad, extraDates) {
-        const rate = (from, to, date) => (from === to ? 1 : from === 'USD' ? usdCad(date) : 1 / usdCad(date));
-        const all = list.flatMap((h) => h.txns.map((t) => ({ ...t, h }))).sort((a, b) => a.date.localeCompare(b.date));
-        const end = list.reduce((a, h) => (h.asOf > a ? h.asOf : a), '');
-        const dates = [...new Set(all.map((t) => t.date).concat(extraDates || [], end))].filter((d) => d <= end).sort();
-        const shares = new Map();
-        const out = [];
-        let n = 0;
-        for (const date of dates) {
-          let added = 0, income = 0, value = 0;
-          for (; n < all.length && all[n].date <= date; n++) {
-            const t = all[n];
-            const fx = rate(t.currency, cad ? 'CAD' : t.h.currency, t.date);
-            if (!Number.isFinite(fx) || !fx) return null;
-            if (t.type === 'dividend') income += t.cash * fx;
-            else {
-              added -= t.cash * fx;
-              shares.set(t.h, (shares.get(t.h) || 0) + (t.type === 'sell' ? -Math.abs(t.qty) : t.qty));
-            }
-          }
-          for (const [h, qty] of shares) {
-            if (qty <= 1e-6) continue;
-            const fx = rate(h.currency, cad ? 'CAD' : h.currency, date);
-            if (!Number.isFinite(fx) || !fx) return null;
-            value += qty * priceOn(h, date) * fx;
-          }
-          out.push({ date, value, added, income });
-        }
-        return out;
-      }
-
       const panel = (title, body) => `<div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2"><p class="text-sm font-bold text-white">${title}</p>${body}</div>`;
       const bar = (label, share, text) => `<div class="text-xs"><div class="flex justify-between gap-2 text-zinc-300"><span>${esc(label)}</span><span>${text}</span></div><div class="h-1.5 mt-1 rounded-full bg-zinc-800"><div class="h-1.5 rounded-full bg-sky-400" style="width:${Math.max(0, Math.min(100, share * 100))}%"></div></div></div>`;
-      const historyButton = () => panel('Price history', '<p class="text-[11px] text-zinc-400">Past values are estimated from your trade prices until history is downloaded. The free key may need more than one day. Crypto stays estimated.</p><button type="button" data-history class="w-full py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Download price history</button>');
-
       // Return views have compute(holdings, inCad); other views have render(holdings).
       const METRICS = {
         mwr: {
@@ -7308,43 +7155,6 @@
             const times = flows.map((f) => Date.parse(f.date));
             const days = (Math.max(...times) - Math.min(...times)) / DAY;
             return annualise(Math.pow(1 + r, days / 365), days);
-          }
-        },
-        twr: {
-          label: 'Time-Weighted',
-          help: 'How the investments performed regardless of when you added money. Use this to compare against an index.',
-          compute(list, cad) {
-            const line = timeline(list, cad);
-            if (!line || !line.length) return null;
-            let total = 1, before = 0, days = 0, last = null;
-            for (const point of line) {
-              if (before > 0) {
-                total *= (point.value - point.added + point.income) / before;
-                days += (Date.parse(point.date) - Date.parse(last)) / DAY;
-              } else if (point.added > 0 && point.value > 0) total *= point.value / point.added;
-              before = point.value;
-              last = point.date;
-            }
-            return total > 0 ? annualise(total, days) : null;
-          }
-        },
-        growth: {
-          label: 'Growth',
-          render(list) {
-            const first = list.reduce((a, h) => h.txns.reduce((b, t) => (t.date < b ? t.date : b), a), today());
-            const months = [];
-            for (let d = new Date(`${first}T00:00:00Z`); d.toISOString().slice(0, 10) < today(); d.setUTCMonth(d.getUTCMonth() + 1, 1)) months.push(d.toISOString().slice(0, 10));
-            const line = timeline(list, true, months);
-            if (!line || line.length < 2) return panel('Growth', '<p class="text-xs text-zinc-400">Not enough data or exchange rates yet.</p>');
-            let invested = 0;
-            const points = line.map((p) => ({ t: Date.parse(p.date), value: p.value, invested: (invested += p.added) }));
-            const max = Math.max(1, ...points.map((p) => Math.max(p.value, p.invested)));
-            const t0 = points[0].t, span = points[points.length - 1].t - t0 || 1;
-            const path = (k, color) => `<polyline fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" points="${points.map((p) => `${(((p.t - t0) / span) * 300).toFixed(1)},${(150 - (Math.max(0, p[k]) / max) * 145).toFixed(1)}`).join(' ')}" />`;
-            const end = points[points.length - 1];
-            return panel('Value vs money invested (CAD)', `<svg viewBox="0 0 300 150" preserveAspectRatio="none" class="w-full h-48" role="img" aria-label="Portfolio value and money invested over time">${path('invested', '#71717a')}${path('value', '#38bdf8')}</svg>
-              <div class="flex justify-between text-[10px] text-zinc-500"><span>${first}</span><span>peak ${money(max, 'CAD')}</span><span>${line[line.length - 1].date}</span></div>
-              <p class="text-xs"><span class="text-sky-400">● Value ${money(end.value, 'CAD')}</span> · <span class="text-zinc-400">● Net invested ${money(end.invested, 'CAD')}</span></p>`) + historyButton();
           }
         },
         income: {
@@ -7381,37 +7191,6 @@
         }
       };
 
-      async function updateHistory() {
-        if (updating) return;
-        const status = (text) => { $('inv-status').textContent = text; };
-        if (!state.apiKey) { status('Add a free Alpha Vantage key in Settings first.'); return; }
-        updating = true;
-        state.history = state.history || {};
-        const todo = holdings().filter((h) => !CRYPTO[h.symbol] && !state.history[h.key]);
-        try {
-          for (let i = 0; i < todo.length; i++) {
-            const h = todo[i];
-            const symbol = h.symbol.replace('.', '-') + (h.currency === 'CAD' ? '.TRT' : '');
-            status(`Downloading history… ${i + 1} of ${todo.length}`);
-            const data = await getJson(`https://www.alphavantage.co/query?function=TIME_SERIES_WEEKLY&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(state.apiKey)}`);
-            if (data.Note || data.Information) {
-              status(`Not all history was downloaded: ${todo.length - i} left. The limit was reached or the key was rejected; try again tomorrow.`);
-              return;
-            }
-            const from = h.txns.reduce((a, t) => (t.date < a ? t.date : a), today());
-            state.history[h.key] = Object.fromEntries(Object.entries(data['Weekly Time Series'] || {}).filter(([d]) => d >= from).map(([d, row]) => [d, Number(row['4. close'])]));
-            save();
-            await wait(13000);
-          }
-          status('✓ Price history is up to date');
-        } catch (_e) {
-          status('Could not reach the price service. Try again later.');
-        } finally {
-          updating = false;
-          render();
-        }
-      }
-
       const money = (n, currency) => n.toLocaleString('en-CA', { style: 'currency', currency });
       const pct = (r) => (r ? `<span class="${r.value >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${(r.value * 100).toFixed(2)}%</span> <span class="text-[10px] text-zinc-500">${r.note}</span>` : '<span class="text-zinc-500">—</span>');
 
@@ -7419,6 +7198,7 @@
         const metric = METRICS[view];
         $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
         const list = holdings();
+        $('inv-update-btn').classList.toggle('hidden', !list.some((h) => h.open));
         if (!list.length) {
           $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Add transactions or import a CSV in Settings. CSV columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
           return;
@@ -7444,19 +7224,11 @@
           <div class="${card}">
             <p class="text-xs text-zinc-400">Combined ${metric.label.toLowerCase()} return (CAD)</p>
             <p class="text-3xl font-extrabold mt-1">${pct(total)}</p>
-            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-amber-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable.'}</p>`}
+            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-amber-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable. You can enter a backup rate in Settings.'}</p>`}
             ${complete ? '' : `<p class="text-xs text-amber-300 mt-1">Partial: includes ${ready.length} of ${list.length} holdings. Enter the missing prices below.</p>`}
-            <div class="text-xs text-zinc-300 mt-2"><p>Latest transaction uploaded</p>
-              ${latestBySource().map(([source, date]) => `<p class="flex justify-between gap-3 text-zinc-400"><span>${esc(source)}</span><span class="font-bold text-white">${date}</span></p>`).join('')}
-            </div>
             <p class="text-[11px] text-zinc-500 mt-2">${metric.help}</p>
           </div>
-          ${view === 'twr' ? historyButton() : ''}
-          <div class="${card} space-y-2 text-xs">
-            <button type="button" data-update class="w-full py-2 rounded-xl bg-sky-500 text-zinc-950 font-bold">Update prices</button>
-          </div>
           ${list.some((h) => h.currency === 'USD') ? `<p class="text-[11px] text-zinc-500 px-1">${fxNote()}</p>` : ''}
-          ${state.manualFx || (!flows && fxStatus === 'failed') ? `<label class="${card} flex items-center justify-between gap-2 text-xs">One USD→CAD rate for all dates (approximate)<input id="inv-fx" type="number" step="any" min="0" value="${state.manualFx || ''}" class="${input}" /></label>` : ''}
           ${list.map((h) => {
             const own = h.value !== null ? flowsFor([h], false) : null;
             return `<div class="${card} flex flex-wrap items-center justify-between gap-3">
@@ -7474,9 +7246,9 @@
       }
 
       function fxNote() {
-        if (state.manualFx) return 'USD converted at the rate you entered.';
         const latest = Object.keys(state.fx).sort().pop();
         if (latest) return `USD converted with Bank of Canada daily rates (latest ${state.fx[latest]} on ${latest})${fxStatus === 'failed' ? '. Could not refresh; using saved rates.' : '.'}`;
+        if (state.manualFx) return 'USD converted at the backup rate you entered in Settings.';
         return fxStatus === 'loading' ? 'Loading exchange rates…' : 'Exchange rates could not be loaded. Reopen this app to retry.';
       }
 
@@ -7489,7 +7261,6 @@
           if (!res.ok) throw new Error(res.status);
           const data = await res.json();
           data.observations.forEach((o) => { state.fx[o.d] = Number(o.FXUSDCAD.v); });
-          state.manualFx = null;
           fxStatus = 'ok';
           save();
         } catch (_e) {
@@ -7529,22 +7300,23 @@
       });
       $('inv-content').addEventListener('change', (event) => {
         const el = event.target;
+        if (!el.dataset.price) return;
         const value = Number(el.value);
-        if (el.id === 'inv-fx') state.manualFx = value > 0 ? value : null;
-        else if (el.dataset.price) {
-          if (value > 0) state.prices[el.dataset.price] = { value, date: today(), fetched: today(), updatedAt: Date.now() };
-          else delete state.prices[el.dataset.price];
-        } else return;
+        if (value > 0) state.prices[el.dataset.price] = { value, date: today(), fetched: today(), updatedAt: Date.now() };
+        else delete state.prices[el.dataset.price];
         save();
         render();
       });
-      $('inv-content').addEventListener('click', (event) => {
-        if (event.target.closest('[data-update]')) updatePrices();
-        if (event.target.closest('[data-history]')) updateHistory();
+      $('inv-fx').addEventListener('change', (event) => {
+        const value = Number(event.target.value);
+        state.manualFx = value > 0 ? value : null;
+        save();
+        render();
       });
+      $('inv-update-btn').addEventListener('click', updatePrices);
       $('inv-tabs').addEventListener('click', (event) => {
         const btn = event.target.closest('[data-view]');
-        if (btn) { view = btn.dataset.view; render(); }
+        if (btn) { view = btn.dataset.view; render(); window.scrollTo(0, 0); }
       });
 
       const CSV_HEADER = 'transaction_date,activity_sub_type,symbol,currency,quantity,net_cash_amount,source';
@@ -7572,7 +7344,12 @@
       });
 
       // Hand-entered rows are tagged "Manual" so file imports from platforms never replace them.
+      function renderLatest() {
+        const rows = latestBySource();
+        $('inv-latest').innerHTML = rows.length ? `<p class="text-zinc-300 mb-1">Latest transaction uploaded</p>${rows.map(([source, date]) => `<p class="flex justify-between gap-3 text-zinc-400"><span>${esc(source)}</span><span class="font-bold text-white">${date}</span></p>`).join('')}` : '';
+      }
       function renderManual() {
+        renderLatest();
         $('inv-manual-list').innerHTML = state.txns.map((t, i) => (t.source !== 'Manual' ? '' : `
           <li class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 bg-zinc-900 rounded-lg px-2 py-1.5">
             <span>${esc(t.date)} · ${esc(t.type)} ${t.qty ? +t.qty.toPrecision(7) : ''} ${esc(t.symbol)} · ${money(Math.abs(t.cash), t.currency)}</span>
@@ -7688,6 +7465,7 @@
       }
       $('inv-settings-btn').addEventListener('click', () => {
         $('inv-key').value = state.apiKey || '';
+        $('inv-fx').value = state.manualFx || '';
         $('inv-add-status').textContent = '';
         if (!$('inv-add-date').value) $('inv-add-date').value = today();
         renderManual();
@@ -7733,7 +7511,8 @@
   </script>
   <!-- ==================== NUTRITION SUB-APP (#/nutrition) ==================== -->
   <section id="nut-app" class="bc-hidden min-h-screen bg-zinc-950 text-zinc-100">
-    <header class="sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
+    <header class="sticky top-0 z-40 bg-zinc-950">
+      <div class="border-b border-zinc-800/80">
       <div class="max-w-3xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
         <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 text-lg">‹</a>
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v5a3 3 0 006 0V3M9 3v18M18 21V3c-2.5 1.5-3.5 4-3.5 7.5 0 2.5 1 3.5 3.5 3.5" /></svg></span>
@@ -7745,9 +7524,12 @@
               </svg>
         </button>
       </div>
+      </div>
+      <div class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+        <div id="nut-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
+      </div>
     </header>
-    <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-4 pb-28 space-y-4">
-      <div id="nut-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
+    <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-2 pb-28 space-y-4">
       <p id="nut-status" role="status" class="text-xs text-amber-300"></p>
       <div id="nut-content" class="space-y-3"></div>
     </main>
