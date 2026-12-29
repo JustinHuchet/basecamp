@@ -1101,30 +1101,16 @@
           <nav class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
             <button type="button" data-pq-tab="positive" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Habits</button>
             <button type="button" data-pq-tab="negative" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">To-Dos</button>
-            <button type="button" data-pq-tab="rewards" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Rewards</button>
             <button type="button" data-pq-tab="activity" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Activity</button>
           </nav>
         </div>
         <!-- Centered Live Balance Pill & Today Stats (Matched to h-8 icon height) -->
-            <div id="pq-statsSection" class="grid grid-cols-2 gap-2">
-              <div class="relative h-11 flex items-center justify-center gap-1.5 min-w-0 bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950/60 border border-indigo-500/45 ring-1 ring-inset ring-indigo-400/20 rounded-xl px-2.5 sm:px-3 shadow-lg shadow-indigo-950/40 shrink-0">
-                <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300/80 hidden lg:inline">Balance:</span>
-                <div class="flex items-baseline gap-1">
-                  <span id="pq-liveBalance" class="text-base sm:text-lg font-black tracking-tight text-slate-400 leading-none">0</span>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-400 leading-none">PTS</span>
-                </div>
-                <div id="pq-floatingDeltaContainer" class="pointer-events-none absolute -top-2 right-1.5"></div>
-              </div>
-
-              <div class="h-11 flex items-center justify-center gap-1 sm:gap-2 min-w-0 bg-zinc-900/90 border border-zinc-800/80 rounded-xl px-2 sm:px-3 text-[10px] sm:text-xs shrink-0 whitespace-nowrap">
-                <span class="text-slate-400 font-medium">Today:</span>
-                <span id="pq-todayEarned" class="font-bold text-emerald-400">+0</span>
-                <span class="text-slate-700">/</span>
-                <span id="pq-todayLost" class="font-bold text-rose-400">-0</span>
-                <span class="text-slate-700">/</span>
-                <span id="pq-todaySpent" class="font-bold text-amber-400">0</span>
-              </div>
-            </div>
+            <div id="pq-statsSection" class="relative">
+          <button id="pq-openRewardsBtn" type="button" class="w-full justify-center px-3 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold border border-amber-300/60 transition flex items-center gap-1 cursor-pointer">
+            Redeem <span id="pq-liveBalance">0</span> Points
+          </button>
+          <div id="pq-floatingDeltaContainer" class="pointer-events-none absolute -top-2 right-3"></div>
+        </div>
         <section id="pq-habitsSection" aria-labelledby="pq-habits-heading">
           <div>
             <!-- Positive Habits Column -->
@@ -1266,7 +1252,60 @@
         </section>
 
         <!-- Section 2: Reward Store -->
-        <section id="pq-rewardsSection" aria-labelledby="pq-rewards-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
+        <!-- Section 3: Activity Feed -->
+        <section id="pq-activitySection" aria-labelledby="pq-log-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
+          <div id="pq-activityColumnHeader" class="mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 id="pq-log-heading" class="text-sm font-bold text-white leading-tight">Activity Feed (Past 7 Days)</h2>
+                  <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Recent earned points, completed to-dos, daily penalties, and redeemed rewards.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button
+                  id="pq-openManualAdjBtn"
+                  type="button"
+                  title="Apply 1-Time Point Adjustment"
+                  class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 border border-slate-700 transition-all active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-semibold"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>+/- Adj</span>
+                </button>
+
+                <button
+                  id="pq-undoLastBtn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  <span>Undo Last</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="pq-activityLogList" class="space-y-4"></div>
+        </section>
+      </main>
+
+      <!-- 1-Time Point Adjustment Modal -->
+      <!-- POP-UP: REWARD STORE -->
+      <div id="pq-rewardsSection" role="dialog" aria-modal="true" aria-label="Reward Store" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-2xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+          <div class="flex justify-end px-4 pt-3">
+            <button id="pq-closeRewardsBtn" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button>
+          </div>
+          <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 pb-5 overscroll-contain">
           <div id="pq-rewardsColumnHeader" class="mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
@@ -1321,55 +1360,10 @@
           </form>
 
           <div id="pq-rewardStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-        </section>
-
-        <!-- Section 3: Activity Feed -->
-        <section id="pq-activitySection" aria-labelledby="pq-log-heading" class="bg-slate-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
-          <div id="pq-activityColumnHeader" class="mb-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 id="pq-log-heading" class="text-sm font-bold text-white leading-tight">Activity Feed (Past 7 Days)</h2>
-                  <p class="text-[11px] text-slate-400 leading-tight mt-0.5">Recent earned points, completed to-dos, daily penalties, and redeemed rewards.</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button
-                  id="pq-openManualAdjBtn"
-                  type="button"
-                  title="Apply 1-Time Point Adjustment"
-                  class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-400 hover:text-indigo-300 border border-slate-700 transition-all active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-semibold"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>+/- Adj</span>
-                </button>
-
-                <button
-                  id="pq-undoLastBtn"
-                  type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                  </svg>
-                  <span>Undo Last</span>
-                </button>
-              </div>
-            </div>
           </div>
+        </div>
+      </div>
 
-          <div id="pq-activityLogList" class="space-y-4"></div>
-        </section>
-      </main>
-
-      <!-- 1-Time Point Adjustment Modal -->
       <div id="pq-manualAdjustmentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
         <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
           <div class="flex items-center justify-between">
@@ -2819,6 +2813,13 @@
             <span class="leading-snug">${escapeCue(cue)}</span>
           </li>
         `).join('');
+      }
+
+      // Cues can be a list, or one string such as "1. Brace. 2. Drive." or one cue per line.
+      function toCueList(value) {
+        const parts = Array.isArray(value) ? value
+          : typeof value === 'string' ? value.split(/\n|(?:^|\s)\d{1,2}[.)]\s+/) : [];
+        return parts.map((cue) => String(cue).trim()).filter(Boolean);
       }
 
       // Copy the current cues into saved state so they can be changed.
@@ -4492,7 +4493,9 @@
           appState.workouts = importedWorkouts;
           if (!Array.isArray(parsed) && parsed.customCues && typeof parsed.customCues === 'object') {
             appState.customCues = Object.fromEntries(
-              Object.entries(parsed.customCues).filter(([, list]) => Array.isArray(list))
+              Object.entries(parsed.customCues)
+                .map(([id, value]) => [id, toCueList(value)])
+                .filter(([, list]) => list.length)
             );
           }
           if (!Array.isArray(parsed) && parsed.activeWorkoutId && importedWorkouts.some((w) => w && w.id === parsed.activeWorkoutId)) {
@@ -5102,36 +5105,7 @@
 
       function renderHeaderStats() {
         const balanceEl = document.getElementById('pq-liveBalance');
-        const earnedEl = document.getElementById('pq-todayEarned');
-        const lostEl = document.getElementById('pq-todayLost');
-        const spentEl = document.getElementById('pq-todaySpent');
-
-        const bal = Number.isFinite(Number(appState.balance)) ? Number(appState.balance) : 0;
-        if (balanceEl) {
-          balanceEl.textContent = String(bal);
-          balanceEl.classList.remove('text-white', 'text-slate-400', 'text-rose-400', 'text-emerald-400');
-          balanceEl.classList.add(bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : 'text-slate-400');
-        }
-
-        let earned = 0;
-        let lost = 0;
-        let spent = 0;
-
-        (appState.logs || []).forEach((l) => {
-          if (!l || !isLogCurrentCycle(l.timestamp)) return;
-          const d = Number(l.delta) || 0;
-          if (l.category === 'redeem') {
-            spent += Math.abs(d);
-          } else if (d > 0) {
-            earned += d;
-          } else if (d < 0) {
-            lost += Math.abs(d);
-          }
-        });
-
-        if (earnedEl) earnedEl.textContent = `+${earned}`;
-        if (lostEl) lostEl.textContent = `-${lost}`;
-        if (spentEl) spentEl.textContent = `-${spent}`;
+        if (balanceEl) balanceEl.textContent = String(Number(appState.balance) || 0);
       }
 
       function computeNextResetMs(timeStr, config, anchorMs = Date.now()) {
@@ -5241,10 +5215,9 @@
         const areas = {
           positive: ['pq-positiveColumn', 'bg-emerald-500/20 text-emerald-300'],
           negative: ['pq-negativeColumn', 'bg-rose-500/20 text-rose-300'],
-          rewards: ['pq-rewardsSection', 'bg-amber-500/20 text-amber-300'],
           activity: ['pq-activitySection', 'bg-indigo-500/20 text-indigo-300']
         };
-        document.getElementById('pq-habitsSection').classList.toggle('hidden', activeMobileHabitTab === 'rewards' || activeMobileHabitTab === 'activity');
+        document.getElementById('pq-habitsSection').classList.toggle('hidden', activeMobileHabitTab === 'activity');
         document.querySelectorAll('[data-pq-tab]').forEach((btn) => {
           const [sectionId, colour] = areas[btn.dataset.pqTab];
           const active = btn.dataset.pqTab === activeMobileHabitTab;
@@ -6170,6 +6143,19 @@
       document.getElementById('pq-addRewardBtnEl').addEventListener('click', () => toggleForm('pq-rewardForm'));
       document.getElementById('pq-cancelRewardFormBtn').addEventListener('click', () => toggleForm('pq-rewardForm'));
       document.getElementById('pq-undoLastBtn').addEventListener('click', undoLastAction);
+
+      function setRewardsOpen(open) {
+        const popup = document.getElementById('pq-rewardsSection');
+        if (open === !popup.classList.contains('hidden')) return;
+        popup.classList.toggle('hidden', !open);
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+      document.getElementById('pq-openRewardsBtn').addEventListener('click', () => setRewardsOpen(true));
+      document.getElementById('pq-closeRewardsBtn').addEventListener('click', () => setRewardsOpen(false));
+      document.getElementById('pq-rewardsSection').addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) setRewardsOpen(false);
+      });
+      window.addEventListener('hashchange', () => setRewardsOpen(false));
 
       document.getElementById('pq-mainTabs').addEventListener('click', (event) => {
         const tab = event.target.closest('[data-pq-tab]');
