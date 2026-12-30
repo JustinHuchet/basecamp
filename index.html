@@ -510,7 +510,6 @@
     header.ll-header a[href="#/"], header.ll-header button[id$="settings-btn"], header.ll-header #pq-openBackupBtn {
       background-color: #27272a; border-color: #3f3f46;
     }
-    header.ll-header #pq-openRewardsBtn { background-color: #09090b; }
     #pq-app-container, #lift-app-container, #inv-app, #nut-app { background-color: #09090b; }
     #pq-stickyGapMask, #lift-stickyGapMask { display: none !important; }
   </style>
@@ -671,7 +670,7 @@
       <header id="lift-mainHeader" class="ll-header sticky top-0 z-40 bg-zinc-950 border-b border-zinc-800/80">
         <div class="max-w-3xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2">
           <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-emerald-400 text-lg shrink-0">‹</a>
-          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
               </svg></span>
           <h1 class="text-sm font-bold text-white flex-1 min-w-0 truncate">Workouts</h1>
@@ -877,12 +876,12 @@
               </div>
             </div>
 
-            <div id="lift-merge-panel" class="hidden mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5">
-              <p id="lift-merge-note" class="text-xs text-amber-200"></p>
-              <button id="lift-merge-open-btn" type="button" class="mt-2.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition cursor-pointer">Merge logs into another exercise</button>
+            <div id="lift-merge-panel" class="hidden mb-6 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5">
+              <p id="lift-merge-note" class="text-xs text-emerald-200"></p>
+              <button id="lift-merge-open-btn" type="button" class="mt-2.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer">Merge logs into another exercise</button>
               <div id="lift-merge-form" class="hidden mt-2.5 flex flex-col sm:flex-row gap-2">
-                <select id="lift-merge-target" aria-label="Exercise to move the logs into" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500"></select>
-                <button id="lift-merge-confirm-btn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-zinc-950 text-xs font-bold cursor-pointer"></button>
+                <select id="lift-merge-target" aria-label="Exercise to move the logs into" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500"></select>
+                <button id="lift-merge-confirm-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none text-zinc-950 text-xs font-bold cursor-pointer"></button>
                 <button id="lift-merge-cancel-btn" type="button" class="px-3 py-2 rounded-xl text-xs text-zinc-300 hover:text-white cursor-pointer">Cancel</button>
               </div>
             </div>
@@ -898,7 +897,7 @@
               </div>
               <div class="col-span-2 sm:col-span-1 bg-zinc-950/80 border border-zinc-800/90 rounded-xl p-3.5">
                 <span class="text-xs text-zinc-400 block">Total Progress</span>
-                <span id="lift-stat-delta-1rm" class="text-xl sm:text-2xl font-extrabold lift-font-mono-num text-teal-400 mt-1 block">--</span>
+                <span id="lift-stat-delta-1rm" class="text-xl sm:text-2xl font-extrabold lift-font-mono-num text-emerald-400 mt-1 block">--</span>
               </div>
             </div>
 
@@ -984,15 +983,15 @@
             <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-teal-400">2. Logged Exercise Data</h5>
+                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Logged Exercise Data</h5>
                   <p class="text-[11px] text-zinc-400 mt-0.5">Completed sets, weights/bands, reps, 1RM history, and session logs.</p>
                 </div>
-                <button type="button" id="lift-copy-logs-btn" class="text-xs font-semibold text-teal-400 hover:text-teal-300 cursor-pointer shrink-0">Copy JSON</button>
+                <button type="button" id="lift-copy-logs-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer shrink-0">Copy JSON</button>
               </div>
               <textarea id="lift-export-logs-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
               <div class="space-y-2">
                 <label for="lift-import-logs-textarea" class="block text-xs font-semibold text-zinc-300">Import Logged Exercise Data JSON</label>
-                <textarea id="lift-import-logs-textarea" rows="3" placeholder="Paste exported logged exercise data JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-teal-500"></textarea>
+                <textarea id="lift-import-logs-textarea" rows="3" placeholder="Paste exported logged exercise data JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
                 <button type="button" id="lift-import-logs-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
                   Import Logged Exercise Data
                 </button>
@@ -1056,7 +1055,7 @@
             <button type="button" data-pq-tab="activity" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Activity</button>
           </nav>
           <div id="pq-statsSection" class="relative mt-2">
-          <button id="pq-openRewardsBtn" type="button" class="w-full justify-center px-3 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold border border-amber-300/60 transition flex items-center gap-1 cursor-pointer">
+          <button id="pq-openRewardsBtn" type="button" class="w-full justify-center px-3 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-zinc-950 text-xs font-extrabold border border-indigo-300/60 transition flex items-center gap-1 cursor-pointer">
             Redeem <span id="pq-liveBalance">0</span> Points
           </button>
           <div id="pq-floatingDeltaContainer" class="pointer-events-none absolute -top-2 right-3"></div>
@@ -1266,7 +1265,7 @@
           <div id="pq-rewardsColumnHeader" class="mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
                   </svg>
@@ -1280,21 +1279,21 @@
               <button
                 id="pq-addRewardBtnEl"
                 type="button"
-                class="hidden self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition cursor-pointer"
+                class="hidden self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition cursor-pointer"
               >
                 + Add Custom Reward
               </button>
             </div>
           </div>
 
-          <form id="pq-rewardForm" class="hidden mb-4 p-4 rounded-xl bg-zinc-950 border border-amber-500/30">
+          <form id="pq-rewardForm" class="hidden mb-4 p-4 rounded-xl bg-zinc-950 border border-indigo-500/30">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input
                 type="text"
                 id="pq-rewardTitleInput"
                 placeholder="Reward name (e.g., 1 Hr Gaming)"
                 required
-                class="sm:col-span-2 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+                class="sm:col-span-2 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
               />
               <input
                 type="number"
@@ -1303,10 +1302,10 @@
                 min="1"
                 max="5000"
                 required
-                class="bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+                class="bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
               />
               <div class="flex gap-2">
-                <button type="submit" class="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition cursor-pointer">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-zinc-950 transition cursor-pointer">
                   Create Reward
                 </button>
                 <button type="button" id="pq-cancelRewardFormBtn" class="px-3 py-2 rounded-xl text-xs text-zinc-400 hover:text-white">
@@ -3186,7 +3185,7 @@
         ` : '';
 
         const trendButtonHtml = `
-          <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View progress and logs" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-teal-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+          <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View progress and logs" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
             </svg>
@@ -3233,7 +3232,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h3 class="text-sm sm:text-[15px] font-bold ${isCompleteExercise ? 'text-zinc-400' : 'text-white'} leading-snug truncate">${meta.name}</h3>
-                  ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold tracking-wide">1RM PR</span>' : ''}
+                  ${isPR ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold tracking-wide">1RM PR</span>' : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -5150,14 +5149,13 @@
         const balance = Number(appState.balance) || 0;
         const costs = appState.rewards.map((r) => Number(r.cost)).filter(Number.isFinite);
         const affordable = costs.length > 0 && balance >= Math.min(...costs);
-        const colour = balance > 0 ? 'text-emerald-400' : balance < 0 ? 'text-rose-400' : 'text-zinc-400';
-        const points = `<span id="pq-liveBalance" class="${colour}">${balance}</span>`;
+        const points = `<span id="pq-liveBalance">${balance}</span>`;
         button.innerHTML = affordable ? `Redeem ${points} Points` : `${points} points is insufficient for rewards`;
         // Editor mode stays clickable so rewards can still be added or changed.
         button.disabled = !affordable && !isEditingHabits;
         button.className = `w-full justify-center px-3 py-3 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 ${affordable
-          ? 'bg-zinc-900 hover:bg-zinc-800 text-amber-300 border-amber-500/60 cursor-pointer'
-          : `bg-zinc-900 text-zinc-500 border-zinc-800 ${isEditingHabits ? 'cursor-pointer' : 'cursor-not-allowed'}`}`;
+          ? 'bg-indigo-500 hover:bg-indigo-400 text-zinc-950 border-indigo-300/60 cursor-pointer'
+          : `bg-zinc-800 text-zinc-400 border-zinc-700 ${isEditingHabits ? 'cursor-pointer' : 'cursor-not-allowed'}`}`;
       }
 
       function computeNextResetMs(timeStr, config, anchorMs = Date.now()) {
@@ -5807,10 +5805,10 @@
           const isEditingThisReward = isEditingHabits && editingRewardId === r.id;
 
           return `
-            <div id="pq-rewardCard_${r.id}" class="flex flex-col justify-between p-4 rounded-2xl bg-zinc-950 border ${canAfford ? 'border-amber-500/25 hover:border-amber-500/50' : 'border-zinc-800/90 opacity-85'} transition-all duration-200 relative group">
+            <div id="pq-rewardCard_${r.id}" class="flex flex-col justify-between p-4 rounded-2xl bg-zinc-950 border ${canAfford ? 'border-indigo-500/25 hover:border-indigo-500/50' : 'border-zinc-800/90 opacity-85'} transition-all duration-200 relative group">
               ${isEditingThisReward ? `
                 <form data-pq-save-reward="${r.id}" class="space-y-2.5">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Edit Reward</div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Edit Reward</div>
                   <div class="flex items-center gap-1.5">
                     <input
                       type="text"
@@ -5818,7 +5816,7 @@
                       value="${escapeHtml(r.icon || '🎁')}"
                       maxlength="8"
                       title="Reward emoji"
-                      class="w-11 text-center bg-zinc-900 border border-zinc-700 rounded-lg px-1.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500 shrink-0"
+                      class="w-11 text-center bg-zinc-900 border border-zinc-700 rounded-lg px-1.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 shrink-0"
                     />
                     <input
                       type="text"
@@ -5826,7 +5824,7 @@
                       value="${escapeHtml(r.title)}"
                       required
                       placeholder="Reward name"
-                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <div class="flex items-center gap-2">
@@ -5838,7 +5836,7 @@
                       min="1"
                       max="10000"
                       required
-                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <div class="flex items-center justify-between pt-1">
@@ -5859,7 +5857,7 @@
                       </button>
                       <button
                         type="submit"
-                        class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer"
+                        class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-zinc-950 cursor-pointer"
                       >
                         Save
                       </button>
@@ -5871,7 +5869,7 @@
                   <div class="flex items-start justify-between gap-2 mb-3">
                     <span class="text-2xl">${r.icon || '🎁'}</span>
                     <div class="flex items-center gap-1.5">
-                      <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${canAfford ? 'bg-amber-500/15 text-amber-300' : 'bg-zinc-900 text-zinc-400'}">
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${canAfford ? 'bg-indigo-500/15 text-indigo-300' : 'bg-zinc-900 text-zinc-400'}">
                         ${r.cost} PTS
                       </span>
                       ${isEditingHabits ? `
@@ -5879,7 +5877,7 @@
                           type="button"
                           data-pq-edit-reward="${r.id}"
                           title="Edit Reward"
-                          class="p-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-amber-300 border border-zinc-700 transition cursor-pointer"
+                          class="p-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-indigo-300 border border-zinc-700 transition cursor-pointer"
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -5905,7 +5903,7 @@
                   <button
                     type="button"
                     data-pq-edit-reward="${r.id}"
-                    class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-amber-300 border border-amber-500/30 transition cursor-pointer"
+                    class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-indigo-300 border border-indigo-500/30 transition cursor-pointer"
                   >
                     Edit Reward
                   </button>
@@ -5915,7 +5913,7 @@
                     data-pq-redeem-reward="${r.id}"
                     class="w-full py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       canAfford
-                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 shadow-md shadow-amber-500/15 active:scale-[0.98]'
+                        ? 'bg-gradient-to-r from-indigo-500 to-orange-500 hover:from-indigo-400 hover:to-orange-400 text-zinc-950 shadow-md shadow-indigo-500/15 active:scale-[0.98]'
                         : 'bg-zinc-900 text-zinc-500 border border-zinc-800 cursor-not-allowed'
                     }"
                   >
@@ -5969,7 +5967,7 @@
             let badgeStyle = 'bg-rose-500/15 text-rose-300';
             if (isZero) badgeStyle = 'bg-zinc-800 text-zinc-400';
             else if (isPos) badgeStyle = 'bg-emerald-500/15 text-emerald-300';
-            else if (isRedeem) badgeStyle = 'bg-amber-500/15 text-amber-300';
+            else if (isRedeem) badgeStyle = 'bg-indigo-500/15 text-indigo-300';
 
             const isSelected = selectedLogId === log.id;
 
@@ -5981,7 +5979,7 @@
                 } transition cursor-pointer select-none"
               >
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0 ${isZero ? 'bg-zinc-500' : isPos ? 'bg-emerald-400' : isRedeem ? 'bg-amber-400' : 'bg-rose-400'}"></span>
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isZero ? 'bg-zinc-500' : isPos ? 'bg-emerald-400' : isRedeem ? 'bg-indigo-400' : 'bg-rose-400'}"></span>
                   <div class="min-w-0">
                     <p class="text-xs font-semibold text-zinc-200 truncate">${escapeHtml(log.title)}</p>
                     <p class="text-[10px] text-zinc-500">${formatTimestampTimeOnly(log.timestamp)}</p>
@@ -6832,7 +6830,7 @@
       </div>
     </header>
     <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-3 pb-28 space-y-4">
-      <p id="inv-status" role="status" class="text-xs text-amber-300"></p>
+      <p id="inv-status" role="status" class="text-xs text-sky-300"></p>
       <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
         <div class="flex items-center gap-2.5 mb-4">
           <div class="w-8 h-8 rounded-xl bg-sky-500/15 border-sky-500/30 text-sky-400 border flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">$</div>
@@ -6870,7 +6868,7 @@
               <label class="text-[11px] text-zinc-400 space-y-1">Total amount<input id="inv-add-cash" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
             </div>
             <button id="inv-add-btn" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold cursor-pointer">Add Transaction</button>
-            <p id="inv-add-status" role="status" class="text-[11px] text-amber-300"></p>
+            <p id="inv-add-status" role="status" class="text-[11px] text-sky-300"></p>
             <ul id="inv-manual-list" class="space-y-1"></ul>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
@@ -7269,15 +7267,15 @@
           localStorage.setItem(`${KEY}_summary`, JSON.stringify({ ret: preview ? `${(preview.value * 100).toFixed(2)}%${complete ? '' : ' (partial)'}` : '—', count: list.filter((h) => h.open).length }));
         } catch (_e) { /* preview only */ }
         if (!metric.compute) {
-          $('inv-content').innerHTML = (complete ? '' : '<p class="text-xs text-amber-300">Holdings without a current price are left out.</p>') + metric.render(ready);
+          $('inv-content').innerHTML = (complete ? '' : '<p class="text-xs text-sky-300">Holdings without a current price are left out.</p>') + metric.render(ready);
           return;
         }
         $('inv-content').innerHTML = `
           <div class="${card}">
             <p class="text-xs text-zinc-400">Combined ${metric.label.toLowerCase()} return (CAD)</p>
             <p class="text-3xl font-extrabold mt-1">${pct(total)}</p>
-            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-amber-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable. You can enter a backup rate in Settings.'}</p>`}
-            ${complete ? '' : `<p class="text-xs text-amber-300 mt-1">Partial: includes ${ready.length} of ${list.length} holdings. Enter the missing prices below.</p>`}
+            ${flows ? `<p class="text-xs text-zinc-400 mt-2">Value ${money(value, 'CAD')} · Gain ${money(gain, 'CAD')}</p>` : `<p class="text-xs text-sky-300 mt-2">${fxStatus === 'loading' ? 'Loading USD exchange rates…' : 'USD exchange rates are unavailable. You can enter a backup rate in Settings.'}</p>`}
+            ${complete ? '' : `<p class="text-xs text-sky-300 mt-1">Partial: includes ${ready.length} of ${list.length} holdings. Enter the missing prices below.</p>`}
             <p class="text-[11px] text-zinc-500 mt-2">${metric.help}</p>
           </div>
           ${list.some((h) => h.currency === 'USD') ? `<p class="text-[11px] text-zinc-500 px-1">${fxNote()}</p>` : ''}
