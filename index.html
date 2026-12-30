@@ -146,26 +146,6 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Cover the column's side edges outside the header's rounded corners */
-    .lift-subsection-sticky-header::before,
-    .lift-subsection-sticky-header::after {
-      content: "";
-      position: absolute;
-      top: -2px;
-      width: 17px;
-      height: 17px;
-      pointer-events: none;
-    }
-
-    .lift-subsection-sticky-header::before {
-      left: -2px;
-      background: radial-gradient(circle at 100% 100%, transparent 16px, #09090b 16.5px);
-    }
-
-    .lift-subsection-sticky-header::after {
-      right: -2px;
-      background: radial-gradient(circle at 0 100%, transparent 16px, #09090b 16.5px);
-    }
 
     /* Keep the Settings scrollbar clear of the rounded corners */
     #lift-settings-modal-scroll::-webkit-scrollbar-track,
@@ -359,26 +339,6 @@
       }
     }
 
-    /* Cover the column's side edges outside the header's rounded corners */
-    .pq-subsection-sticky-header::before,
-    .pq-subsection-sticky-header::after {
-      content: "";
-      position: absolute;
-      top: -2px;
-      width: 17px;
-      height: 17px;
-      pointer-events: none;
-    }
-
-    .pq-subsection-sticky-header::before {
-      left: -2px;
-      background: radial-gradient(circle at 100% 100%, transparent 16px, #09090b 16.5px);
-    }
-
-    .pq-subsection-sticky-header::after {
-      right: -2px;
-      background: radial-gradient(circle at 0 100%, transparent 16px, #09090b 16.5px);
-    }
 
     .pq-app-wrap ::-webkit-scrollbar {
       width: 6px;
@@ -539,21 +499,7 @@
   <style>
     #inv-app, #nut-app { font-family: 'Inter', sans-serif; }
 
-    /* Rounded corners where content scrolls under a pinned toggle */
-    .ll-round-under { --ll-side: 0px; }
-    .ll-round-under.ll-inset { --ll-side: 0.75rem; --ll-bg: #09090b; }
-    @media (min-width: 640px) { .ll-round-under.ll-inset { --ll-side: 1.5rem; } }
-    .ll-round-under::before, .ll-round-under::after {
-      content: ""; position: absolute; top: 100%; width: 16px; height: 16px; pointer-events: none; opacity: 0;
-    }
-    .ll-round-under::before { left: var(--ll-side); background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--ll-bg) 16px); }
-    .ll-round-under::after { right: var(--ll-side); background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--ll-bg) 16px); }
-    html.ll-scrolled .ll-round-under::before, html.ll-scrolled .ll-round-under::after { opacity: 1; }
   </style>
-  <script>
-    // Only round the corners once something has scrolled underneath.
-    window.addEventListener('scroll', () => document.documentElement.classList.toggle('ll-scrolled', window.scrollY > 4), { passive: true });
-  </script>
   <style>
     /* One raised panel per app: title row, toggle and action button */
     header.ll-header { background: #18181b !important; border-bottom: 1px solid #3f3f46 !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
@@ -565,7 +511,6 @@
       background-color: #27272a; border-color: #3f3f46;
     }
     header.ll-header #pq-openRewardsBtn { background-color: #09090b; }
-    header.ll-header .ll-round-under::before, header.ll-header .ll-round-under::after { top: calc(100% + 1px); }
     #pq-app-container, #lift-app-container, #inv-app, #nut-app { background-color: #09090b; }
     #pq-stickyGapMask, #lift-stickyGapMask { display: none !important; }
   </style>
@@ -752,7 +697,7 @@
               </svg>
             </button>
         </div>
-  <div id="lift-routineBar" class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+  <div id="lift-routineBar" class="relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
             <div class="flex items-center gap-1 overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800" id="lift-routine-pills-container"></div>
             <div class="mt-2">
               <button
@@ -1104,7 +1049,7 @@
                 </svg>
               </button>
         </div>
-  <div id="pq-mainTabs" class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+  <div id="pq-mainTabs" class="relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
           <nav class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
             <button type="button" data-pq-tab="positive" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">Habits</button>
             <button type="button" data-pq-tab="negative" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold cursor-pointer text-zinc-400">To-Dos</button>
@@ -6881,7 +6826,7 @@
         </button>
       </div>
       </div>
-      <div class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+      <div class="relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
         <div id="inv-tabs" class="flex overflow-x-auto bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
         <button id="inv-update-btn" type="button" class="hidden mt-2 w-full justify-center px-3 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-extrabold border border-sky-300/60 transition flex items-center gap-1.5 cursor-pointer">Update Prices</button>
       </div>
@@ -7632,7 +7577,7 @@
         </button>
       </div>
       </div>
-      <div class="ll-round-under ll-inset relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
+      <div class="relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
         <div id="nut-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
         <button id="nut-add-btn" type="button" class="mt-2 w-full justify-center px-3 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold border border-amber-200/60 transition flex items-center gap-1.5 cursor-pointer">Add to Today</button>
       </div>
@@ -7977,6 +7922,21 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) show(); });
       show();
     })();
+  </script>
+  <script>
+    // Fade the new section in when a toggle is used, which also softens the jump back to the top.
+    // Runs before each toggle's own handler (capture), so the first frame shown is already faded.
+    document.addEventListener('click', (event) => {
+      const toggle = event.target.closest('#pq-mainTabs [data-pq-tab], #lift-routine-pills-container [data-lift-select-workout], #inv-tabs [data-view], #nut-tabs [data-view]');
+      if (!toggle || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const main = toggle.closest('#pq-app-container, #lift-app-container, #inv-app, #nut-app').querySelector('main');
+      if (!main || !main.animate) return;
+      main.getAnimations().forEach((animation) => animation.cancel());
+      main.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+      );
+    }, true);
   </script>
 </body>
 </html>
