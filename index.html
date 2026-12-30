@@ -569,6 +569,11 @@
     #pq-app-container, #lift-app-container, #inv-app, #nut-app { background-color: #09090b; }
     #pq-stickyGapMask, #lift-stickyGapMask { display: none !important; }
   </style>
+  <style>
+    /* Hide every scroll bar; scrolling still works */
+    html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    ::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- ==================== SECTION 0: LifeLogs SPLASH HUB (#/) ==================== -->
@@ -6883,7 +6888,16 @@
     </header>
     <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-3 pb-28 space-y-4">
       <p id="inv-status" role="status" class="text-xs text-amber-300"></p>
-      <div id="inv-content" class="space-y-4"></div>
+      <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border-sky-500/30 text-sky-400 border flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">$</div>
+          <div class="min-w-0">
+            <h2 id="inv-title" class="text-sm sm:text-base font-bold text-white leading-tight"></h2>
+            <p id="inv-subtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5"></p>
+          </div>
+        </div>
+        <div id="inv-content" class="space-y-3"></div>
+      </div>
     </main>
     <div id="inv-settings" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
@@ -7230,7 +7244,7 @@
         return days < 365 ? { value: total - 1, note: 'period' } : { value: Math.pow(total, 365 / days) - 1, note: 'per year' };
       }
 
-      const panel = (title, body) => `<div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2"><p class="text-sm font-bold text-white">${title}</p>${body}</div>`;
+      const panel = (title, body) => `<div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2"><p class="text-sm font-bold text-white">${title}</p>${body}</div>`;
       const bar = (label, share, text) => `<div class="text-xs"><div class="flex justify-between gap-2 text-zinc-300"><span>${esc(label)}</span><span>${text}</span></div><div class="h-1.5 mt-1 rounded-full bg-zinc-800"><div class="h-1.5 rounded-full bg-sky-400" style="width:${Math.max(0, Math.min(100, share * 100))}%"></div></div></div>`;
       // Return views have compute(holdings, inCad); other views have render(holdings).
       const METRICS = {
@@ -7288,10 +7302,12 @@
       function render() {
         const metric = METRICS[view];
         $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
+        $('inv-title').textContent = metric.compute ? `${metric.label} Return` : metric.label;
+        $('inv-subtitle').textContent = { mwr: 'What you earned, given your timing', income: 'Dividend income received', allocation: 'Where your money is' }[view];
         const list = holdings();
         $('inv-update-btn').classList.toggle('hidden', !list.some((h) => h.open));
         if (!list.length) {
-          $('inv-content').innerHTML = '<div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center text-sm text-zinc-400">Add transactions or import a CSV in Settings. CSV columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
+          $('inv-content').innerHTML = '<div class="p-6 rounded-xl bg-zinc-950 border border-zinc-800 text-center text-sm text-zinc-400">Add transactions or import a CSV in Settings. CSV columns:<br><code class="text-[11px] text-zinc-300 break-all">transaction_date, activity_sub_type, symbol, currency, quantity, net_cash_amount</code></div>';
           return;
         }
         const ready = list.filter((h) => h.value !== null);
@@ -7300,7 +7316,7 @@
         const value = flows ? ready.reduce((s, h) => s + (h.value ? h.value * (h.currency === 'USD' ? usdCad(h.asOf) : 1) : 0), 0) : null;
         const gain = flows ? flows.reduce((s, f) => s + f.amount, 0) : null;
         const complete = ready.length === list.length;
-        const card = 'p-4 rounded-2xl bg-zinc-900 border border-zinc-800';
+        const card = 'p-3.5 rounded-xl bg-zinc-950 border border-zinc-800';
         const input = 'w-28 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-base sm:text-xs text-white';
         // The homepage preview always shows the money-weighted figure.
         const preview = METRICS.mwr.compute(ready, true);
@@ -7623,7 +7639,16 @@
     </header>
     <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-3 pb-28 space-y-4">
       <p id="nut-status" role="status" class="text-xs text-amber-300"></p>
-      <div id="nut-content" class="space-y-3"></div>
+      <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border-amber-500/30 text-amber-400 border flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">+</div>
+          <div class="min-w-0">
+            <h2 id="nut-title" class="text-sm sm:text-base font-bold text-white leading-tight"></h2>
+            <p id="nut-subtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5"></p>
+          </div>
+        </div>
+        <div id="nut-content" class="space-y-3"></div>
+      </div>
     </main>
     <div id="nut-log" role="dialog" aria-modal="true" aria-label="Add to Today" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
@@ -7690,7 +7715,7 @@
       const brief = (t) => MAIN.map(([k, label, unit]) => `${num(t[k])} ${k === 'calories' ? unit : `g ${label.toLowerCase()}`}`).join(' · ');
       const allFacts = (t) => `<details class="text-[11px] text-zinc-400"><summary class="cursor-pointer text-amber-300">All nutrition facts</summary><div class="grid grid-cols-2 gap-x-4 mt-1">${FACTS.map(([k, label, unit]) => `<p class="flex justify-between"><span>${label}</span><span class="text-white">${num(t[k])} ${unit}</span></p>`).join('')}</div></details>`;
 
-      const card = 'p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2';
+      const card = 'p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2';
       const field = 'w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white';
       const main = 'w-full py-2.5 rounded-xl bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer';
       const soft = 'px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer';
@@ -7740,6 +7765,9 @@
 
       function render() {
         $('nut-tabs').innerHTML = Object.keys(VIEWS).map((v) => `<button type="button" data-view="${v}" class="flex-1 py-2 rounded-lg text-xs font-bold capitalize ${v === view ? 'bg-amber-400/20 text-amber-300' : 'text-zinc-400'}">${v}</button>`).join('');
+        const [title, subtitle] = { today: ['Today', 'Progress toward your daily goals'], meals: ['Meals', 'Combine ingredients and see the totals'], ingredients: ['Ingredients', 'Nutrition facts per serving'] }[view];
+        $('nut-title').textContent = title;
+        $('nut-subtitle').textContent = subtitle;
         $('nut-content').innerHTML = VIEWS[view]();
       }
       function updatePreview() {
