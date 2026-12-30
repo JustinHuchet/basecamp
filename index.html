@@ -518,6 +518,19 @@
     html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
     ::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
   </style>
+  <style>
+    /* Add and edit forms open as their own pop-up screen */
+    .ll-popup:not(.hidden) {
+      position: fixed !important; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 58;
+      width: min(32rem, calc(100vw - 1.5rem)); max-height: 85vh; overflow-y: auto; overscroll-behavior: contain;
+      margin: 0 !important; padding: 1.25rem !important; border-radius: 1.5rem !important;
+      background: #18181b !important; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+    #ll-backdrop { display: none; position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.8); }
+    body:has(section:not(.bc-hidden) .ll-popup:not(.hidden):not(#pq-rewardsSection.hidden *)) { overflow: hidden; }
+    body:has(section:not(.bc-hidden) .ll-popup:not(.hidden):not(#pq-rewardsSection.hidden *)) #ll-backdrop { display: block; }
+    #pq-rewardsSection:has(.ll-popup:not(.hidden)) { z-index: 57; }
+  </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- ==================== SECTION 0: LifeLogs SPLASH HUB (#/) ==================== -->
@@ -609,11 +622,11 @@
             </div>
             <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
               <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Calories Today</span>
+                <span class="text-[11px] text-zinc-400 block">Calories</span>
                 <span id="bc-summary-nut-cal" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
               </div>
               <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Protein Today</span>
+                <span class="text-[11px] text-zinc-400 block">Protein</span>
                 <span id="bc-summary-nut-protein" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
               </div>
             </div>
@@ -744,13 +757,8 @@
 
 
                   <!-- Editor-Only: New Split Button -->
-                  <div id="lift-new-routine-wrapper" class="hidden items-center gap-2 shrink-0">
-                    <button id="lift-open-new-routine-btn" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer">
-                      <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                      </svg>
-                      New Split
-                    </button>
+                  <div id="lift-add-exercise-bar" class="hidden items-center shrink-0">
+                    <button id="lift-open-search-btn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer">+ Add Exercise</button>
                   </div>
                 </div>
               </div>
@@ -759,23 +767,6 @@
             </div>
 
             <!-- Editor-Only Action Bar: Add Exercise Search Trigger -->
-            <div id="lift-add-exercise-bar" class="hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3">
-              <button id="lift-open-search-btn" class="flex-1 bg-zinc-950 hover:bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/50 rounded-xl p-3 px-3.5 text-left flex items-center justify-between group transition-all shadow-sm cursor-pointer">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <span class="text-xs sm:text-sm font-bold text-zinc-100 block">Search &amp; Add Exercise to Workout</span>
-                    <span class="text-[11px] text-zinc-400">Browse library with form cues &amp; target muscles</span>
-                  </div>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold group-hover:bg-emerald-500 group-hover:text-zinc-950 transition">+ Add</span>
-              </button>
-            </div>
-
             <!-- Exercises List in Current Workout -->
             <div id="lift-workout-exercises-list" class="space-y-2.5"></div>
           </div>
@@ -832,10 +823,27 @@
       </div>
 
       <!-- MODAL: CREATE NEW WORKOUT SPLIT -->
+      <!-- POP-UP: EDIT EXERCISE -->
+      <form id="lift-editForm" class="ll-popup hidden space-y-3" novalidate>
+        <p class="text-base font-bold text-white">Edit Exercise</p>
+        <label class="block text-[11px] text-zinc-400">Name<input id="lift-edit-name" type="text" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-[11px] text-zinc-400">Sets<input id="lift-edit-sets" type="number" min="1" step="1" inputmode="numeric" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
+          <label class="block text-[11px] text-zinc-400">Reps<input id="lift-edit-reps" type="number" min="1" step="1" inputmode="numeric" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
+          <label id="lift-edit-weight-wrap" class="block text-[11px] text-zinc-400">Weight<input id="lift-edit-weight" type="number" min="0" step="any" inputmode="decimal" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
+          <label id="lift-edit-band-wrap" class="block text-[11px] text-zinc-400">Band<select id="lift-edit-band" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"></select></label>
+          <label class="block text-[11px] text-zinc-400">Rep goal<input id="lift-edit-goal" type="text" placeholder="e.g. 3×8–10" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
+        </div>
+        <p id="lift-edit-status" role="status" class="text-[11px] text-amber-300"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="lift-edit-cancel" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white cursor-pointer">Cancel</button>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer bg-emerald-600 hover:bg-emerald-500">Save Exercise</button>
+        </div>
+      </form>
+
       <div id="lift-new-routine-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl">
-          <h3 class="text-lg font-bold text-white mb-1">Create New Workout Split</h3>
-          <p class="text-xs text-zinc-400 mb-4">Add another routine to your automatic rotation cycle.</p>
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-3xl p-5 shadow-2xl">
+          <h3 class="text-base font-bold text-white mb-3">New Workout</h3>
 
           <div class="space-y-4">
             <div>
@@ -848,8 +856,8 @@
               />
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
-              <button id="lift-cancel-routine-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition">Cancel</button>
-              <button id="lift-create-routine-btn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold transition">Create Routine</button>
+              <button id="lift-cancel-routine-btn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white cursor-pointer">Cancel</button>
+              <button id="lift-create-routine-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer bg-emerald-600 hover:bg-emerald-500">Save Workout</button>
             </div>
           </div>
         </div>
@@ -1092,7 +1100,8 @@
 
                 </div>
 
-                <form id="pq-positiveForm" class="hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/30 space-y-2.5">
+                <form id="pq-positiveForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/30 space-y-2.5">
+            <p class="text-base font-bold text-white">New Habit</p>
                   <div class="flex items-center gap-2">
                     <input
                       type="text"
@@ -1162,7 +1171,8 @@
 
                 </div>
 
-                <form id="pq-negativeForm" class="hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-rose-500/30 space-y-2.5">
+                <form id="pq-negativeForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-rose-500/30 space-y-2.5">
+            <p class="text-base font-bold text-white">New To-Do</p>
                   <div class="flex items-center gap-2">
                     <input
                       type="text"
@@ -1211,7 +1221,7 @@
         <!-- Section 3: Activity Feed -->
         <section id="pq-activitySection" aria-labelledby="pq-log-heading" class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25">
           <div id="pq-activityColumnHeader" class="mb-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1223,30 +1233,17 @@
                   <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Recent earned points, completed to-dos, daily penalties, and redeemed rewards.</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button
+  <button
                   id="pq-openManualAdjBtn"
                   type="button"
                   title="Apply 1-Time Point Adjustment"
-                  class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-indigo-400 hover:text-indigo-300 border border-zinc-700 transition-all active:scale-95 cursor-pointer flex items-center gap-1 text-xs font-semibold"
+                  class="shrink-0 flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition cursor-pointer"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span>+/- Adj</span>
                 </button>
-
-                <button
-                  id="pq-undoLastBtn"
-                  type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-zinc-200 border border-zinc-700 transition cursor-pointer"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                  </svg>
-                  <span>Undo Last</span>
-                </button>
-              </div>
             </div>
           </div>
 
@@ -1286,7 +1283,8 @@
             </div>
           </div>
 
-          <form id="pq-rewardForm" class="hidden mb-4 p-4 rounded-xl bg-zinc-950 border border-indigo-500/30">
+          <form id="pq-rewardForm" class="ll-popup hidden mb-4 p-4 rounded-xl bg-zinc-950 border border-indigo-500/30">
+            <p class="text-base font-bold text-white">New Reward</p>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input
                 type="text"
@@ -2571,9 +2569,9 @@
               w.description = existingDesc || (matches.length > 0 ? matches.join(' / ') : (DEFAULT_WORKOUT_DESCRIPTIONS[w.id] || ''));
             });
           }
-          const derivedId = computeDerivedActiveWorkoutId(parsed);
-          if (derivedId) {
-            parsed.activeWorkoutId = derivedId;
+          // Keep the saved active workout (a started one has no logs yet); derive only if it is missing.
+          if (!parsed.workouts.some((w) => w.id === parsed.activeWorkoutId)) {
+            parsed.activeWorkoutId = computeDerivedActiveWorkoutId(parsed);
           }
           return parsed;
         } catch (err) {
@@ -3226,7 +3224,7 @@
         }).join('');
 
         return `
-          <div class="lift-exercise-bubble ${cardSurfaceClass} border rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+          <div data-lift-card="${idx}" class="lift-exercise-bubble ${isLiftEditorMode ? 'cursor-pointer' : ''} ${cardSurfaceClass} border rounded-2xl p-3 sm:p-3.5 space-y-2.5">
             <!-- Top Row: Title, Badges & Quick Utility Actions -->
             <div class="flex items-start justify-between gap-2.5">
               <div class="min-w-0 flex-1">
@@ -3460,7 +3458,7 @@
               ${isCurrentActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Active workout"></span>' : ''}
             </button>
           `;
-        }).join('');
+        }).join('') + (isLiftEditorMode ? '<button type="button" data-lift-new-workout class="shrink-0 px-3 py-2 rounded-lg text-xs font-bold text-emerald-300 border border-dashed border-emerald-500/50 cursor-pointer">+ New</button>' : '');
         if (scrollTargetId) {
           scrollRotationToWorkout(scrollTargetId, true);
         } else {
@@ -4012,8 +4010,8 @@
 
         const container = document.getElementById('lift-search-results-container');
         const typed = cleanName(document.getElementById('lift-exercise-search-input').value);
-        const createButton = typed && !EXERCISE_LIBRARY.some((ex) => ex.name.toLowerCase() === query)
-          ? `<button type="button" data-lift-create-ex="${typed}" class="w-full py-2.5 rounded-xl border border-dashed border-emerald-500/50 text-emerald-300 text-xs font-bold cursor-pointer">+ Create “${typed.replace(/&/g, '&amp;')}”</button>`
+        const createButton = !EXERCISE_LIBRARY.some((ex) => ex.name.toLowerCase() === query)
+          ? `<button type="button" data-lift-create-ex="${typed}" class="w-full py-2.5 rounded-xl border border-dashed border-emerald-500/50 text-emerald-300 text-xs font-bold cursor-pointer">${typed ? `+ Create “${typed.replace(/&/g, '&amp;')}”` : '+ Add a custom exercise'}</button>`
           : '';
         if (filtered.length === 0) {
           container.innerHTML = createButton || '<p class="text-center text-sm text-zinc-500 py-8">No matching exercises found.</p>';
@@ -4205,7 +4203,6 @@
       window.addEventListener('hashchange', closeAnalytics);
       document.getElementById('lift-open-settings-btn').addEventListener('click', openSettingsModal);
       document.getElementById('lift-close-settings-btn').addEventListener('click', closeSettingsModal);
-      document.getElementById('lift-open-new-routine-btn').addEventListener('click', openNewRoutineModal);
       document.getElementById('lift-cancel-routine-btn').addEventListener('click', closeNewRoutineModal);
       document.getElementById('lift-open-search-btn').addEventListener('click', openExerciseSearchModal);
       document.getElementById('lift-close-search-btn').addEventListener('click', closeExerciseSearchModal);
@@ -4334,6 +4331,10 @@
       });
 
       document.getElementById('lift-routine-pills-container').addEventListener('click', (event) => {
+        if (event.target.closest('[data-lift-new-workout]')) {
+          openNewRoutineModal();
+          return;
+        }
         const pill = event.target.closest('[data-lift-select-workout]');
         if (!pill) return;
         const selectedId = pill.dataset.liftSelectWorkout;
@@ -4358,6 +4359,11 @@
         let exerciseId = btn.dataset.liftAddEx;
         if (!exerciseId) {
           const name = btn.dataset.liftCreateEx;
+          if (!name) {
+            document.getElementById('lift-exercise-search-input').focus();
+            showToast('Type the exercise name in the search box, then tap Create');
+            return;
+          }
           exerciseId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `custom-${Date.now()}`;
           if (!appState.exerciseInfo) appState.exerciseInfo = {};
           appState.exerciseInfo[exerciseId] = { name };
@@ -4633,6 +4639,68 @@
       });
 
       const exercisesListEl = document.getElementById('lift-workout-exercises-list');
+
+      let editingExercise = null;
+      const editForm = document.getElementById('lift-editForm');
+      const editField = (id) => document.getElementById(`lift-edit-${id}`);
+      function closeExerciseEditor() {
+        editForm.classList.add('hidden');
+        editingExercise = null;
+      }
+      exercisesListEl.addEventListener('click', (event) => {
+        if (!isLiftEditorMode || event.target.closest('button, input, select, textarea, a, label, [id^="lift-cues-panel-"], [class*="wheel"]')) return;
+        const card = event.target.closest('[data-lift-card]');
+        const workout = getActiveWorkout();
+        const item = card && workout && workout.exercises[Number(card.dataset.liftCard)];
+        if (!item) return;
+        editingExercise = item;
+        const banded = isBandedExercise(item.exerciseId);
+        editField('name').value = getExerciseMeta(item.exerciseId).name;
+        editField('sets').value = getTargetSetsCount(item);
+        editField('reps').value = item.reps;
+        editField('weight').value = banded ? '' : item.weight;
+        editField('band').innerHTML = BAND_OPTIONS.map((b) => `<option>${b}</option>`).join('');
+        editField('band').value = banded ? normalizeBandLevel(item.band || item.weight) : BAND_OPTIONS[0];
+        editField('goal').value = item.prescription || '';
+        editField('weight-wrap').classList.toggle('hidden', banded);
+        editField('band-wrap').classList.toggle('hidden', !banded);
+        editField('status').textContent = '';
+        editForm.classList.remove('hidden');
+      });
+      editField('cancel').addEventListener('click', closeExerciseEditor);
+      window.addEventListener('hashchange', closeExerciseEditor);
+      editForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const item = editingExercise;
+        if (!item) return;
+        const name = cleanName(editField('name').value);
+        const sets = Math.round(Number(editField('sets').value));
+        const reps = Math.round(Number(editField('reps').value));
+        const weight = Number(editField('weight').value);
+        const banded = isBandedExercise(item.exerciseId);
+        if (!name || !(sets >= 1) || !(reps >= 1) || (!banded && !(weight >= 0))) {
+          editField('status').textContent = 'Enter a name, at least 1 set and 1 rep, and a weight of 0 or more.';
+          return;
+        }
+        let goal = editField('goal').value.trim();
+        if (sets !== getTargetSetsCount(item)) goal = goal.replace(/^\d+(?=\s*[×x])/, String(sets));
+        item.sets = sets;
+        item.reps = reps;
+        item.prescription = goal;
+        if (banded) {
+          item.band = editField('band').value;
+          item.weight = item.band;
+        } else item.weight = weight;
+        if (name !== getExerciseMeta(item.exerciseId).name) {
+          if (!appState.exerciseInfo) appState.exerciseInfo = {};
+          appState.exerciseInfo[item.exerciseId] = { name };
+        }
+        closeExerciseEditor();
+        saveState();
+        renderWorkoutView();
+        syncExportTextareas();
+        showToast(`Saved ${name}`);
+      });
 
       // Save cue text as it is typed.
       exercisesListEl.addEventListener('input', (event) => {
@@ -5594,8 +5662,9 @@
                   <form
                     data-pq-save-habit="${h.id}"
                     data-pq-stop-prop="1"
-                    class="p-3.5 rounded-xl bg-zinc-950 border border-indigo-500/60 space-y-2.5 shadow-lg shadow-indigo-500/10"
+                    class="ll-popup p-3.5 rounded-xl bg-zinc-950 border border-indigo-500/60 space-y-2.5 shadow-lg shadow-indigo-500/10"
                   >
+            <p class="text-base font-bold text-white">Edit ${isPositive ? 'Habit' : 'To-Do'}</p>
                     <div class="flex items-center gap-2">
                       <input
                         type="text"
@@ -5807,7 +5876,7 @@
           return `
             <div id="pq-rewardCard_${r.id}" class="flex flex-col justify-between p-4 rounded-2xl bg-zinc-950 border ${canAfford ? 'border-indigo-500/25 hover:border-indigo-500/50' : 'border-zinc-800/90 opacity-85'} transition-all duration-200 relative group">
               ${isEditingThisReward ? `
-                <form data-pq-save-reward="${r.id}" class="space-y-2.5">
+                <form data-pq-save-reward="${r.id}" class="ll-popup space-y-2.5">
                   <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Edit Reward</div>
                   <div class="flex items-center gap-1.5">
                     <input
@@ -5928,10 +5997,7 @@
 
       function renderLogs() {
         const container = document.getElementById('pq-activityLogList');
-        const undoBtn = document.getElementById('pq-undoLastBtn');
-        if (!container || !undoBtn) return;
-
-        undoBtn.disabled = appState.logs.length === 0;
+        if (!container) return;
 
         if (appState.logs.length === 0) {
           container.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6">No activity recorded in the last 7 days. Tap a habit above to begin!</p>';
@@ -6123,25 +6189,6 @@
         }
       }
 
-      function undoLastAction() {
-        if (appState.logs.length === 0) return;
-        const lastLog = appState.logs.shift();
-        appState.balance -= lastLog.delta;
-
-        if (lastLog.category === 'todo_complete' && lastLog.habitId) {
-          const todo = appState.habits.find((h) => h.id === lastLog.habitId);
-          if (todo) todo.completed = false;
-        }
-
-        selectedLogId = null;
-        saveState();
-        preserveScroll(() => {
-          renderAll();
-          animateBalanceChange(-lastLog.delta);
-        });
-        showToast(`Undid "${lastLog.title}"`, 'info');
-      }
-
       function removeLogById(logId) {
         const idx = appState.logs.findIndex((l) => l.id === logId);
         if (idx === -1) return;
@@ -6193,7 +6240,6 @@
       document.getElementById('pq-cancelNegFormBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
       document.getElementById('pq-addRewardBtnEl').addEventListener('click', () => toggleForm('pq-rewardForm'));
       document.getElementById('pq-cancelRewardFormBtn').addEventListener('click', () => toggleForm('pq-rewardForm'));
-      document.getElementById('pq-undoLastBtn').addEventListener('click', undoLastAction);
 
       function setRewardsOpen(open) {
         const popup = document.getElementById('pq-rewardsSection');
@@ -7567,6 +7613,7 @@
         <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 text-lg">‹</a>
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v5a3 3 0 006 0V3M9 3v18M18 21V3c-2.5 1.5-3.5 4-3.5 7.5 0 2.5 1 3.5 3.5 3.5" /></svg></span>
         <h1 class="text-sm font-bold text-white flex-1">Nutrition</h1>
+        <button id="nut-editor-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl border transition cursor-pointer shrink-0 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700">✎ <span>Editor</span></button>
         <button id="nut-settings-btn" type="button" aria-label="Settings" title="Settings" class="p-1.5 sm:p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -7577,7 +7624,7 @@
       </div>
       <div class="relative max-w-3xl mx-auto px-3 sm:px-6 py-2">
         <div id="nut-tabs" class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800"></div>
-        <button id="nut-add-btn" type="button" class="mt-2 w-full justify-center px-3 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold border border-amber-200/60 transition flex items-center gap-1.5 cursor-pointer">Add to Today</button>
+        <button id="nut-shop-btn" type="button" class="mt-2 w-full justify-center px-3 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold border border-amber-200/60 transition flex items-center gap-1.5 cursor-pointer">Open Shopping List</button>
       </div>
     </header>
     <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-3 pb-28 space-y-4">
@@ -7589,21 +7636,18 @@
             <h2 id="nut-title" class="text-sm sm:text-base font-bold text-white leading-tight"></h2>
             <p id="nut-subtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5"></p>
           </div>
+          <button id="nut-new-btn" type="button" class="hidden ml-auto shrink-0 text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition cursor-pointer"></button>
         </div>
         <div id="nut-content" class="space-y-3"></div>
       </div>
     </main>
-    <div id="nut-log" role="dialog" aria-modal="true" aria-label="Add to Today" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="nut-shop" role="dialog" aria-modal="true" aria-label="Shopping List" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div class="w-full max-w-md max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-        <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-3 overscroll-contain">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold text-white">Add to Today</h3>
-            <button id="nut-log-close" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button>
-          </div>
-          <label class="block text-[11px] text-zinc-400">Portions<input id="nut-log-qty" type="number" min="0" step="any" inputmode="decimal" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
-          <p id="nut-log-status" role="status" class="text-[11px] text-amber-300"></p>
-          <div id="nut-log-list" class="space-y-2"></div>
+        <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+          <h3 class="text-lg font-bold text-white">Shopping List</h3>
+          <button id="nut-shop-close" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button>
         </div>
+        <div id="nut-shop-list" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 overscroll-contain"></div>
       </div>
     </div>
     <div id="nut-settings" role="dialog" aria-modal="true" aria-label="Nutrition settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -7639,8 +7683,10 @@
       try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_e) { /* use defaults */ }
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) { $('nut-status').textContent = 'Could not save in this browser.'; } };
 
-      let view = 'today';
+      let view = 'meals';
       let editing = null; // ingredient being edited
+      let editor = false; // adding and editing only happen in editor mode
+      let formOpen = false;
       let draft = { name: '', items: [] }; // meal being built
 
       const sum = (list) => list.reduce((total, facts) => {
@@ -7654,6 +7700,7 @@
           return Object.fromEntries(FACTS.map(([k]) => [k, (Number(ing.facts[k]) || 0) * item.amount / ing.serving]));
         }));
       }
+      const enabledTotals = () => sum(state.meals.filter((m) => m.enabled !== false).map((m) => mealTotals(m.items)));
       const num = (n) => Math.round((n || 0) * 10) / 10;
       const brief = (t) => MAIN.map(([k, label, unit]) => `${num(t[k])} ${k === 'calories' ? unit : `g ${label.toLowerCase()}`}`).join(' · ');
       const allFacts = (t) => `<details class="text-[11px] text-zinc-400"><summary class="cursor-pointer text-amber-300">All nutrition facts</summary><div class="grid grid-cols-2 gap-x-4 mt-1">${FACTS.map(([k, label, unit]) => `<p class="flex justify-between"><span>${label}</span><span class="text-white">${num(t[k])} ${unit}</span></p>`).join('')}</div></details>`;
@@ -7662,22 +7709,24 @@
       const field = 'w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white';
       const main = 'w-full py-2.5 rounded-xl bg-amber-400 text-zinc-950 text-xs font-bold cursor-pointer';
       const soft = 'px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer';
+      const cancelBtn = 'px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white cursor-pointer';
+      const saveBtn = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer bg-amber-600 hover:bg-amber-500';
+      const delBtn = 'mr-auto px-3 py-1.5 rounded-lg text-xs text-rose-400 hover:text-rose-300 cursor-pointer';
       const btn = (act, id, text, cls = soft) => `<button type="button" data-act="${act}" data-id="${id}" class="${cls}">${text}</button>`;
       const input = (id, label, value, type = 'number') => `<label class="block text-[11px] text-zinc-400">${label}<input id="${id}" type="${type}" ${type === 'number' ? 'min="0" step="any" inputmode="decimal"' : ''} value="${esc(value ?? '')}" class="${field}" /></label>`;
 
+      function goalCard() {
+        const total = enabledTotals();
+        const bars = MAIN.map(([k, label, unit]) => {
+          const goal = state.goals[k] || 0;
+          const left = goal - (total[k] || 0);
+          return `<div class="text-xs"><div class="flex justify-between gap-2"><span class="font-bold text-white">${label}</span><span class="text-zinc-300">${num(total[k])} / ${num(goal)} ${unit} · ${left >= 0 ? `${num(left)} left` : `${num(-left)} over`}</span></div>
+            <div class="h-2 mt-1 rounded-full bg-zinc-800"><div class="h-2 rounded-full ${left < 0 ? 'bg-rose-400' : 'bg-amber-400'}" style="width:${goal ? Math.min(100, ((total[k] || 0) / goal) * 100) : 0}%"></div></div></div>`;
+        }).join('');
+        return `<div class="${card}">${bars}${allFacts(total)}</div>`;
+      }
+
       const VIEWS = {
-        today() {
-          const entries = state.log[today()] || [];
-          const total = sum(entries.map((e) => e.facts));
-          const bars = MAIN.map(([k, label, unit]) => {
-            const goal = state.goals[k] || 0;
-            const left = goal - (total[k] || 0);
-            return `<div class="text-xs"><div class="flex justify-between gap-2"><span class="font-bold text-white">${label}</span><span class="text-zinc-300">${num(total[k])} / ${num(goal)} ${unit} · ${left >= 0 ? `${num(left)} left` : `${num(-left)} over`}</span></div>
-              <div class="h-2 mt-1 rounded-full bg-zinc-800"><div class="h-2 rounded-full ${left < 0 ? 'bg-rose-400' : 'bg-amber-400'}" style="width:${goal ? Math.min(100, ((total[k] || 0) / goal) * 100) : 0}%"></div></div></div>`;
-          }).join('');
-          return `<div class="${card}">${bars}${allFacts(total)}</div>
-            ${entries.map((e, i) => `<div class="${card}"><div class="flex justify-between gap-2"><p class="text-sm font-bold">${esc(e.name)}</p>${btn('unlog', i, 'Remove')}</div><p class="text-[11px] text-zinc-400">${brief(e.facts)}</p></div>`).join('')}`;
-        },
         meals() {
           const builder = !state.ingredients.length ? '<p class="text-xs text-zinc-400">Add an ingredient first.</p>' : `
             <label class="block text-[11px] text-zinc-400">Meal name<input id="nut-meal-name" value="${esc(draft.name)}" class="${field}" /></label>
@@ -7686,39 +7735,54 @@
             ${btn('add-item', '', 'Add ingredient')}
             ${draft.items.map((item, n) => { const i = state.ingredients.find((x) => x.id === item.id); return `<p class="flex justify-between gap-2 text-xs"><span>${num(item.amount)} ${esc(i.unit)} ${esc(i.name)}</span>${btn('drop-item', n, '×')}</p>`; }).join('')}
             ${draft.items.length ? `<p class="text-[11px] text-zinc-300">${brief(mealTotals(draft.items))}</p>` : ''}
-            ${btn('save-meal', '', draft.id ? 'Save changes' : 'Save meal', main)}`;
-          return `<div class="${card}"><p class="text-sm font-bold">${draft.id ? 'Edit meal' : 'New meal'}</p>${builder}</div>
+            `;
+          const form = !editor ? ''
+            : !formOpen ? ''
+            : `<div class="ll-popup ${card}"><p class="text-base font-bold text-white">${draft.id ? 'Edit meal' : 'New meal'}</p><p class="ll-form-status text-[11px] text-amber-300"></p>${builder}<div class="flex items-center justify-end gap-2">${draft.id ? btn('del-meal', draft.id, 'Delete', delBtn) : ''}${btn('cancel-meal', '', 'Cancel', cancelBtn)}${btn('save-meal', '', 'Save Meal', saveBtn)}</div></div>`;
+          return `${goalCard()}${form}
             ${state.meals.map((m) => {
               const t = mealTotals(m.items);
-              return `<div class="${card}"><p class="text-sm font-bold">${esc(m.name)}</p><p class="text-[11px] text-zinc-400">${brief(t)}</p>
+              const on = m.enabled !== false;
+              return `<div ${editor ? `data-act="edit-meal" data-id="${m.id}"` : ''} class="${card} ${editor ? 'cursor-pointer hover:border-amber-500/60' : ''}"><div class="flex items-center justify-between gap-2"><p class="text-sm font-bold">${esc(m.name)}</p>
+                <button type="button" role="switch" aria-checked="${on}" aria-label="Count ${esc(m.name)} toward goals" data-act="toggle-meal" data-id="${m.id}" class="flex items-center gap-2 text-[11px] font-semibold ${on ? 'text-amber-300' : 'text-zinc-500'} cursor-pointer shrink-0">${on ? 'Counted' : 'Not counted'}<span class="w-9 h-5 rounded-full p-0.5 flex ${on ? 'bg-amber-400 justify-end' : 'bg-zinc-700 justify-start'}"><span class="w-4 h-4 rounded-full bg-white"></span></span></button></div><p class="text-[11px] text-zinc-400">${brief(t)}</p>
                 ${m.items.map((item) => { const i = state.ingredients.find((x) => x.id === item.id); return i ? `<p class="text-[11px] text-zinc-300">${num(item.amount)} ${esc(i.unit)} ${esc(i.name)} · ${num(mealTotals([item]).calories)} kcal</p>` : ''; }).join('')}
-                ${allFacts(t)}<div class="flex gap-2">${btn('edit-meal', m.id, 'Edit')}${btn('del-meal', m.id, 'Delete')}</div></div>`;
+                ${allFacts(t)}</div>`;
             }).join('')}`;
         },
         ingredients() {
           const e = editing || { facts: {} };
-          return `<div class="${card}"><p class="text-sm font-bold">${editing ? 'Edit ingredient' : 'New ingredient'}</p>
+          const form = !editor ? ''
+            : !formOpen ? ''
+            : `<div class="ll-popup ${card}"><p class="text-base font-bold text-white">${editing ? 'Edit ingredient' : 'New ingredient'}</p><p class="ll-form-status text-[11px] text-amber-300"></p>
               ${input('nut-name', 'Name', e.name, 'text')}
               <div class="grid grid-cols-2 gap-2">${input('nut-serving', 'Serving size', e.serving)}${input('nut-unit', 'Unit (g, ml, slice…)', e.unit, 'text')}
               ${FACTS.map(([k, label, unit]) => input(`nut-f-${k}`, `${label} (${unit})`, e.facts[k])).join('')}</div>
-              ${btn('save-ing', '', editing ? 'Save changes' : 'Save ingredient', main)}${editing ? btn('cancel-ing', '', 'Cancel') : ''}</div>
-            ${state.ingredients.map((i) => `<div class="${card}"><p class="text-sm font-bold">${esc(i.name)}</p><p class="text-[11px] text-zinc-400">Per ${i.serving} ${esc(i.unit)}: ${brief(i.facts)}</p>${allFacts(i.facts)}<div class="flex gap-2">${btn('edit-ing', i.id, 'Edit')}${btn('del-ing', i.id, 'Delete')}</div></div>`).join('')}`;
+              <div class="flex items-center justify-end gap-2">${editing ? btn('del-ing', editing.id, 'Delete', delBtn) : ''}${btn('cancel-ing', '', 'Cancel', cancelBtn)}${btn('save-ing', '', 'Save Ingredient', saveBtn)}</div></div>`;
+          return `${form}
+            ${state.ingredients.map((i) => `<div ${editor ? `data-act="edit-ing" data-id="${i.id}"` : ''} class="${card} ${editor ? 'cursor-pointer hover:border-amber-500/60' : ''}"><p class="text-sm font-bold">${esc(i.name)}</p><p class="text-[11px] text-zinc-400">Per ${i.serving} ${esc(i.unit)}: ${brief(i.facts)}</p>${allFacts(i.facts)}</div>`).join('')}`;
         }
       };
 
       function render() {
         $('nut-tabs').innerHTML = Object.keys(VIEWS).map((v) => `<button type="button" data-view="${v}" class="flex-1 py-2 rounded-lg text-xs font-bold capitalize ${v === view ? 'bg-amber-400/20 text-amber-300' : 'text-zinc-400'}">${v}</button>`).join('');
-        const [title, subtitle] = { today: ['Today', 'Progress toward your daily goals'], meals: ['Meals', 'Combine ingredients and see the totals'], ingredients: ['Ingredients', 'Nutrition facts per serving'] }[view];
+        const [title, subtitle] = { meals: ['Meals', 'Switch meals on to count them toward your goals'], ingredients: ['Ingredients', 'Nutrition facts per serving'] }[view];
         $('nut-title').textContent = title;
         $('nut-subtitle').textContent = subtitle;
+        $('nut-new-btn').classList.toggle('hidden', !editor);
+        $('nut-new-btn').textContent = view === 'meals' ? '+ New Meal' : '+ New Ingredient';
         $('nut-content').innerHTML = VIEWS[view]();
       }
       function updatePreview() {
-        const total = sum((state.log[today()] || []).map((e) => e.facts));
+        const total = enabledTotals();
         $('bc-summary-nut-cal').textContent = `${num(total.calories)} / ${state.goals.calories} kcal`;
         $('bc-summary-nut-protein').textContent = `${num(total.protein)} / ${state.goals.protein} g`;
       }
-      const say = (text) => { $('nut-status').textContent = text; };
+      const say = (text) => {
+        $('nut-status').textContent = text;
+        // Also show it inside an open pop-up, which covers the page message.
+        const inForm = $('nut-content').querySelector && $('nut-content').querySelector('.ll-form-status');
+        if (inForm) inForm.textContent = text;
+      };
 
       // Destructive buttons need a second click.
       function confirmed(button) {
@@ -7732,18 +7796,44 @@
 
       $('nut-tabs').addEventListener('click', (event) => {
         const tab = event.target.closest('[data-view]');
-        if (tab) { view = tab.dataset.view; say(''); render(); window.scrollTo(0, 0); }
+        if (tab) { view = tab.dataset.view; formOpen = false; editing = null; draft = { name: '', items: [] }; say(''); render(); window.scrollTo(0, 0); }
+      });
+      $('nut-editor-btn').addEventListener('click', () => {
+        editor = !editor;
+        formOpen = false;
+        editing = null;
+        draft = { name: '', items: [] };
+        const button = $('nut-editor-btn');
+        button.setAttribute('aria-pressed', String(editor));
+        button.className = `inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl border transition cursor-pointer shrink-0 ${editor ? 'bg-amber-400 hover:bg-amber-300 text-zinc-950 border-amber-200/60' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'}`;
+        button.querySelector('span').textContent = editor ? 'Done' : 'Editor';
+        say('');
+        render();
+      });
+      $('nut-new-btn').addEventListener('click', () => {
+        draft = { name: '', items: [] };
+        editing = null;
+        formOpen = true;
+        say('');
+        render();
       });
       $('nut-content').addEventListener('input', (event) => {
         if (event.target.id === 'nut-meal-name') draft.name = event.target.value;
       });
       $('nut-content').addEventListener('click', (event) => {
+        // Opening a card's nutrition facts should not open the editor.
+        if (event.target.closest('details')) return;
         const button = event.target.closest('[data-act]');
         if (!button) return;
         const { act, id } = button.dataset;
         say('');
-        if (act === 'unlog') {
-          state.log[today()].splice(Number(id), 1);
+        if (act === 'cancel-meal') {
+          draft = { name: '', items: [] };
+          formOpen = false;
+        } else if (act === 'toggle-meal') {
+          const meal = state.meals.find((m) => m.id === id);
+          meal.enabled = meal.enabled === false;
+          if (draft.id === id) draft.enabled = meal.enabled;
         } else if (act === 'add-item') {
           const amount = Number($('nut-meal-amount').value);
           if (!(amount > 0)) return say('Enter an amount.');
@@ -7752,17 +7842,21 @@
           draft.items.splice(Number(id), 1);
         } else if (act === 'save-meal') {
           if (!draft.name.trim() || !draft.items.length) return say('A meal needs a name and at least one ingredient.');
-          const meal = { id: draft.id || newId(), name: draft.name.trim(), items: draft.items };
+          const meal = { id: draft.id || newId(), name: draft.name.trim(), items: draft.items, enabled: draft.enabled !== false };
           state.meals = draft.id ? state.meals.map((m) => (m.id === meal.id ? meal : m)) : [...state.meals, meal];
           draft = { name: '', items: [] };
+          formOpen = false;
           say('✓ Meal saved');
         } else if (act === 'edit-meal') {
           draft = JSON.parse(JSON.stringify(state.meals.find((m) => m.id === id)));
-          window.scrollTo(0, 0);
+          formOpen = true;
         } else if (act === 'del-meal') {
           if (!confirmed(button)) return;
           state.meals = state.meals.filter((m) => m.id !== id);
-          if (draft.id === id) draft = { name: '', items: [] };
+          if (draft.id === id) {
+            draft = { name: '', items: [] };
+            formOpen = false;
+          }
         } else if (act === 'save-ing') {
           const name = $('nut-name').value.trim();
           const serving = Number($('nut-serving').value);
@@ -7771,55 +7865,77 @@
           const ing = { id: editing ? editing.id : newId(), name, serving, unit: $('nut-unit').value.trim() || 'g', facts };
           state.ingredients = editing ? state.ingredients.map((i) => (i.id === ing.id ? ing : i)) : [...state.ingredients, ing];
           editing = null;
+          formOpen = false;
           say('✓ Ingredient saved');
         } else if (act === 'edit-ing') {
           editing = state.ingredients.find((i) => i.id === id);
-          window.scrollTo(0, 0);
+          formOpen = true;
         } else if (act === 'cancel-ing') {
           editing = null;
+          formOpen = false;
         } else if (act === 'del-ing') {
           if ([...state.meals, draft].some((m) => m.items.some((i) => i.id === id))) return say('That ingredient is used in a meal. Remove it from the meal first.');
           if (!confirmed(button)) return;
           state.ingredients = state.ingredients.filter((i) => i.id !== id);
-          if (editing && editing.id === id) editing = null;
+          if (editing && editing.id === id) {
+            editing = null;
+            formOpen = false;
+          }
         }
         save();
-        render();
-      });
-
-      function closeLog() {
-        if ($('nut-log').classList.contains('hidden')) return;
-        $('nut-log').classList.add('hidden');
-        document.body.style.overflow = '';
-      }
-      $('nut-add-btn').addEventListener('click', () => {
-        $('nut-log-qty').value = 1;
-        $('nut-log-status').textContent = '';
-        $('nut-log-list').innerHTML = state.meals.length
-          ? state.meals.map((m) => `<button type="button" data-meal="${esc(m.id)}" class="w-full text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-amber-500/60 cursor-pointer"><span class="block text-sm font-bold text-white">${esc(m.name)}</span><span class="block text-[11px] text-zinc-400">${brief(mealTotals(m.items))}</span></button>`).join('')
-          : '<p class="text-xs text-zinc-400">Create a meal in the Meals tab first.</p>';
-        $('nut-log').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-      });
-      $('nut-log-close').addEventListener('click', closeLog);
-      $('nut-log').addEventListener('click', (event) => {
-        if (event.target === event.currentTarget) return closeLog();
-        const choice = event.target.closest('[data-meal]');
-        if (!choice) return;
-        const meal = state.meals.find((m) => m.id === choice.dataset.meal);
-        const qty = Number($('nut-log-qty').value);
-        if (!meal || !(qty > 0)) {
-          $('nut-log-status').textContent = 'Enter how many portions.';
-          return;
-        }
-        const facts = mealTotals(meal.items.map((i) => ({ ...i, amount: i.amount * qty })));
-        // Stored as a copy, so editing a meal later does not change past days.
-        (state.log[today()] = state.log[today()] || []).push({ name: qty === 1 ? meal.name : `${meal.name} × ${qty}`, facts });
-        save();
-        closeLog();
         render();
         updatePreview();
-        say(`✓ Added ${meal.name} to today`);
+      });
+
+      // Shopping list: a quantity and a checked-off flag for each ingredient.
+      const shopEntry = (id) => ({ qty: 0, done: false, ...(state.shopping || {})[id] });
+      function setShop(id, change) {
+        state.shopping = { ...(state.shopping || {}), [id]: { ...shopEntry(id), ...change } };
+        save();
+        renderShop();
+      }
+      function renderShop() {
+        const step = 'w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 text-sm font-bold text-white cursor-pointer shrink-0';
+        const sorted = [...state.ingredients].sort((a, b) => a.name.localeCompare(b.name));
+        const needed = (i) => shopEntry(i.id).qty > 0 && !shopEntry(i.id).done;
+        const row = (i) => {
+          const { qty, done } = shopEntry(i.id);
+          return `<div class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <button type="button" role="checkbox" aria-checked="${done}" aria-label="Check off ${esc(i.name)}" data-shop="check" data-id="${i.id}" ${qty > 0 || done ? '' : 'disabled'} class="w-8 h-8 shrink-0 rounded-full border-2 text-sm font-extrabold cursor-pointer disabled:opacity-30 ${done ? 'bg-amber-400 border-amber-400 text-zinc-950' : 'border-zinc-600 text-transparent'}">✓</button>
+            <span class="flex-1 min-w-0 text-xs font-semibold ${done ? 'line-through text-zinc-500' : 'text-white'}">${esc(i.name)}</span>
+            <button type="button" data-shop="less" data-id="${i.id}" aria-label="One fewer" class="${step}">−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" data-shop-qty="${i.id}" aria-label="Quantity of ${esc(i.name)}" value="${qty}" class="w-12 text-center bg-zinc-900 border border-zinc-700 rounded-lg py-1.5 text-base sm:text-xs text-white" />
+            <button type="button" data-shop="more" data-id="${i.id}" aria-label="One more" class="${step}">+</button>
+          </div>`;
+        };
+        const zone = (title, list, empty) => `<div class="space-y-2"><p class="text-xs font-bold text-zinc-300">${title} (${list.length})</p>${list.map(row).join('') || `<p class="text-[11px] text-zinc-500">${empty}</p>`}</div>`;
+        $('nut-shop-list').innerHTML = zone('To buy', sorted.filter(needed), 'Nothing left to buy.')
+          + `<div class="border-t border-zinc-800 pt-4">${zone('Checked off or not needed', sorted.filter((i) => !needed(i)), 'No ingredients here.')}</div>`;
+      }
+      function closeShop() {
+        if ($('nut-shop').classList.contains('hidden')) return;
+        $('nut-shop').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      $('nut-shop-btn').addEventListener('click', () => {
+        renderShop();
+        $('nut-shop').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+      $('nut-shop-close').addEventListener('click', closeShop);
+      $('nut-shop').addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) return closeShop();
+        const button = event.target.closest('[data-shop]');
+        if (!button) return;
+        const { shop, id } = button.dataset;
+        const { qty, done } = shopEntry(id);
+        if (shop === 'check') setShop(id, { done: !done });
+        // Changing how many you need puts the item back on the list.
+        else setShop(id, { qty: Math.max(0, qty + (shop === 'more' ? 1 : -1)), done: false });
+      });
+      $('nut-shop').addEventListener('change', (event) => {
+        const id = event.target.dataset.shopQty;
+        if (id) setShop(id, { qty: Math.max(0, Math.round(Number(event.target.value)) || 0), done: false });
       });
 
       function closeSettings() {
@@ -7830,7 +7946,7 @@
         $('nut-settings-body').innerHTML = `<div class="flex items-center justify-between"><h3 class="text-lg font-bold text-white">Settings &amp; Data</h3><button type="button" data-set="close" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button></div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2"><h4 class="text-sm font-bold text-white">Daily Goals</h4><div class="grid grid-cols-2 gap-2">${MAIN.map(([k, label, unit]) => input(`nut-goal-${k}`, `${label} (${unit})`, state.goals[k])).join('')}</div>
           <button type="button" data-set="goals" class="${main}">Save goals</button></div>
-          ${[['setup', 'Goals &amp; Ingredients'], ['meals', 'Meals &amp; Daily Log']].map(([kind, title]) => `
+          ${[['setup', 'Goals &amp; Ingredients'], ['meals', 'Meals']].map(([kind, title]) => `
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2"><h4 class="text-sm font-bold text-white">${title}</h4>
           <textarea id="nut-backup-${kind}" rows="3" aria-label="${title} JSON" placeholder="Paste an export here to import" class="${field}"></textarea>
           <div class="grid grid-cols-2 gap-2"><button type="button" data-set="export-${kind}" class="${soft}">Copy export</button><button type="button" data-set="import-${kind}" class="${soft}">Import</button></div></div>`).join('')}
@@ -7856,7 +7972,7 @@
           const used = new Set(state.meals.flatMap((m) => m.items.map((item) => item.id)));
           // The meals export carries the ingredients it uses, so it also works on its own.
           const data = kind === 'setup'
-            ? { goals: state.goals, ingredients: state.ingredients }
+            ? { goals: state.goals, ingredients: state.ingredients, shopping: state.shopping || {} }
             : { meals: state.meals, log: state.log, ingredients: state.ingredients.filter((i) => used.has(i.id)) };
           const box = $(`nut-backup-${kind}`);
           box.value = JSON.stringify(data);
@@ -7878,6 +7994,7 @@
               const used = new Set(state.meals.flatMap((m) => m.items.map((item) => item.id)));
               state.ingredients = data.ingredients.concat(state.ingredients.filter((i) => used.has(i.id) && !incoming.has(i.id)));
               state.goals = { ...state.goals, ...data.goals };
+              if (data.shopping) state.shopping = data.shopping;
               note(`✓ Import successful: goals and ${data.ingredients.length} ingredients`);
             } else {
               if (!Array.isArray(data.meals) || !data.meals.every((m) => m.id && Array.isArray(m.items))) throw new Error('shape');
@@ -7909,7 +8026,7 @@
         const active = window.location.hash === '#/nutrition';
         $('nut-app').classList.toggle('bc-hidden', !active);
         closeSettingsIfOpen();
-        closeLog();
+        closeShop();
         if (active) render();
         updatePreview();
       }
@@ -7936,6 +8053,7 @@
       );
     }, true);
   </script>
+  <div id="ll-backdrop" aria-hidden="true"></div>
 </body>
 </html>
 <!-- test edit -->
