@@ -601,12 +601,12 @@
 
               <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
-                  <span id="bc-summary-lift-routine" class="text-xs font-bold text-emerald-400 mt-0.5 block truncate">—</span>
-                </div>
-                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
                   <span class="text-[11px] text-zinc-400 block">Consecutive Rest Days</span>
                   <span id="bc-summary-lift-rest" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
+                </div>
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
+                  <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
+                  <span id="bc-summary-lift-routine" class="text-xs font-bold text-white mt-0.5 block truncate">—</span>
                 </div>
               </div>
             </div>
@@ -1546,6 +1546,9 @@
         const liftState = readJsonSafe(LIFT_STORAGE_KEY);
         const restDays = getRestDays(liftState);
         bcEls.summaryLiftRest.textContent = restDays === null ? '—' : `${restDays} ${restDays === 1 ? 'day' : 'days'}`;
+        // 0 rest days is green, 1 is white, 2 or more is red.
+        bcEls.summaryLiftRest.classList.remove('text-white', 'text-emerald-400', 'text-rose-400');
+        bcEls.summaryLiftRest.classList.add(restDays === 0 ? 'text-emerald-400' : restDays >= 2 ? 'text-rose-400' : 'text-white');
         if (liftState && Array.isArray(liftState.workouts) && liftState.workouts.length > 0) {
           const activeWorkout = resolveSplashActiveWorkout(liftState);
           bcEls.summaryLiftRoutine.textContent = activeWorkout ? activeWorkout.name : '—';
@@ -2354,38 +2357,58 @@
       function getDefaultWorkouts() {
         return [
           {
-            id: 'demo-push',
-            name: '1. Push',
-            description: 'Chest, shoulders and triceps.',
+            id: 'split-chest',
+            name: 'Chest',
+            description: 'Presses, flyes and push-ups.',
             exercises: [
-              { exerciseId: 'bench-press', weight: 45, reps: 8, sets: 3, prescription: '3×8–10' },
-              { exerciseId: 'seated-db-shoulder-press', weight: 20, reps: 10, sets: 3, prescription: '3×8–12' },
-              { exerciseId: 'lateral-raise', weight: 10, reps: 12, sets: 3, prescription: '3×12–15', supersetId: 'ss-demo-push' },
-              { exerciseId: 'banded-tricep-pushdown', band: 'M', weight: 'M', reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-demo-push' },
-              { exerciseId: 'push-ups', weight: 0, reps: 10, sets: 2, prescription: '2×8–15' }
+              { exerciseId: 'bench-press', weight: 45, reps: 8, sets: 4, prescription: '4×6–10' },
+              { exerciseId: 'incline-db-press', weight: 25, reps: 10, sets: 3, prescription: '3×8–12' },
+              { exerciseId: 'cable-chest-fly', weight: 15, reps: 12, sets: 3, prescription: '3×12–15' },
+              { exerciseId: 'push-ups', weight: 0, reps: 12, sets: 3, prescription: '3×10–15' }
             ]
           },
           {
-            id: 'demo-pull',
-            name: '2. Pull',
-            description: 'Back and biceps.',
+            id: 'split-back',
+            name: 'Back',
+            description: 'Vertical and horizontal pulling.',
             exercises: [
-              { exerciseId: 'lat-pulldown', weight: 60, reps: 10, sets: 3, prescription: '3×8–12' },
-              { exerciseId: 'single-arm-db-row', weight: 25, reps: 10, sets: 3, prescription: '3×10/side' },
-              { exerciseId: 'banded-face-pulls', band: 'L', weight: 'L', reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-demo-pull' },
-              { exerciseId: 'hammer-curl', weight: 15, reps: 12, sets: 3, prescription: '3×10–12', supersetId: 'ss-demo-pull' }
+              { exerciseId: 'lat-pulldown', weight: 60, reps: 10, sets: 4, prescription: '4×8–12' },
+              { exerciseId: 'barbell-row', weight: 65, reps: 8, sets: 3, prescription: '3×6–10' },
+              { exerciseId: 'seated-cable-row', weight: 60, reps: 10, sets: 3, prescription: '3×10–12' },
+              { exerciseId: 'banded-straight-arm-pulldown', band: 'M', weight: 'M', reps: 15, sets: 3, prescription: '3×12–15' }
             ]
           },
           {
-            id: 'demo-legs',
-            name: '3. Legs',
-            description: 'Quads, hamstrings, glutes and core.',
+            id: 'split-shoulders',
+            name: 'Shoulders',
+            description: 'Front, side and rear delts.',
             exercises: [
-              { exerciseId: 'back-squat', weight: 45, reps: 8, sets: 3, prescription: '3×6–10' },
+              { exerciseId: 'seated-db-shoulder-press', weight: 20, reps: 10, sets: 4, prescription: '4×8–12' },
+              { exerciseId: 'lateral-raise', weight: 10, reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-shoulders' },
+              { exerciseId: 'banded-face-pulls', band: 'M', weight: 'M', reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-shoulders' },
+              { exerciseId: 'reverse-pec-deck', weight: 40, reps: 12, sets: 3, prescription: '3×12–15' }
+            ]
+          },
+          {
+            id: 'split-legs',
+            name: 'Legs',
+            description: 'Quads, hamstrings, glutes and calves.',
+            exercises: [
+              { exerciseId: 'back-squat', weight: 45, reps: 8, sets: 4, prescription: '4×6–10' },
               { exerciseId: 'romanian-deadlift', weight: 65, reps: 8, sets: 3, prescription: '3×8–10' },
-              { exerciseId: 'db-reverse-lunges', weight: 15, reps: 10, sets: 2, prescription: '2×10/leg' },
-              { exerciseId: 'standing-calf-raise', weight: 0, reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-demo-legs' },
-              { exerciseId: 'hanging-leg-raise', weight: 0, reps: 10, sets: 3, prescription: '3×8–12', supersetId: 'ss-demo-legs' }
+              { exerciseId: 'db-reverse-lunges', weight: 15, reps: 10, sets: 3, prescription: '3×10/leg' },
+              { exerciseId: 'standing-calf-raise', weight: 0, reps: 15, sets: 3, prescription: '3×12–15' }
+            ]
+          },
+          {
+            id: 'split-arms',
+            name: 'Arms',
+            description: 'Biceps and triceps.',
+            exercises: [
+              { exerciseId: 'barbell-curl', weight: 30, reps: 10, sets: 3, prescription: '3×8–12', supersetId: 'ss-arms-1' },
+              { exerciseId: 'skullcrushers', weight: 30, reps: 10, sets: 3, prescription: '3×8–12', supersetId: 'ss-arms-1' },
+              { exerciseId: 'hammer-curl', weight: 15, reps: 12, sets: 3, prescription: '3×10–12', supersetId: 'ss-arms-2' },
+              { exerciseId: 'banded-tricep-pushdown', band: 'M', weight: 'M', reps: 15, sets: 3, prescription: '3×12–15', supersetId: 'ss-arms-2' }
             ]
           }
         ];
@@ -2526,6 +2549,7 @@
 
       let appState = loadState();
       let viewedWorkoutId = appState.activeWorkoutId;
+      let armedWorkoutId = null; // tapped once in editor mode; a second tap deletes
       let isLiftEditorMode = false;
       let selectedLiftLogIdx = null;
       let pulsingLogSetIdx = null;
@@ -2600,7 +2624,7 @@
 
       function toggleLiftEditorMode() {
         isLiftEditorMode = !isLiftEditorMode;
-        cueVisibility.clear();
+        armedWorkoutId = null;
         if (!isLiftEditorMode) {
           document.getElementById('lift-editForm').classList.add('hidden');
           closeExerciseSearchModal();
@@ -2757,6 +2781,53 @@
           delete ex.displayName;
           delete ex.cues;
         }));
+      }
+
+      // Logged sets are kept; only the routine is removed.
+      function deleteWorkout(id) {
+        const index = appState.workouts.findIndex((w) => w.id === id);
+        if (index < 0) return;
+        const [removed] = appState.workouts.splice(index, 1);
+        const neighbour = appState.workouts[index % (appState.workouts.length || 1)];
+        if (appState.activeWorkoutId === id) appState.activeWorkoutId = neighbour ? neighbour.id : null;
+        viewedWorkoutId = appState.activeWorkoutId;
+        armedWorkoutId = null;
+        saveState();
+        renderWorkoutView();
+        syncExportTextareas();
+        showToast(`Deleted ${removed.name}`);
+      }
+
+      // Point every wheel at the most recent set logged for that exercise, in any workout.
+      function syncWheelsToLatest() {
+        const latest = new Map();
+        appState.history.forEach((h) => {
+          if (!h || h.isWorkoutCompletion || !Date.parse(h.date)) return;
+          const current = latest.get(h.exerciseId);
+          if (!current || Date.parse(h.date) >= Date.parse(current.date)) latest.set(h.exerciseId, h);
+        });
+        let changed = false;
+        appState.workouts.forEach((workout) => workout.exercises.forEach((item) => {
+          const set = latest.get(item.exerciseId);
+          if (!set) return;
+          const next = { reps: Number(set.reps) > 0 ? Number(set.reps) : item.reps };
+          if (isBandedExercise(item.exerciseId)) {
+            next.band = normalizeBandLevel(set.band || set.weight);
+            next.weight = next.band;
+          } else next.weight = Number(set.weight) || 0;
+          Object.keys(next).forEach((key) => {
+            if (item[key] !== next[key]) {
+              item[key] = next[key];
+              changed = true;
+            }
+          });
+        }));
+        if (changed) saveState();
+      }
+
+      function refreshWheels() {
+        syncWheelsToLatest();
+        renderWorkoutView();
       }
 
       // Highest weight (or band) and highest reps from the last session that included this exercise.
@@ -2989,8 +3060,6 @@
         document.body.style.overflow = 'hidden';
       }
 
-      const cueVisibility = new Map();
-
       const LIFT_WHEEL_ROW_HEIGHT = 32;
 
       function getRepGoalText(item) {
@@ -3093,7 +3162,8 @@
 
         const completedSets = setProgress ? setProgress.completed : 0;
         const targetSets = setProgress ? setProgress.target : getTargetSetsCount(item);
-        const isActiveExercise = setProgress ? Boolean(setProgress.isActive) : false;
+        // Editing: every card is shown as inactive.
+        const isActiveExercise = !isLiftEditorMode && Boolean(setProgress && setProgress.isActive);
         const isCompleteExercise = completedSets >= targetSets;
         const repGoalLabel = getRepGoalText(item);
 
@@ -3175,12 +3245,6 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 ${supersetActionHtml}
                 ${trendButtonHtml}
-                <button data-lift-action="toggle-cues" data-idx="${idx}" title="Form Cues" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span class="hidden sm:inline">Cues</span>
-                </button>
                 ${deleteExerciseHtml}
               </div>
             </div>
@@ -3237,7 +3301,7 @@
             </button>`}
 
             <!-- Collapsible Form Cues Panel -->
-            <div id="lift-cues-panel-${idx}" class="${isLiftEditorMode || (cueVisibility.has(item.exerciseId) ? cueVisibility.get(item.exerciseId) : isActiveExercise) ? '' : 'hidden'} bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
+            <div id="lift-cues-panel-${idx}" class="${isLiftEditorMode || isActiveExercise ? '' : 'hidden'} bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
               <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-400 mb-1.5">
                 <div class="flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3379,13 +3443,17 @@
         pillsContainer.innerHTML = appState.workouts.map((w) => {
           const isActive = w.id === activeWorkout.id;
           const isCurrentActive = currentActiveId === w.id;
+          const armed = isLiftEditorMode && armedWorkoutId === w.id;
           return `
-            <button data-lift-select-workout="${w.id}" class="flex-1 shrink-0 justify-center whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-              isActive
+            <button data-lift-select-workout="${w.id}" ${armed ? `aria-label="Tap again to delete ${w.name}"` : ''} class="flex-1 shrink-0 justify-center whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+              armed
+                ? 'bg-rose-500/20 text-rose-300'
+                : isActive
                 ? 'bg-emerald-500/20 text-emerald-300'
                 : 'text-zinc-400 hover:text-zinc-100'
             }">
               <span>${w.name}</span>
+              ${armed ? '<span aria-hidden="true">🗑</span>' : ''}
               ${isCurrentActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Active workout"></span>' : ''}
             </button>
           `;
@@ -4270,7 +4338,13 @@
         const pill = event.target.closest('[data-lift-select-workout]');
         if (!pill) return;
         const selectedId = pill.dataset.liftSelectWorkout;
+        if (isLiftEditorMode && armedWorkoutId === selectedId) {
+          deleteWorkout(selectedId);
+          return;
+        }
+        armedWorkoutId = isLiftEditorMode ? selectedId : null;
         viewedWorkoutId = selectedId;
+        syncWheelsToLatest();
         renderWorkoutView(selectedId);
 
         window.scrollTo(0, 0);
@@ -4350,10 +4424,6 @@
           saveState();
           renderWorkoutView();
           showToast('Unlinked from Superset');
-        } else if (action === 'toggle-cues') {
-          const panel = document.getElementById(`lift-cues-panel-${idx}`);
-          // Remember a manual show/hide so re-rendering doesn't undo it.
-          if (panel) cueVisibility.set(workout.exercises[idx].exerciseId, !panel.classList.toggle('hidden'));
         } else if (action === 'remove-exercise') {
           if (!isLiftEditorMode) return;
           const removed = workout.exercises.splice(idx, 1)[0];
@@ -4587,7 +4657,22 @@
         editField('status').textContent = '';
         editForm.classList.remove('hidden');
       });
-      editField('cancel').addEventListener('click', closeExerciseEditor);
+      editField('cancel').addEventListener('click', () => {
+        closeExerciseEditor();
+        refreshWheels();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && window.location.hash === '#/lift') refreshWheels();
+      });
+      ['lift-view-analytics', 'lift-settings-modal', 'lift-search-modal', 'lift-new-routine-modal', 'lift-score-modal'].forEach((id) => {
+        const popup = document.getElementById(id);
+        let wasOpen = !popup.classList.contains('hidden');
+        new MutationObserver(() => {
+          const open = !popup.classList.contains('hidden');
+          if (wasOpen && !open) refreshWheels();
+          wasOpen = open;
+        }).observe(popup, { attributes: true, attributeFilter: ['class'] });
+      });
       editField('delete').addEventListener('click', () => {
         const workout = getActiveWorkout();
         const idx = workout ? workout.exercises.indexOf(editingExercise) : -1;
@@ -4723,6 +4808,7 @@
           viewedWorkoutId = appState.activeWorkoutId;
           ensureHistoryEntryIds();
           selectedLiftLogIdx = null;
+          syncWheelsToLatest();
           renderWorkoutView();
           // Covers a session whose sets were all logged but never marked complete.
           const activeWorkout = getActiveWorkout();
@@ -4742,6 +4828,7 @@
         }
       });
 
+      syncWheelsToLatest();
       switchSubView('workout');
     })();
   </script>
@@ -7588,6 +7675,22 @@
         ['fibre', 'Fibre', 'g'], ['sugar', 'Sugars', 'g'], ['potassium', 'Potassium', 'mg'], ['calcium', 'Calcium', 'mg'], ['iron', 'Iron', 'mg']];
       const MAIN = FACTS.slice(0, 4);
 
+      // Other spellings accepted in imported files, such as "sodium_mg" or "fiber_g".
+      const ALIASES = { satFat: ['saturated_fat_g', 'saturated_fat', 'sat_fat_g'], transFat: ['trans_fat_g', 'trans_fat'],
+        cholesterol: ['cholesterol_mg'], sodium: ['sodium_mg'], fibre: ['fiber_g', 'fibre_g', 'fiber'], sugar: ['sugars_g', 'sugar_g', 'sugars'],
+        potassium: ['potassium_mg'], calcium: ['calcium_mg'], iron: ['iron_mg'], protein: ['protein_g'], carbs: ['carbs_g'], fat: ['fat_g'] };
+      function normaliseFacts(ingredients) {
+        ingredients.forEach((ing) => {
+          const facts = ing.facts || (ing.facts = {});
+          Object.entries(ALIASES).forEach(([key, names]) => {
+            const found = names.find((n) => facts[n] !== undefined);
+            if (!found) return;
+            if (!Number(facts[key])) facts[key] = Number(facts[found]) || 0;
+            names.forEach((n) => delete facts[n]);
+          });
+        });
+      }
+
       const sample = (id, name, serving, unit, calories, protein, carbs, fat) => ({ id, name, serving, unit, facts: { calories, protein, carbs, fat } });
       const defaults = () => ({
         goals: { calories: 2000, protein: 120, carbs: 230, fat: 65 },
@@ -7601,6 +7704,7 @@
       });
       let state = defaults();
       try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_e) { /* use defaults */ }
+      normaliseFacts(state.ingredients);
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) { $('nut-status').textContent = 'Could not save in this browser.'; } };
 
       let view = 'meals';
@@ -7909,6 +8013,7 @@
           try {
             const data = JSON.parse($(`nut-backup-${kind}`).value);
             if (!Array.isArray(data.ingredients) || !data.ingredients.every((i) => i.id && i.facts && i.serving > 0)) throw new Error('shape');
+            normaliseFacts(data.ingredients);
             if (kind === 'setup') {
               if (!data.goals) throw new Error('shape');
               // Keep any ingredient your meals still use, even if the file lacks it.
