@@ -738,11 +738,7 @@
             <div id="lift-workoutStickyHeader" class="mb-4">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
+                  <div id="lift-workout-number" class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true">1</div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
                       <h2 id="lift-active-workout-title" class="text-sm sm:text-base font-bold text-white leading-tight truncate">1. Push A (Chest / Horizontal)</h2>
@@ -834,8 +830,10 @@
           <label id="lift-edit-band-wrap" class="block text-[11px] text-zinc-400">Band<select id="lift-edit-band" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"></select></label>
           <label class="block text-[11px] text-zinc-400">Rep goal<input id="lift-edit-goal" type="text" placeholder="e.g. 3×8–10" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" /></label>
         </div>
+        <label class="block text-[11px] text-zinc-400">Form cues (one per line)<textarea id="lift-edit-cues" rows="5" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500"></textarea></label>
         <p id="lift-edit-status" role="status" class="text-[11px] text-amber-300"></p>
         <div class="flex justify-end gap-2">
+          <button type="button" id="lift-edit-delete" class="mr-auto py-1.5 text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
           <button type="button" id="lift-edit-cancel" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white cursor-pointer">Cancel</button>
           <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer bg-emerald-600 hover:bg-emerald-500">Save Exercise</button>
         </div>
@@ -969,41 +967,21 @@
             </div>
 
             <!-- 1. Routines & Exercises -->
-            <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Routines &amp; Exercises</h5>
-                  <p class="text-[11px] text-zinc-400 mt-0.5">Splits, exercise order, prescriptions, supersets, and rotation state.</p>
-                </div>
-                <button type="button" id="lift-copy-routines-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer shrink-0">Copy JSON</button>
-              </div>
-              <textarea id="lift-export-routines-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
-              <div class="space-y-2">
-                <label for="lift-import-routines-textarea" class="block text-xs font-semibold text-zinc-300">Import Routines &amp; Exercises JSON</label>
-                <textarea id="lift-import-routines-textarea" rows="3" placeholder="Paste exported routines/exercises JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
-                <button type="button" id="lift-import-routines-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
-                  Import Routines &amp; Exercises
-                </button>
-              </div>
+            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+              <h4 class="text-sm font-bold text-white">Routines &amp; Exercises</h4>
+              <p class="text-[11px] text-zinc-400">Importing leaves your logged data alone.</p>
+              <textarea id="lift-import-routines-textarea" rows="3" aria-label="Routines &amp; Exercises" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="lift-copy-routines-btn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="lift-import-routines-btn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+              <textarea id="lift-export-routines-textarea" class="hidden" readonly aria-hidden="true"></textarea>
             </div>
 
             <!-- 2. Logged Exercise Data -->
-            <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h5 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Logged Exercise Data</h5>
-                  <p class="text-[11px] text-zinc-400 mt-0.5">Completed sets, weights/bands, reps, 1RM history, and session logs.</p>
-                </div>
-                <button type="button" id="lift-copy-logs-btn" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer shrink-0">Copy JSON</button>
-              </div>
-              <textarea id="lift-export-logs-textarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
-              <div class="space-y-2">
-                <label for="lift-import-logs-textarea" class="block text-xs font-semibold text-zinc-300">Import Logged Exercise Data JSON</label>
-                <textarea id="lift-import-logs-textarea" rows="3" placeholder="Paste exported logged exercise data JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
-                <button type="button" id="lift-import-logs-btn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">
-                  Import Logged Exercise Data
-                </button>
-              </div>
+            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+              <h4 class="text-sm font-bold text-white">Logged Exercise Data</h4>
+              <p class="text-[11px] text-zinc-400">Importing leaves your routines alone.</p>
+              <textarea id="lift-import-logs-textarea" rows="3" aria-label="Logged Exercise Data" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="lift-copy-logs-btn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="lift-import-logs-btn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+              <textarea id="lift-export-logs-textarea" class="hidden" readonly aria-hidden="true"></textarea>
             </div>
           </div>
 
@@ -1083,7 +1061,7 @@
                 <div id="pq-positiveColumnHeader" class="mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm shrink-0">+</div>
+                      <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
                       <div>
                         <h2 id="pq-habits-heading" class="text-sm font-bold text-white leading-tight">Positive Habits</h2>
                         <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Build momentum &amp; stack points</p>
@@ -1092,7 +1070,7 @@
                     <button
                       id="pq-addPosBtn"
                       type="button"
-                      class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
+                      class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition cursor-pointer"
                     >
                       + Add Habit
                     </button>
@@ -1100,7 +1078,7 @@
 
                 </div>
 
-                <form id="pq-positiveForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/30 space-y-2.5">
+                <form id="pq-positiveForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-indigo-500/30 space-y-2.5">
             <p class="text-base font-bold text-white">New Habit</p>
                   <div class="flex items-center gap-2">
                     <input
@@ -1109,14 +1087,14 @@
                       value="✨"
                       maxlength="8"
                       title="Habit emoji"
-                      class="w-12 text-center bg-zinc-900 border border-zinc-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-emerald-500 shrink-0"
+                      class="w-12 text-center bg-zinc-900 border border-zinc-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-indigo-500 shrink-0"
                     />
                     <input
                       type="text"
                       id="pq-posTitleInput"
                       placeholder="Habit title (e.g., Read 20 pages)"
                       required
-                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                     />
                     <input
                       type="number"
@@ -1125,18 +1103,18 @@
                       min="0"
                       max="1000"
                       required
-                      class="w-24 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                      class="w-24 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <input
                     type="text"
                     id="pq-posSubtextInput"
                     placeholder="Optional subtext (e.g., Non-fiction or Kindle)"
-                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                   />
                   <div class="flex justify-end gap-2">
                     <button type="button" id="pq-cancelPosFormBtn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white">Cancel</button>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Save Habit</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Save Habit</button>
                   </div>
                 </form>
 
@@ -1150,11 +1128,7 @@
                 <div id="pq-negativeColumnHeader" class="mb-4 space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
+                      <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg></div>
                       <div>
                         <h2 class="text-sm font-bold text-white leading-tight">Outstanding To-Dos</h2>
                         <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Tap to complete; uncompleted deduct on daily refresh</p>
@@ -1163,7 +1137,7 @@
                     <button
                       id="pq-addNegBtn"
                       type="button"
-                      class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+                      class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition cursor-pointer"
                     >
                       + Add To-Do
                     </button>
@@ -1171,7 +1145,7 @@
 
                 </div>
 
-                <form id="pq-negativeForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-rose-500/30 space-y-2.5">
+                <form id="pq-negativeForm" class="ll-popup hidden mb-4 p-3.5 rounded-xl bg-zinc-950 border border-indigo-500/30 space-y-2.5">
             <p class="text-base font-bold text-white">New To-Do</p>
                   <div class="flex items-center gap-2">
                     <input
@@ -1180,14 +1154,14 @@
                       value="⚠️"
                       maxlength="8"
                       title="To-do emoji"
-                      class="w-12 text-center bg-zinc-900 border border-zinc-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-rose-500 shrink-0"
+                      class="w-12 text-center bg-zinc-900 border border-zinc-700 rounded-xl px-2 py-2 text-base text-white focus:outline-none focus:border-indigo-500 shrink-0"
                     />
                     <input
                       type="text"
                       id="pq-negTitleInput"
                       placeholder="To-do title (e.g., Pay electric bill)"
                       required
-                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500"
+                      class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                     />
                     <input
                       type="number"
@@ -1196,18 +1170,18 @@
                       min="0"
                       max="1000"
                       required
-                      class="w-28 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500"
+                      class="w-28 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <input
                     type="text"
                     id="pq-negSubtextInput"
                     placeholder="Optional subtext / note"
-                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500"
+                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                   />
                   <div class="flex justify-end gap-2">
                     <button type="button" id="pq-cancelNegFormBtn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white">Cancel</button>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Save To-Do</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Save To-Do</button>
                   </div>
                 </form>
 
@@ -1223,12 +1197,8 @@
           <div id="pq-activityColumnHeader" class="mb-4">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                      <div>
                   <h2 id="pq-log-heading" class="text-sm font-bold text-white leading-tight">Activity Feed (Past 7 Days)</h2>
                   <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Recent earned points, completed to-dos, daily penalties, and redeemed rewards.</p>
                 </div>
@@ -1262,12 +1232,8 @@
           <div id="pq-rewardsColumnHeader" class="mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
-                  </svg>
-                </div>
-                <div>
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 12v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8M3 8h18v4H3zM12 8v13M12 8H8.5a2.5 2.5 0 110-5C11 3 12 8 12 8zm0 0h3.500a2.5 2.5 0 100-5C13 3 12 8 12 8z"/></svg></div>
+                      <div>
                   <h2 id="pq-rewards-heading" class="text-sm font-bold text-white leading-tight">Reward Store</h2>
                   <p id="pq-rewardsSubtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5">Cash in your hard-earned points for guilt-free fun.</p>
                 </div>
@@ -1439,42 +1405,20 @@
               </p>
             </div>
 
-            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
-              <div>
-                <h5 class="text-xs font-bold text-white">Habits, To-Dos &amp; Rewards</h5>
-                <p class="text-[11px] text-zinc-400 mt-0.5">Your setup and reset schedule. Importing leaves your logs and points alone.</p>
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label for="pq-exportSetupTextarea" class="text-xs font-semibold text-zinc-300">Export JSON</label>
-                  <button type="button" id="pq-copySetupBtn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">Copy JSON</button>
-                </div>
-                <textarea id="pq-exportSetupTextarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
-              </div>
-              <div class="space-y-2">
-                <label for="pq-importSetupTextarea" class="text-xs font-semibold text-zinc-300">Import JSON</label>
-                <textarea id="pq-importSetupTextarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
-                <button type="button" id="pq-importSetupBtn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">Import Habits, To-Dos &amp; Rewards</button>
-              </div>
+            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+              <h4 class="text-sm font-bold text-white">Habits, To-Dos &amp; Rewards</h4>
+              <p class="text-[11px] text-zinc-400">Importing leaves your logs and points alone.</p>
+              <textarea id="pq-importSetupTextarea" rows="3" aria-label="Habits, To-Dos &amp; Rewards" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="pq-copySetupBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="pq-importSetupBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+              <textarea id="pq-exportSetupTextarea" class="hidden" readonly aria-hidden="true"></textarea>
             </div>
 
-            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
-              <div>
-                <h5 class="text-xs font-bold text-white">Activity Logs &amp; Points</h5>
-                <p class="text-[11px] text-zinc-400 mt-0.5">Your history and point balance. Importing leaves habits, to-dos and rewards alone.</p>
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label for="pq-exportLogsTextarea" class="text-xs font-semibold text-zinc-300">Export JSON</label>
-                  <button type="button" id="pq-copyLogsBtn" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">Copy JSON</button>
-                </div>
-                <textarea id="pq-exportLogsTextarea" readonly rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-zinc-300 focus:outline-none"></textarea>
-              </div>
-              <div class="space-y-2">
-                <label for="pq-importLogsTextarea" class="text-xs font-semibold text-zinc-300">Import JSON</label>
-                <textarea id="pq-importLogsTextarea" rows="3" placeholder="Paste previously exported JSON here..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-[11px] font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
-                <button type="button" id="pq-importLogsBtn" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition cursor-pointer">Import Activity Logs &amp; Points</button>
-              </div>
+            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+              <h4 class="text-sm font-bold text-white">Activity Logs &amp; Points</h4>
+              <p class="text-[11px] text-zinc-400">Importing leaves habits, to-dos and rewards alone.</p>
+              <textarea id="pq-importLogsTextarea" rows="3" aria-label="Activity Logs &amp; Points" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="pq-copyLogsBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="pq-importLogsBtn" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+              <textarea id="pq-exportLogsTextarea" class="hidden" readonly aria-hidden="true"></textarea>
             </div>
           </div>
 
@@ -2656,7 +2600,9 @@
 
       function toggleLiftEditorMode() {
         isLiftEditorMode = !isLiftEditorMode;
+        cueVisibility.clear();
         if (!isLiftEditorMode) {
+          document.getElementById('lift-editForm').classList.add('hidden');
           closeExerciseSearchModal();
           closeNewRoutineModal();
         }
@@ -2748,19 +2694,8 @@
 
       function renderCuesList(exerciseId, idx) {
         const cues = getExerciseMeta(exerciseId).cues;
-        if (isLiftEditorMode) {
-          return `
-            ${cues.map((cue, cueIdx) => `
-              <li class="flex items-center gap-1.5">
-                <input type="text" value="${escapeCue(cue)}" data-idx="${idx}" data-cue-idx="${cueIdx}" data-lift-cue-input aria-label="Form cue ${cueIdx + 1}" placeholder="Type a cue" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-base sm:text-xs text-white focus:outline-none focus:border-emerald-500" />
-                <button type="button" data-lift-action="remove-cue" data-idx="${idx}" data-cue-idx="${cueIdx}" title="Remove cue" aria-label="Remove cue" class="px-2 py-1 rounded-lg text-rose-400 hover:bg-rose-500/15 text-sm font-bold cursor-pointer shrink-0">×</button>
-              </li>
-            `).join('')}
-            <li><button type="button" data-lift-action="add-cue" data-idx="${idx}" class="mt-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer">+ Add cue</button></li>
-          `;
-        }
         const filled = cues.filter((cue) => String(cue).trim());
-        if (filled.length === 0) return '<li class="text-zinc-500">No cues yet. Use Editor mode to add one.</li>';
+        if (filled.length === 0) return '<li class="text-zinc-500">No cues yet. In Editor mode, tap the exercise to add some.</li>';
         return filled.map((cue) => `
           <li class="flex items-start gap-1.5">
             <span class="text-emerald-400 font-bold mt-0.5">•</span>
@@ -3174,13 +3109,7 @@
             ` : ''))
           : '';
 
-        const deleteExerciseHtml = isLiftEditorMode ? `
-          <button data-lift-action="remove-exercise" data-idx="${idx}" title="Delete Exercise" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/15 border border-zinc-800 text-zinc-400 hover:text-rose-400 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
-        ` : '';
+        const deleteExerciseHtml = '';
 
         const trendButtonHtml = `
           <button data-lift-action="view-trend" data-exercise-id="${item.exerciseId}" title="View progress and logs" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
@@ -3292,7 +3221,7 @@
             </div>
 
             <!-- Bottom Row: Primary Log Set Action -->
-            <button
+            ${isLiftEditorMode ? '' : `<button
               type="button"
               ${isActiveExercise ? `data-lift-action="log-set" data-idx="${idx}"` : 'disabled aria-disabled="true"'}
               class="w-full py-2.5 px-3.5 rounded-xl ${
@@ -3305,10 +3234,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
               <span>${isCompleteExercise ? `Completed (${targetSets}/${targetSets} Sets)` : `Log Set ${Math.min(completedSets + 1, targetSets)} of ${targetSets}`}</span>
-            </button>
+            </button>`}
 
             <!-- Collapsible Form Cues Panel -->
-            <div id="lift-cues-panel-${idx}" class="${(cueVisibility.has(item.exerciseId) ? cueVisibility.get(item.exerciseId) : isActiveExercise) ? '' : 'hidden'} bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
+            <div id="lift-cues-panel-${idx}" class="${isLiftEditorMode || (cueVisibility.has(item.exerciseId) ? cueVisibility.get(item.exerciseId) : isActiveExercise) ? '' : 'hidden'} bg-zinc-900/95 border border-zinc-800 rounded-xl p-3">
               <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-400 mb-1.5">
                 <div class="flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3373,8 +3302,9 @@
         if (!activeWorkout) {
           const titleEl = document.getElementById('lift-active-workout-title');
           if (titleEl) titleEl.textContent = 'No Routines Yet';
+          document.getElementById('lift-workout-number').textContent = '0';
           const descEl = document.getElementById('lift-workout-description');
-          if (descEl) descEl.textContent = isLiftEditorMode ? 'Click New Split to create your first routine.' : 'Open Editor and click New Split to get started.';
+          if (descEl) descEl.textContent = isLiftEditorMode ? 'Tap + New to create your first routine.' : 'Open Editor and tap + New to get started.';
           const startBtn = document.getElementById('lift-start-workout-btn');
           if (startBtn) {
             startBtn.classList.add('hidden');
@@ -3396,6 +3326,7 @@
 
         const titleEl = document.getElementById('lift-active-workout-title');
         if (titleEl) titleEl.textContent = activeWorkout.name;
+        document.getElementById('lift-workout-number').textContent = String(appState.workouts.indexOf(activeWorkout) + 1);
 
         const scheduledNext = getNextWorkoutInRotation(appState.lastCompletedWorkoutId);
         const currentActiveId = appState.activeWorkoutId;
@@ -4195,6 +4126,7 @@
         showToast(`Started "${workout.name}"`);
       });
       document.getElementById('lift-toggle-editor-btn').addEventListener('click', toggleLiftEditorMode);
+      window.addEventListener('hashchange', () => window.setTimeout(() => { if (isLiftEditorMode) toggleLiftEditorMode(); }, 0));
       document.getElementById('lift-close-analytics-btn').addEventListener('click', () => switchSubView('workout'));
       document.getElementById('lift-view-analytics').addEventListener('click', (event) => {
         if (event.target === event.currentTarget) switchSubView('workout');
@@ -4422,21 +4354,6 @@
           const panel = document.getElementById(`lift-cues-panel-${idx}`);
           // Remember a manual show/hide so re-rendering doesn't undo it.
           if (panel) cueVisibility.set(workout.exercises[idx].exerciseId, !panel.classList.toggle('hidden'));
-        } else if (action === 'add-cue' || action === 'remove-cue') {
-          if (!isLiftEditorMode) return;
-          const exerciseId = workout.exercises[idx].exerciseId;
-          const cues = getEditableCues(exerciseId);
-          if (action === 'add-cue') cues.push('');
-          else cues.splice(Number(actionBtn.dataset.cueIdx), 1);
-          saveState();
-          syncExportTextareas();
-          const list = document.querySelector(`#lift-cues-panel-${idx} ul`);
-          if (!list) return;
-          list.innerHTML = renderCuesList(exerciseId, idx);
-          if (action === 'add-cue') {
-            const inputs = list.querySelectorAll('[data-lift-cue-input]');
-            inputs[inputs.length - 1].focus();
-          }
         } else if (action === 'remove-exercise') {
           if (!isLiftEditorMode) return;
           const removed = workout.exercises.splice(idx, 1)[0];
@@ -4515,16 +4432,18 @@
 
 
       document.getElementById('lift-copy-routines-btn').addEventListener('click', () => {
+        document.getElementById('lift-import-routines-textarea').value = JSON.stringify(buildRoutinesExportPayload(), null, 2);
         copyTextareaValue(
-          'lift-export-routines-textarea',
+          'lift-import-routines-textarea',
           buildRoutinesExportPayload(),
           '✓ Export successful: routines copied to clipboard'
         );
       });
 
       document.getElementById('lift-copy-logs-btn').addEventListener('click', () => {
+        document.getElementById('lift-import-logs-textarea').value = JSON.stringify(buildLogsExportPayload(), null, 2);
         copyTextareaValue(
-          'lift-export-logs-textarea',
+          'lift-import-logs-textarea',
           buildLogsExportPayload(),
           '✓ Export successful: logged data copied to clipboard'
         );
@@ -4648,7 +4567,7 @@
         editingExercise = null;
       }
       exercisesListEl.addEventListener('click', (event) => {
-        if (!isLiftEditorMode || event.target.closest('button, input, select, textarea, a, label, [id^="lift-cues-panel-"], [class*="wheel"]')) return;
+        if (!isLiftEditorMode || event.target.closest('button, input, select, textarea, a, label, [class*="wheel"]')) return;
         const card = event.target.closest('[data-lift-card]');
         const workout = getActiveWorkout();
         const item = card && workout && workout.exercises[Number(card.dataset.liftCard)];
@@ -4664,10 +4583,22 @@
         editField('goal').value = item.prescription || '';
         editField('weight-wrap').classList.toggle('hidden', banded);
         editField('band-wrap').classList.toggle('hidden', !banded);
+        editField('cues').value = getExerciseMeta(item.exerciseId).cues.join('\n');
         editField('status').textContent = '';
         editForm.classList.remove('hidden');
       });
       editField('cancel').addEventListener('click', closeExerciseEditor);
+      editField('delete').addEventListener('click', () => {
+        const workout = getActiveWorkout();
+        const idx = workout ? workout.exercises.indexOf(editingExercise) : -1;
+        if (idx < 0) return;
+        const [removed] = workout.exercises.splice(idx, 1);
+        closeExerciseEditor();
+        saveState();
+        renderWorkoutView();
+        syncExportTextareas();
+        showToast(`Removed ${getExerciseMeta(removed.exerciseId).name}`);
+      });
       window.addEventListener('hashchange', closeExerciseEditor);
       editForm.addEventListener('submit', (event) => {
         event.preventDefault();
@@ -4695,6 +4626,11 @@
           if (!appState.exerciseInfo) appState.exerciseInfo = {};
           appState.exerciseInfo[item.exerciseId] = { name };
         }
+        const cues = editField('cues').value.split('\n').map((cue) => cue.trim()).filter(Boolean);
+        if (cues.join('\n') !== getExerciseMeta(item.exerciseId).cues.join('\n')) {
+          if (!appState.customCues) appState.customCues = {};
+          appState.customCues[item.exerciseId] = cues;
+        }
         closeExerciseEditor();
         saveState();
         renderWorkoutView();
@@ -4702,16 +4638,6 @@
         showToast(`Saved ${name}`);
       });
 
-      // Save cue text as it is typed.
-      exercisesListEl.addEventListener('input', (event) => {
-        const input = event.target.closest('[data-lift-cue-input]');
-        const workout = getActiveWorkout();
-        if (!input || !isLiftEditorMode || !workout) return;
-        const exercise = workout.exercises[Number(input.dataset.idx)];
-        if (!exercise) return;
-        getEditableCues(exercise.exerciseId)[Number(input.dataset.cueIdx)] = input.value;
-        saveState();
-      });
       const wheelSaveTimers = new WeakMap();
 
       exercisesListEl.addEventListener('scroll', (event) => {
@@ -5526,11 +5452,11 @@
             : 'rounded-xl';
           const cardBg = inGroup
             ? (isPositive
-                ? `${groupCornerClass} hover:bg-emerald-950/35 hover:ring-1 hover:ring-inset hover:ring-emerald-500/50`
-                : `${groupCornerClass} hover:bg-rose-950/35 hover:ring-1 hover:ring-inset hover:ring-rose-500/50`)
+                ? `${groupCornerClass} hover:bg-indigo-950/35 hover:ring-1 hover:ring-inset hover:ring-indigo-500/50`
+                : `${groupCornerClass} hover:bg-indigo-950/35 hover:ring-1 hover:ring-inset hover:ring-indigo-500/50`)
             : (isPositive
-                ? 'bg-zinc-950 border border-indigo-500/40 hover:bg-emerald-950/30 hover:border-emerald-500/40 rounded-xl'
-                : 'bg-zinc-950 border border-indigo-500/40 hover:bg-rose-950/35 hover:border-rose-500/50 rounded-xl');
+                ? 'bg-zinc-950 border border-indigo-500/40 hover:bg-indigo-950/30 hover:border-indigo-500/40 rounded-xl'
+                : 'bg-zinc-950 border border-indigo-500/40 hover:bg-indigo-950/35 hover:border-indigo-500/50 rounded-xl');
 
           const isAnimatingExit = !isEditingHabits && animatingHabitIds.has(h.id);
           const isPulsing = !isEditingHabits && pulsingHabitIds.has(h.id);
@@ -5552,7 +5478,7 @@
                   data-pq-edit-card="${h.id}"
                   data-pq-is-pos="${isPositive ? '1' : '0'}"
                   class="group flex items-center justify-between gap-2 px-3.5 min-h-[63px] py-1.5 ${
-                    inGroup ? 'rounded-lg hover:bg-emerald-950/20' : 'rounded-xl bg-zinc-950 border border-indigo-500/40'
+                    inGroup ? 'rounded-lg hover:bg-indigo-950/20' : 'rounded-xl bg-zinc-950 border border-indigo-500/40'
                   } ${
                     isBeingEditingThis
                       ? 'border-indigo-400 bg-indigo-950/25'
@@ -5692,7 +5618,7 @@
                     </div>
                     <div class="grid grid-cols-1 ${isPositive && !h.groupId ? 'sm:grid-cols-2' : ''} gap-2.5 pt-0.5">
                       <div class="flex flex-col gap-1">
-                        <label for="pq-editHabitPoints_${h.id}" class="text-[11px] font-semibold ${isPositive ? 'text-emerald-300' : 'text-rose-300'}">
+                        <label for="pq-editHabitPoints_${h.id}" class="text-[11px] font-semibold ${isPositive ? 'text-indigo-300' : 'text-indigo-300'}">
                           ${isPositive ? 'Points per occurrence' : 'Daily penalty if undone'}
                         </label>
                         <input
@@ -5832,7 +5758,7 @@
                         <button
                           type="button"
                           data-pq-unlink-all="${h.id}"
-                          class="text-[10px] font-semibold text-zinc-400 hover:text-rose-300 transition cursor-pointer"
+                          class="text-[10px] font-semibold text-zinc-400 hover:text-indigo-300 transition cursor-pointer"
                         >
                           Unlink All
                         </button>
@@ -5950,16 +5876,6 @@
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          data-pq-delete-reward="${r.id}"
-                          title="Delete Reward"
-                          class="p-1 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-700 transition cursor-pointer"
-                        >
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                           </svg>
                         </button>
                       ` : ''}
@@ -6234,6 +6150,7 @@
 
       // Bind Habits event listeners
       document.getElementById('pq-toggleEditHabitsBtn').addEventListener('click', toggleEditHabitsMode);
+      window.addEventListener('hashchange', () => window.setTimeout(() => { if (isEditingHabits) toggleEditHabitsMode(); }, 0));
       document.getElementById('pq-addPosBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
       document.getElementById('pq-cancelPosFormBtn').addEventListener('click', () => toggleForm('pq-positiveForm'));
       document.getElementById('pq-addNegBtn').addEventListener('click', () => toggleForm('pq-negativeForm'));
@@ -6663,7 +6580,9 @@
       }
 
       function copyPqExport(textareaId, label) {
-        const textarea = document.getElementById(textareaId);
+        syncPqExportTextareas();
+        const textarea = document.getElementById(textareaId.replace('pq-export', 'pq-import'));
+        textarea.value = document.getElementById(textareaId).value;
         textarea.select();
         if (document.execCommand('copy')) {
           showToast(`✓ Export successful: ${label} copied to clipboard`, 'success');
@@ -6879,7 +6798,7 @@
       <p id="inv-status" role="status" class="text-xs text-sky-300"></p>
       <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
         <div class="flex items-center gap-2.5 mb-4">
-          <div class="w-8 h-8 rounded-xl bg-sky-500/15 border-sky-500/30 text-sky-400 border flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">$</div>
+          <div id="inv-icon" class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"></div>
           <div class="min-w-0">
             <h2 id="inv-title" class="text-sm sm:text-base font-bold text-white leading-tight"></h2>
             <p id="inv-subtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5"></p>
@@ -6896,13 +6815,14 @@
             <button id="inv-settings-close" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
-            <h4 class="text-sm font-bold text-white">Transactions</h4>
-            <p class="text-[11px] text-zinc-400">Add raw RBC, Wealthsimple or Questrade exports, or this app’s own CSV. Only trades and dividends are read. A file replaces only the dates it covers for the same account.</p>
-            <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import CSV<input id="inv-file" type="file" accept=".csv,text/csv" multiple class="hidden" /></label>
-            <button id="inv-export" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Export CSV</button>
-            <p id="inv-export-hint" class="text-[11px] text-zinc-400 leading-relaxed"></p>
-            <div id="inv-latest" class="text-xs pt-2 border-t border-zinc-800"></div>
-          </div>
+              <h4 class="text-sm font-bold text-white">Transactions</h4>
+              <p class="text-[11px] text-zinc-400">Add raw RBC, Wealthsimple or Questrade exports, or this app’s own CSV. Only trades and dividends are read. A file replaces only the dates it covers for the same account.</p>
+              <textarea id="inv-box" rows="3" aria-label="Transactions" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="inv-export" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="inv-import" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+              <label class="block px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer text-center">Import platform files<input id="inv-file" type="file" accept=".csv,text/csv" multiple class="hidden" /></label>
+              <p id="inv-export-hint" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+              <div id="inv-latest" class="text-xs pt-2 border-t border-zinc-800"></div>
+            </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
             <h4 class="text-sm font-bold text-white">Add a Transaction</h4>
             <div class="grid grid-cols-2 gap-2">
@@ -6918,11 +6838,11 @@
             <ul id="inv-manual-list" class="space-y-1"></ul>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
-            <h4 class="text-sm font-bold text-white">Stock Prices</h4>
-            <p class="text-[11px] text-zinc-400">A separate CSV of current prices: symbol, currency, price, date. Export it, edit prices, and import it back.</p>
-            <label class="block w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white text-center cursor-pointer">Import Prices<input id="inv-price-file" type="file" accept=".csv,text/csv" class="hidden" /></label>
-            <button id="inv-price-export" type="button" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Export Prices</button>
-          </div>
+              <h4 class="text-sm font-bold text-white">Stock Prices</h4>
+              <p class="text-[11px] text-zinc-400">CSV of current prices: symbol, currency, price, date.</p>
+              <textarea id="inv-price-box" rows="3" aria-label="Stock Prices" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="inv-price-export" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="inv-price-import" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+            </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
             <h4 class="text-sm font-bold text-white">USD → CAD Rate</h4>
             <label for="inv-fx" class="block text-[11px] text-zinc-400">Optional backup, used only for dates with no Bank of Canada rate. Leave blank otherwise.</label>
@@ -7291,6 +7211,7 @@
       function render() {
         const metric = METRICS[view];
         $('inv-tabs').innerHTML = Object.entries(METRICS).map(([id, m]) => `<button type="button" data-view="${id}" class="flex-1 px-2 py-2 whitespace-nowrap rounded-lg text-xs font-bold ${id === view ? 'bg-sky-500/20 text-sky-300' : 'text-zinc-400'}">${m.label}</button>`).join('');
+        $('inv-icon').innerHTML = { mwr: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/></svg>', income: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.5 0-4.5 1.3-4.5 3.3 0 4.7 9 2.7 9 7.4 0 2-2 3.3-4.500 3.3-2.300 0-4-1-4.500-2.500"/></svg>', allocation: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 3.050A9 9 0 1020.950 13H11V3.050zM15 3.500V9h5.500A9 9 0 0015 3.500z"/></svg>' }[view];
         $('inv-title').textContent = metric.compute ? `${metric.label} Return` : metric.label;
         $('inv-subtitle').textContent = { mwr: 'What you earned, given your timing', income: 'Dividend income received', allocation: 'Where your money is' }[view];
         const list = holdings();
@@ -7426,17 +7347,8 @@
       ];
 
       $('inv-export').addEventListener('click', () => {
-        const demo = !state.txns.length;
-        const rows = demo ? DEMO_ROWS : state.txns.map((t) => [t.date, t.type, t.symbol, t.currency, t.qty, t.cash, t.source || ''].join(','));
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([[CSV_HEADER, ...rows].join('\n') + '\n'], { type: 'text/csv' }));
-        link.download = demo ? 'investments-demo.csv' : `investments-${today()}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        $('inv-status').textContent = `✓ Export successful: ${link.download}`;
-        closeSettings();
+        const rows = state.txns.length ? state.txns.map((t) => [t.date, t.type, t.symbol, t.currency, t.qty, t.cash, t.source || ''].join(',')) : DEMO_ROWS;
+        copyBox('inv-box', [CSV_HEADER, ...rows], $('inv-export'));
       });
 
       // Hand-entered rows are tagged "Manual" so file imports from platforms never replace them.
@@ -7510,43 +7422,52 @@
         found.forEach(([key, price]) => { state.prices[key] = price; });
         return found.length;
       }
-      $('inv-price-file').addEventListener('change', async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
+      // Show the CSV in its box and copy it to the clipboard.
+      async function copyBox(id, lines, button) {
+        const box = $(id);
+        box.value = lines.join('\n') + '\n';
+        box.select();
+        let label = '✓ Copied';
+        try { await navigator.clipboard.writeText(box.value); } catch (_e) { label = 'Copy the text above'; }
+        button.textContent = label;
+        setTimeout(() => { button.textContent = 'Copy export'; }, 2500);
+      }
+      $('inv-price-import').addEventListener('click', () => {
         try {
-          const count = importPrices(await file.text());
+          const count = importPrices($('inv-price-box').value);
           save();
           $('inv-status').textContent = `✓ Import successful: ${count} prices`;
+          $('inv-price-box').value = '';
+          closeSettings();
           render();
         } catch (err) {
           $('inv-status').textContent = `Price import failed. ${err.message}`;
+          closeSettings();
         }
-        event.target.value = '';
-        closeSettings();
       });
       $('inv-price-export').addEventListener('click', () => {
         const rows = holdings().filter((h) => h.open).map((h) => {
           const price = state.prices[h.key];
           return [h.symbol, h.currency, price ? price.value : '', price ? price.date : ''].join(',');
         });
-        if (!rows.length) {
-          $('inv-status').textContent = 'No open holdings to export. Import transactions first.';
-        } else {
-          downloadCsv(`investment-prices-${today()}.csv`, ['symbol,currency,price,date', ...rows]);
-        }
-        closeSettings();
+        copyBox('inv-price-box', ['symbol,currency,price,date', ...rows], $('inv-price-export'));
       });
-
-      function downloadCsv(name, lines) {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
-        link.download = name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        $('inv-status').textContent = `✓ Export successful: ${name}`;
-      }
+      $('inv-import').addEventListener('click', () => {
+        try {
+          const txns = parseCsv($('inv-box').value);
+          if (!txns.length) throw new Error('No trades or dividends found');
+          state.txns = mergeTxns(state.txns, txns);
+          save();
+          $('inv-status').textContent = `✓ Import successful: read ${txns.length}, history now has ${state.txns.length}`;
+          $('inv-box').value = '';
+          closeSettings();
+          render();
+          loadRates();
+        } catch (err) {
+          $('inv-status').textContent = `Import failed. ${err.message}`;
+          closeSettings();
+        }
+      });
 
       let resetArmed = null;
       function disarmReset() {
@@ -7566,10 +7487,9 @@
         if (!$('inv-add-date').value) $('inv-add-date').value = today();
         renderManual();
         const demo = !state.txns.length;
-        $('inv-export').textContent = demo ? 'Download Demo CSV' : 'Export CSV';
         $('inv-export-hint').textContent = demo
-          ? 'Give the demo file and your own transaction history to an AI tool, and ask it to convert yours to the same format: YYYY-MM-DD dates, CAD or USD, negative amounts for money paid, positive for money received, no commas inside numbers, and the platform name in the source column. Remove account numbers and other personal details first.'
-          : 'Downloads your transactions in the same format that Import accepts.';
+          ? 'With no data yet, Copy export gives a demo file. Give it and your own transaction history to an AI tool, and ask it to convert yours to the same format: YYYY-MM-DD dates, CAD or USD, negative amounts for money paid, positive for money received, no commas inside numbers, and the platform name in the source column. Remove account numbers and other personal details first.'
+          : '';
         $('inv-settings').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       });
@@ -7631,7 +7551,7 @@
       <p id="nut-status" role="status" class="text-xs text-amber-300"></p>
       <div class="bg-zinc-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20">
         <div class="flex items-center gap-2.5 mb-4">
-          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border-amber-500/30 text-amber-400 border flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">+</div>
+          <div id="nut-icon" class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"></div>
           <div class="min-w-0">
             <h2 id="nut-title" class="text-sm sm:text-base font-bold text-white leading-tight"></h2>
             <p id="nut-subtitle" class="text-[11px] text-zinc-400 leading-tight mt-0.5"></p>
@@ -7766,6 +7686,7 @@
       function render() {
         $('nut-tabs').innerHTML = Object.keys(VIEWS).map((v) => `<button type="button" data-view="${v}" class="flex-1 py-2 rounded-lg text-xs font-bold capitalize ${v === view ? 'bg-amber-400/20 text-amber-300' : 'text-zinc-400'}">${v}</button>`).join('');
         const [title, subtitle] = { meals: ['Meals', 'Switch meals on to count them toward your goals'], ingredients: ['Ingredients', 'Nutrition facts per serving'] }[view];
+        $('nut-icon').innerHTML = { meals: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3v5a3 3 0 006 0V3M9 3v18M18 21V3c-2.500 1.500-3.500 4-3.500 7.500 0 2.500 1 3.500 3.500 3.500"/></svg>', ingredients: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7c-2-2-7-1.500-7 4.500C5 16 8 21 10 21c1 0 1-.500 2-.500s1 .500 2 .500c2 0 5-5 5-9.500 0-6-5-6.500-7-4.500zm0 0c0-2 1-4 3-4"/></svg>' }[view];
         $('nut-title').textContent = title;
         $('nut-subtitle').textContent = subtitle;
         $('nut-new-btn').classList.toggle('hidden', !editor);
@@ -7817,6 +7738,7 @@
         say('');
         render();
       });
+      window.addEventListener('hashchange', () => { if (editor) $('nut-editor-btn').click(); });
       $('nut-content').addEventListener('input', (event) => {
         if (event.target.id === 'nut-meal-name') draft.name = event.target.value;
       });
