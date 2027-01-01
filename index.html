@@ -370,14 +370,14 @@
 
     @keyframes pqHabitExitPos {
       0% { opacity: 1; transform: scale(0.97); max-height: 63px; }
-      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(6, 78, 59, 0.45); box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55); }
-      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(6, 78, 59, 0.15); }
+      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(49, 46, 129, 0.45); box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.55); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(49, 46, 129, 0.15); }
     }
 
     @keyframes pqHabitExitTodo {
       0% { opacity: 1; transform: scale(0.97); max-height: 63px; }
-      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(136, 19, 55, 0.45); box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.55); }
-      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(136, 19, 55, 0.15); }
+      40% { opacity: 1; transform: scale(1); max-height: 63px; min-height: 63px; background-color: rgba(49, 46, 129, 0.45); box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.55); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; min-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; background-color: rgba(49, 46, 129, 0.15); }
     }
 
     .pq-habit-exit-pos,
@@ -394,8 +394,8 @@
     /* Linked groups press, flash and collapse as a single block */
     @keyframes pqGroupExit {
       0% { opacity: 1; transform: scale(0.97); max-height: var(--pq-group-height); }
-      40% { opacity: 1; transform: scale(1); max-height: var(--pq-group-height); background-color: rgba(6, 78, 59, 0.45); border-color: rgba(16, 185, 129, 0.65); }
-      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; margin-top: 0; border-width: 0; background-color: rgba(6, 78, 59, 0.15); }
+      40% { opacity: 1; transform: scale(1); max-height: var(--pq-group-height); background-color: rgba(49, 46, 129, 0.45); border-color: rgba(99, 102, 241, 0.65); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); max-height: 0; margin-top: 0; border-width: 0; background-color: rgba(49, 46, 129, 0.15); }
     }
 
     .pq-app-wrap [data-pq-habit-group] {
@@ -428,15 +428,15 @@
     @keyframes pqHabitPulsePos {
       0% {
         transform: scale(0.97);
-        background-color: rgba(6, 78, 59, 0.5);
-        border-color: rgba(16, 185, 129, 0.75);
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55);
+        background-color: rgba(49, 46, 129, 0.5);
+        border-color: rgba(99, 102, 241, 0.75);
+        box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.55);
       }
       30% {
         transform: scale(1);
-        background-color: rgba(6, 78, 59, 0.45);
-        border-color: rgba(16, 185, 129, 0.65);
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+        background-color: rgba(49, 46, 129, 0.45);
+        border-color: rgba(99, 102, 241, 0.65);
+        box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.45);
       }
       100% {
         transform: scale(1);
@@ -644,8 +644,8 @@
                 <span id="bc-summary-inv-return" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
               </div>
               <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Open Holdings</span>
-                <span id="bc-summary-inv-count" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
+                <span class="text-[11px] text-zinc-400 block">Last Updated</span>
+                <span id="bc-summary-inv-updated" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
               </div>
             </div>
           </a>
@@ -1112,12 +1112,15 @@
                     placeholder="Optional subtext (e.g., Non-fiction or Kindle)"
                     class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                   />
+                  <label class="block text-[11px] font-semibold text-indigo-300">Category (optional)<input type="text" id="pq-posCategoryInput" list="pq-categories" value="" maxlength="30" placeholder="e.g. Morning" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" /></label>
+
                   <div class="flex justify-end gap-2">
                     <button type="button" id="pq-cancelPosFormBtn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white">Cancel</button>
                     <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Save Habit</button>
                   </div>
                 </form>
 
+                <datalist id="pq-categories"></datalist>
                 <div id="pq-positiveHabitList" class="space-y-1.5"></div>
               </div>
             </div>
@@ -1179,6 +1182,8 @@
                     placeholder="Optional subtext / note"
                     class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                   />
+                  <label class="block text-[11px] font-semibold text-indigo-300">Category (optional)<input type="text" id="pq-negCategoryInput" list="pq-categories" value="" maxlength="30" placeholder="e.g. Morning" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" /></label>
+
                   <div class="flex justify-end gap-2">
                     <button type="button" id="pq-cancelNegFormBtn" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white">Cancel</button>
                     <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Save To-Do</button>
@@ -1200,7 +1205,7 @@
                 <div class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-sm font-extrabold shrink-0" aria-hidden="true"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
                       <div>
                   <h2 id="pq-log-heading" class="text-sm font-bold text-white leading-tight">Activity Feed (Past 7 Days)</h2>
-                  <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Recent earned points, completed to-dos, daily penalties, and redeemed rewards.</p>
+                  <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Your latest points history</p>
                 </div>
               </div>
   <button
@@ -1427,7 +1432,7 @@
             <button
               id="pq-resetConfirmBtn"
               type="button"
-              class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
+              class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 border border-indigo-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
             >
               Reset Everything
             </button>
@@ -1540,9 +1545,11 @@
         const invReturn = document.getElementById('bc-summary-inv-return');
         const invValue = inv ? parseFloat(inv.ret) : NaN;
         invReturn.textContent = inv ? inv.ret : '—';
+        // Green above 10%, red below, white at exactly 10%.
         invReturn.classList.remove('text-white', 'text-emerald-400', 'text-rose-400', 'text-zinc-400');
-        invReturn.classList.add(invValue > 0 ? 'text-emerald-400' : invValue < 0 ? 'text-rose-400' : 'text-zinc-400');
-        document.getElementById('bc-summary-inv-count').textContent = inv ? String(inv.count) : '—';
+        invReturn.classList.add(invValue > 10 ? 'text-emerald-400' : invValue < 10 ? 'text-rose-400' : 'text-white');
+        const invData = readJsonSafe('basecamp_investments_v1');
+        document.getElementById('bc-summary-inv-updated').textContent = (invData && invData.txnsUpdatedAt) || '—';
         const liftState = readJsonSafe(LIFT_STORAGE_KEY);
         const restDays = getRestDays(liftState);
         bcEls.summaryLiftRest.textContent = restDays === null ? '—' : `${restDays} ${restDays === 1 ? 'day' : 'days'}`;
@@ -3169,11 +3176,11 @@
 
         const supersetActionHtml = isLiftEditorMode
           ? (isSuperset ? `
-              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
+              <button data-lift-action="unlink-superset" data-idx="${idx}" title="Unlink from Superset" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold transition cursor-pointer">
                 Unlink
               </button>
             ` : (idx < totalCount - 1 ? `
-              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-indigo-500/15 border border-zinc-700/90 text-zinc-300 hover:text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
+              <button data-lift-action="link-superset" data-idx="${idx}" title="Group with next exercise as a Superset" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-emerald-500/15 border border-zinc-700/90 text-zinc-300 hover:text-emerald-300 text-[11px] font-semibold transition cursor-pointer">
                 + Superset
               </button>
             ` : ''))
@@ -3195,7 +3202,7 @@
           : isCompleteExercise
           ? 'border-zinc-800/80 bg-zinc-950/65 opacity-80'
           : isSuperset
-          ? 'border-indigo-500/35 bg-zinc-950/95'
+          ? 'border-emerald-500/35 bg-zinc-950/95'
           : 'border-zinc-800/90 bg-zinc-950/95';
 
         const setsBadgeClass = isCompleteExercise
@@ -3520,12 +3527,12 @@
 
           if (isSuperset) {
             return `
-              <div class="rounded-xl bg-zinc-950 border border-indigo-500/40 overflow-hidden">
-                <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/25">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
+              <div class="rounded-xl bg-zinc-950 border border-emerald-500/40 overflow-hidden">
+                <div class="flex items-center justify-between px-3 pt-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1">
                     <span>Superset</span>
                   </span>
-                  <span class="text-[10px] text-indigo-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
+                  <span class="text-[10px] text-emerald-300/80 font-medium hidden sm:inline">Alternate back-to-back</span>
                 </div>
                 <div class="p-1.5 space-y-1.5">
                   ${cardsHtml}
@@ -5111,9 +5118,9 @@
 
         const toast = document.createElement('div');
         let bgClass = 'bg-zinc-900 border-zinc-700 text-zinc-100';
-        if (type === 'success') bgClass = 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200';
-        else if (type === 'danger') bgClass = 'bg-rose-950/90 border-rose-500/40 text-rose-200';
-        else if (type === 'reward') bgClass = 'bg-amber-950/90 border-amber-500/40 text-amber-200';
+        if (type === 'success') bgClass = 'bg-indigo-950/90 border-indigo-500/40 text-indigo-200';
+        else if (type === 'danger') bgClass = 'bg-indigo-950/90 border-indigo-500/40 text-indigo-200';
+        else if (type === 'reward') bgClass = 'bg-indigo-950/90 border-indigo-500/40 text-indigo-200';
 
         toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium pq-toast-enter backdrop-blur-md ${bgClass}`;
         toast.textContent = message;
@@ -5344,8 +5351,8 @@
       // Show one area at a time, and highlight its toggle in that area's colour.
       function syncHabitColumnLayout() {
         const areas = {
-          positive: ['pq-positiveColumn', 'bg-emerald-500/20 text-emerald-300'],
-          negative: ['pq-negativeColumn', 'bg-rose-500/20 text-rose-300'],
+          positive: ['pq-positiveColumn', 'bg-indigo-500/20 text-indigo-300'],
+          negative: ['pq-negativeColumn', 'bg-indigo-500/20 text-indigo-300'],
           activity: ['pq-activitySection', 'bg-indigo-500/20 text-indigo-300']
         };
         document.getElementById('pq-habitsSection').classList.toggle('hidden', activeMobileHabitTab === 'activity');
@@ -5405,7 +5412,7 @@
         const habit = appState.habits.find((h) => h.id === habitId);
         if (!habit) return;
 
-        const sameTypeHabits = appState.habits.filter((h) => h.type === habit.type);
+        const sameTypeHabits = appState.habits.filter((h) => h.type === habit.type && (h.category || '') === (habit.category || ''));
         const currentIdx = sameTypeHabits.findIndex((h) => h.id === habitId);
         const targetIdx = currentIdx + direction;
         if (currentIdx === -1 || targetIdx < 0 || targetIdx >= sameTypeHabits.length) return;
@@ -5495,7 +5502,25 @@
         showToast(`Redeemed "${displayTitle}" (-${reward.cost} pts)`, 'reward');
       }
 
+      const categoryPeers = (habit) => appState.habits.filter((h) => h.type === habit.type && (h.category || '') === (habit.category || ''));
+
+      // Box items that share a category, the way supersets are boxed. Takes [category, markup] pairs.
+      function groupByCategory(units) {
+        const groups = new Map();
+        units.forEach(([category, html]) => {
+          if (!groups.has(category)) groups.set(category, []);
+          groups.get(category).push(html);
+        });
+        return [...groups].map(([category, items]) => (!category ? items.join('') : `
+          <div class="rounded-2xl border border-indigo-500/40 bg-indigo-950/10">
+            <div class="px-3 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">${escapeHtml(category)}</div>
+            <div class="p-1.5 space-y-1.5">${items.join('')}</div>
+          </div>`)).join('');
+      }
+
       function renderHabits() {
+        document.getElementById('pq-categories').innerHTML = [...new Set(appState.habits.map((h) => h.category).filter(Boolean))]
+          .map((category) => `<option value="${escapeHtml(category)}"></option>`).join('');
         const posContainer = document.getElementById('pq-positiveHabitList');
         const negContainer = document.getElementById('pq-negativeHabitList');
         if (!posContainer || !negContainer) return;
@@ -5582,7 +5607,7 @@
                         type="button"
                         data-pq-move-id="${h.id}"
                         data-pq-move-dir="-1"
-                        ${idx === 0 ? 'disabled' : ''}
+                        ${categoryPeers(h)[0] === h ? 'disabled' : ''}
                         title="Move up"
                         class="p-0.5 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none text-zinc-400 hover:text-white transition cursor-pointer"
                       >
@@ -5594,7 +5619,7 @@
                         type="button"
                         data-pq-move-id="${h.id}"
                         data-pq-move-dir="1"
-                        ${idx === listLength - 1 ? 'disabled' : ''}
+                        ${categoryPeers(h).slice(-1)[0] === h ? 'disabled' : ''}
                         title="Move down"
                         class="p-0.5 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none text-zinc-400 hover:text-white transition cursor-pointer"
                       >
@@ -5666,7 +5691,7 @@
                     ) : ''}
 
                     <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${accentBadge}">
-                      ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts${isTodoCompleted ? '' : '/day'}`)}
+                      ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts`)}
                     </span>
                   </div>
                 </div>
@@ -5702,6 +5727,8 @@
                         placeholder="Optional subtext (appears below title)"
                         class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
                       />
+                      <label class="block text-[11px] font-semibold text-indigo-300">Category (optional)<input type="text" id="pq-editHabitCategory_${h.id}" list="pq-categories" value="${escapeHtml(h.category || '')}" maxlength="30" placeholder="e.g. Morning" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" /></label>
+
                     </div>
                     <div class="grid grid-cols-1 ${isPositive && !h.groupId ? 'sm:grid-cols-2' : ''} gap-2.5 pt-0.5">
                       <div class="flex flex-col gap-1">
@@ -5738,7 +5765,7 @@
                       <button
                         type="button"
                         data-pq-delete-habit="${h.id}"
-                        class="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                        class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -5793,7 +5820,7 @@
               </div>
 
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${accentBadge} shrink-0">
-                ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts${isTodoCompleted ? '' : '/day'}`)}
+                ${isZeroPts ? '0 pts' : (isPositive ? `+${shownPts} pts` : `-${shownPts} pts`)}
               </span>
             </div>
           `;
@@ -5831,14 +5858,14 @@
                   return cardMarkup + orDivider;
                 }).join('');
 
-                renderedPos.push(`
+                renderedPos.push([h.category || '', `
                   <div
                     ${isEditingHabits ? '' : 'data-pq-habit-group'}
                     class="rounded-2xl bg-zinc-950 border border-indigo-500/40 overflow-visible ${!isEditingHabits && groupItems.some((gm) => animatingHabitIds.has(gm.id)) ? 'pq-group-exit' : ''}"
                     style="--pq-group-height: ${groupItems.length * 63 + 2}px"
                   >
                     ${isEditingHabits ? `
-                      <div class="flex items-center justify-between px-3 py-1 bg-indigo-950/40 border-b border-indigo-500/20 rounded-t-2xl">
+                      <div class="flex items-center justify-between px-3 pt-1.5">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1">
                           <span>🔗 Linked Group (Pick 1/day)</span>
                         </span>
@@ -5855,20 +5882,20 @@
                       ${cardsHtml}
                     </div>
                   </div>
-                `);
+                `]);
               }
             } else {
-              renderedPos.push(renderHabitCard(h, idx, positives.length, true, false));
+              renderedPos.push([h.category || '', renderHabitCard(h, idx, positives.length, true, false)]);
             }
           });
 
-          posContainer.innerHTML = renderedPos.join('');
+          posContainer.innerHTML = groupByCategory(renderedPos);
         }
 
         if (visibleTodos.length === 0) {
           negContainer.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6">All to-dos completed! Zero penalties scheduled. ✨</p>';
         } else {
-          negContainer.innerHTML = visibleTodos.map((h, idx) => renderHabitCard(h, idx, visibleTodos.length, false, false)).join('');
+          negContainer.innerHTML = groupByCategory(visibleTodos.map((h, idx) => [h.category || '', renderHabitCard(h, idx, visibleTodos.length, false, false)]));
         }
       }
 
@@ -5925,7 +5952,7 @@
                     <button
                       type="button"
                       data-pq-delete-reward="${r.id}"
-                      class="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
+                      class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
                     >
                       Delete
                     </button>
@@ -6048,7 +6075,7 @@
                 } transition cursor-pointer select-none"
               >
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0 ${isZero ? 'bg-zinc-500' : isPos ? 'bg-emerald-400' : isRedeem ? 'bg-indigo-400' : 'bg-rose-400'}"></span>
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isZero ? 'bg-zinc-500' : isPos ? 'bg-indigo-400' : isRedeem ? 'bg-indigo-400' : 'bg-indigo-400'}"></span>
                   <div class="min-w-0">
                     <p class="text-xs font-semibold text-zinc-200 truncate">${escapeHtml(log.title)}</p>
                     <p class="text-[10px] text-zinc-500">${formatTimestampTimeOnly(log.timestamp)}</p>
@@ -6063,7 +6090,7 @@
                       type="button"
                       data-pq-remove-log="${log.id}"
                       title="Delete this log entry"
-                      class="p-1 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 hover:text-rose-300 transition cursor-pointer"
+                      class="p-1 rounded-lg bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 hover:text-indigo-300 transition cursor-pointer"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -6281,6 +6308,7 @@
         if (!title || Number.isNaN(points) || points < 0) return;
 
         appState.habits.push({
+          category: document.getElementById('pq-posCategoryInput').value.trim(),
           id: 'h_' + Date.now(),
           icon,
           title,
@@ -6291,6 +6319,7 @@
           order: appState.habits.length
         });
 
+        document.getElementById('pq-posCategoryInput').value = '';
         saveState();
         iconInput.value = '✨';
         titleInput.value = '';
@@ -6316,6 +6345,7 @@
         if (!title || Number.isNaN(points) || points < 0) return;
 
         appState.habits.push({
+          category: document.getElementById('pq-negCategoryInput').value.trim(),
           id: 'h_' + Date.now(),
           icon,
           title,
@@ -6327,6 +6357,7 @@
           order: appState.habits.length
         });
 
+        document.getElementById('pq-negCategoryInput').value = '';
         saveState();
         iconInput.value = '⚠️';
         titleInput.value = '';
@@ -6493,6 +6524,9 @@
         habit.icon = split.icon || (habit.type === 'positive' ? '✨' : '📌');
         habit.title = split.title;
         habit.subtext = subtextVal;
+        habit.category = document.getElementById(`pq-editHabitCategory_${hid}`).value.trim();
+        // Linked habits stay together, so they share the category.
+        if (habit.groupId) appState.habits.forEach((h) => { if (h.groupId === habit.groupId) h.category = habit.category; });
         habit.points = pointsVal;
         if (habit.type === 'positive') {
           habit.dailyLimit = habit.groupId ? 1 : ((!Number.isNaN(limitVal) && limitVal >= 1) ? limitVal : 1);
@@ -6642,7 +6676,7 @@
         const btn = document.getElementById('pq-resetConfirmBtn');
         if (btn) {
           btn.textContent = 'Reset Everything';
-          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 border border-indigo-500/30 text-xs font-semibold transition cursor-pointer shrink-0';
         }
       }
 
@@ -6808,7 +6842,7 @@
           isResetArmed = true;
           if (btn) {
             btn.textContent = 'Click Again to Confirm Reset';
-            btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-xs font-bold transition cursor-pointer shrink-0 shadow-lg shadow-rose-500/20';
+            btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 text-xs font-bold transition cursor-pointer shrink-0 shadow-lg shadow-indigo-500/20';
           }
           resetArmTimer = window.setTimeout(() => {
             resetConfirmButtonState();
@@ -6939,6 +6973,8 @@
             <h4 class="text-sm font-bold text-white">Price Lookup</h4>
             <label for="inv-key" class="block text-[11px] text-zinc-400">Alpha Vantage API key (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-sky-400 underline">get a free one</a>). Saved only in this browser.</label>
             <input id="inv-key" type="password" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <div id="inv-extra-keys" class="space-y-2"></div>
+            <button id="inv-add-key" type="button" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-40">Add additional API key</button>
           </div>
           <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
             <span class="text-xs text-zinc-400">Erase all Investments data, including your key?</span>
@@ -7001,23 +7037,31 @@
             } catch (_e) { coins.forEach((h) => missed.push(h.symbol)); }
             render();
           }
-          if (stocks.length && !state.apiKey) {
+          const keys = [state.apiKey, ...(state.extraKeys || [])].filter(Boolean);
+          let keyIndex = 0;
+          if (stocks.length && !keys.length) {
             status('Add a free Alpha Vantage key in Settings to look up stock and ETF prices.');
             return;
           }
           for (let i = 0; i < stocks.length; i++) {
             const h = stocks[i];
             const symbol = h.symbol.replace('.', '-') + (h.currency === 'CAD' ? '.TRT' : '');
-            const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(state.apiKey)}`;
+            const ask = () => getJson(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(keys[keyIndex])}`);
             status(`Updating prices… ${i + 1} of ${stocks.length}`);
-            let data = await getJson(url);
+            let data = await ask();
+            // A key that is used up or rejected hands over to the next one.
+            while ((data.Note || data.Information) && keyIndex < keys.length - 1) {
+              keyIndex++;
+              await wait(1300);
+              data = await ask();
+            }
             if (data.Note || data.Information) {
               status('Price service is rate limiting. Retrying in a minute…');
               await wait(65000);
-              data = await getJson(url);
+              data = await ask();
             }
             if (data.Note || data.Information) {
-              status(`Not all prices were updated: ${stocks.length - i + missed.length} still out of date. The daily limit was reached or the key was rejected. The oldest will update first next time.`);
+              status(`Not all prices were updated: ${stocks.length - i + missed.length} still out of date. The daily limit was reached or the keys were rejected. The oldest will update first next time.`);
               return;
             }
             const quote = data['Global Quote'] || {};
@@ -7293,7 +7337,8 @@
       };
 
       const money = (n, currency) => n.toLocaleString('en-CA', { style: 'currency', currency });
-      const pct = (r) => (r ? `<span class="${r.value >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${(r.value * 100).toFixed(2)}%</span> <span class="text-[10px] text-zinc-500">${r.note}</span>` : '<span class="text-zinc-500">—</span>');
+      const returnColour = (value) => { const p = Number((value * 100).toFixed(2)); return p > 10 ? 'text-emerald-400' : p < 10 ? 'text-rose-400' : 'text-white'; };
+      const pct = (r) => (r ? `<span class="${returnColour(r.value)}">${(r.value * 100).toFixed(2)}%</span> <span class="text-[10px] text-zinc-500">${r.note}</span>` : '<span class="text-zinc-500">—</span>');
 
       function render() {
         const metric = METRICS[view];
@@ -7390,6 +7435,7 @@
             failed.push(`${file.name}: ${err.message}`);
           }
         }
+        if (read) state.txnsUpdatedAt = today();
         save();
         const mixed = state.txns.some((t) => !t.source) && state.txns.some((t) => t.source);
         $('inv-status').textContent = [
@@ -7476,6 +7522,7 @@
         }
         state.txns.push({ date, type, symbol, currency: $('inv-add-currency').value, qty, cash: type === 'buy' ? -total : total, source: 'Manual' });
         state.txns.sort((a, b) => a.date.localeCompare(b.date));
+        state.txnsUpdatedAt = today();
         ['inv-add-symbol', 'inv-add-qty', 'inv-add-cash'].forEach((id) => { $(id).value = ''; });
         $('inv-add-status').textContent = `✓ Added ${type} of ${symbol}`;
         afterEdit();
@@ -7484,6 +7531,7 @@
         const btn = event.target.closest('[data-remove]');
         if (!btn) return;
         state.txns.splice(Number(btn.dataset.remove), 1);
+        state.txnsUpdatedAt = today();
         $('inv-add-status').textContent = 'Transaction removed.';
         afterEdit();
       });
@@ -7544,6 +7592,7 @@
           const txns = parseCsv($('inv-box').value);
           if (!txns.length) throw new Error('No trades or dividends found');
           state.txns = mergeTxns(state.txns, txns);
+          state.txnsUpdatedAt = today();
           save();
           $('inv-status').textContent = `✓ Import successful: read ${txns.length}, history now has ${state.txns.length}`;
           $('inv-box').value = '';
@@ -7554,6 +7603,26 @@
           $('inv-status').textContent = `Import failed. ${err.message}`;
           closeSettings();
         }
+      });
+
+      const MAX_KEYS = 10;
+      function renderExtraKeys() {
+        const extra = state.extraKeys || [];
+        $('inv-extra-keys').innerHTML = extra.map((key, i) => `<input type="password" autocomplete="off" data-extra-key="${i}" aria-label="API key ${i + 2}" placeholder="API key ${i + 2}" value="${esc(key)}" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />`).join('');
+        $('inv-add-key').disabled = extra.length >= MAX_KEYS - 1;
+      }
+      $('inv-add-key').addEventListener('click', () => {
+        const extra = state.extraKeys || [];
+        if (extra.length >= MAX_KEYS - 1) return;
+        state.extraKeys = [...extra, ''];
+        save();
+        renderExtraKeys();
+      });
+      $('inv-extra-keys').addEventListener('change', (event) => {
+        const index = event.target.dataset.extraKey;
+        if (index === undefined) return;
+        state.extraKeys[Number(index)] = event.target.value.trim();
+        save();
       });
 
       let resetArmed = null;
@@ -7569,6 +7638,7 @@
       }
       $('inv-settings-btn').addEventListener('click', () => {
         $('inv-key').value = state.apiKey || '';
+        renderExtraKeys();
         $('inv-fx').value = state.manualFx || '';
         $('inv-add-status').textContent = '';
         if (!$('inv-add-date').value) $('inv-add-date').value = today();
