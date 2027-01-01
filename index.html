@@ -1369,9 +1369,7 @@
                 <p id="pq-lastResetDateDebugLabel">--</p>
                 <p id="pq-initialOpenDateDebugLabel">--</p>
               </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
+              <div class="space-y-3 pt-3 border-t border-zinc-800">
               <div>
                 <h5 class="text-xs font-bold text-white">Daily Point Adjustment</h5>
                 <p class="text-[11px] text-zinc-400 mt-0.5">Optional bonus or deduction applied at each refresh.</p>
@@ -1386,9 +1384,8 @@
                   <input type="number" id="pq-scheduledPointsInput" placeholder="e.g. -15" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
                 </div>
               </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
+              </div>
+              <div class="space-y-3 pt-3 border-t border-zinc-800">
               <div>
                 <h5 class="text-xs font-bold text-white">Open To-Do Penalty</h5>
                 <p class="text-[11px] text-zinc-400 mt-0.5">An unchecked to-do costs this much more after each refresh. 0 turns it off.</p>
@@ -1397,9 +1394,9 @@
                 <label for="pq-todoEscalationInput" class="text-xs font-semibold text-zinc-300">Extra points per day</label>
                 <input type="number" id="pq-todoEscalationInput" min="0" step="1" inputmode="numeric" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
               </div>
+              </div>
             </div>
 
-            <button type="button" id="pq-saveScheduleBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition cursor-pointer">Save Reset Settings</button>
           </div>
 
           <div class="space-y-4 pt-2 border-t border-zinc-800">
@@ -1432,7 +1429,7 @@
             <button
               id="pq-resetConfirmBtn"
               type="button"
-              class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 border border-indigo-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
+              class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
             >
               Reset Everything
             </button>
@@ -4349,7 +4346,9 @@
           deleteWorkout(selectedId);
           return;
         }
-        armedWorkoutId = isLiftEditorMode ? selectedId : null;
+        // Switching routines only selects; tapping the one already showing arms the delete.
+        const showing = getActiveWorkout();
+        armedWorkoutId = isLiftEditorMode && showing && showing.id === selectedId ? selectedId : null;
         viewedWorkoutId = selectedId;
         syncWheelsToLatest();
         renderWorkoutView(selectedId);
@@ -5408,14 +5407,45 @@
         });
       }
 
+      // A "block" is what moves as one: a category, a linked group, or a single uncategorized item.
+      const blockKey = (h) => (h.category ? `c:${h.category}` : h.groupId ? `g:${h.groupId}` : `h:${h.id}`);
+      const blockKeys = (type, visibleOnly) => [...new Set(appState.habits
+        .filter((h) => h.type === type && !(visibleOnly && type === 'negative' && h.completed)).map(blockKey))];
+
+      function canMoveBlock(habit, direction) {
+        const order = blockKeys(habit.type, true);
+        const target = order.indexOf(blockKey(habit)) + direction;
+        return target >= 0 && target < order.length;
+      }
+
+      // Move the block one place, past whatever single item or category is next to it.
+      function moveBlock(habit, direction) {
+        if (!canMoveBlock(habit, direction)) return;
+        const key = blockKey(habit);
+        const shown = blockKeys(habit.type, true);
+        const neighbour = shown[shown.indexOf(key) + direction];
+        const order = blockKeys(habit.type, false).filter((k) => k !== key);
+        order.splice(order.indexOf(neighbour) + (direction > 0 ? 1 : 0), 0, key);
+        const sorted = appState.habits.filter((h) => h.type === habit.type)
+          .sort((x, y) => order.indexOf(blockKey(x)) - order.indexOf(blockKey(y)));
+        appState.habits = appState.habits.map((h) => (h.type === habit.type ? sorted.shift() : h));
+        saveState();
+        preserveScroll(() => renderHabits());
+      }
+
       function moveHabitOrder(habitId, direction) {
         const habit = appState.habits.find((h) => h.id === habitId);
         if (!habit) return;
 
-        const sameTypeHabits = appState.habits.filter((h) => h.type === habit.type && (h.category || '') === (habit.category || ''));
+        const sameTypeHabits = categoryPeers(habit);
         const currentIdx = sameTypeHabits.findIndex((h) => h.id === habitId);
         const targetIdx = currentIdx + direction;
-        if (currentIdx === -1 || targetIdx < 0 || targetIdx >= sameTypeHabits.length) return;
+        if (currentIdx === -1) return;
+        // Past the top or bottom of a category, the whole category moves instead.
+        if (targetIdx < 0 || targetIdx >= sameTypeHabits.length) {
+          moveBlock(habit, direction);
+          return;
+        }
 
         const targetHabit = sameTypeHabits[targetIdx];
         const idxA = appState.habits.findIndex((h) => h.id === habit.id);
@@ -5502,16 +5532,17 @@
         showToast(`Redeemed "${displayTitle}" (-${reward.cost} pts)`, 'reward');
       }
 
-      const categoryPeers = (habit) => appState.habits.filter((h) => h.type === habit.type && (h.category || '') === (habit.category || ''));
+      const categoryPeers = (habit) => appState.habits.filter((h) => h.type === habit.type && blockKey(h) === blockKey(habit));
 
       // Box items that share a category, the way supersets are boxed. Takes [category, markup] pairs.
       function groupByCategory(units) {
         const groups = new Map();
-        units.forEach(([category, html]) => {
-          if (!groups.has(category)) groups.set(category, []);
-          groups.get(category).push(html);
+        units.forEach(([category, html], index) => {
+          const key = category || index; // a number keeps each uncategorized item separate
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(html);
         });
-        return [...groups].map(([category, items]) => (!category ? items.join('') : `
+        return [...groups].map(([category, items]) => (typeof category === 'number' ? items.join('') : `
           <div class="rounded-2xl border border-indigo-500/40 bg-indigo-950/10">
             <div class="px-3 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">${escapeHtml(category)}</div>
             <div class="p-1.5 space-y-1.5">${items.join('')}</div>
@@ -5589,7 +5620,7 @@
                 <div
                   data-pq-edit-card="${h.id}"
                   data-pq-is-pos="${isPositive ? '1' : '0'}"
-                  class="group flex items-center justify-between gap-2 px-3.5 min-h-[63px] py-1.5 ${
+                  class="group flex items-center justify-between gap-2 px-3.5 min-h-[63px] py-0.5 ${
                     inGroup ? 'rounded-lg hover:bg-indigo-950/20' : 'rounded-xl bg-zinc-950 border border-indigo-500/40'
                   } ${
                     isBeingEditingThis
@@ -5607,11 +5638,11 @@
                         type="button"
                         data-pq-move-id="${h.id}"
                         data-pq-move-dir="-1"
-                        ${categoryPeers(h)[0] === h ? 'disabled' : ''}
+                        ${categoryPeers(h)[0] === h && !canMoveBlock(h, -1) ? 'disabled' : ''}
                         title="Move up"
-                        class="p-0.5 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none text-zinc-400 hover:text-white transition cursor-pointer"
+                        class="w-10 h-7 flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-zinc-300 hover:text-white transition cursor-pointer"
                       >
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
                         </svg>
                       </button>
@@ -5619,11 +5650,11 @@
                         type="button"
                         data-pq-move-id="${h.id}"
                         data-pq-move-dir="1"
-                        ${categoryPeers(h).slice(-1)[0] === h ? 'disabled' : ''}
+                        ${categoryPeers(h).slice(-1)[0] === h && !canMoveBlock(h, 1) ? 'disabled' : ''}
                         title="Move down"
-                        class="p-0.5 rounded bg-zinc-900 hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none text-zinc-400 hover:text-white transition cursor-pointer"
+                        class="w-10 h-7 flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 disabled:opacity-30 disabled:pointer-events-none text-zinc-300 hover:text-white transition cursor-pointer"
                       >
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
@@ -5765,7 +5796,7 @@
                       <button
                         type="button"
                         data-pq-delete-habit="${h.id}"
-                        class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer"
+                        class="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -5952,7 +5983,7 @@
                     <button
                       type="button"
                       data-pq-delete-reward="${r.id}"
-                      class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                      class="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
                     >
                       Delete
                     </button>
@@ -6090,7 +6121,7 @@
                       type="button"
                       data-pq-remove-log="${log.id}"
                       title="Delete this log entry"
-                      class="p-1 rounded-lg bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 hover:text-indigo-300 transition cursor-pointer"
+                      class="p-1 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 hover:text-rose-300 transition cursor-pointer"
                     >
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -6676,7 +6707,7 @@
         const btn = document.getElementById('pq-resetConfirmBtn');
         if (btn) {
           btn.textContent = 'Reset Everything';
-          btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 border border-indigo-500/30 text-xs font-semibold transition cursor-pointer shrink-0';
+          btn.className = 'px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition cursor-pointer shrink-0';
         }
       }
 
@@ -6796,7 +6827,7 @@
         updateNextRefreshPreview();
       });
 
-      document.getElementById('pq-saveScheduleBtn').addEventListener('click', () => {
+      const saveResetSettings = () => {
         const timeVal = document.getElementById('pq-resetTimeInput').value || '07:00';
         const schedTitleVal = document.getElementById('pq-scheduledTitleInput').value.trim();
         const schedPointsRaw = document.getElementById('pq-scheduledPointsInput').value.trim();
@@ -6828,7 +6859,10 @@
         updateNextRefreshPreview();
         syncPqExportTextareas();
         const nextUtcStr = new Date(nextMs).toUTCString().replace('GMT', 'UTC');
-        showToast(`Schedule saved! Next refresh: ${nextUtcStr}`, 'success');
+        showToast(`✓ Saved. Next refresh: ${nextUtcStr}`, 'success');
+      };
+      ['pq-resetTimeInput', 'pq-scheduledTitleInput', 'pq-scheduledPointsInput', 'pq-todoEscalationInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', saveResetSettings);
       });
 
       document.getElementById('pq-copySetupBtn').addEventListener('click', () => copyPqExport('pq-exportSetupTextarea', 'habits, to-dos and rewards'));
@@ -6842,7 +6876,7 @@
           isResetArmed = true;
           if (btn) {
             btn.textContent = 'Click Again to Confirm Reset';
-            btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 text-xs font-bold transition cursor-pointer shrink-0 shadow-lg shadow-indigo-500/20';
+            btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 text-xs font-bold transition cursor-pointer shrink-0 shadow-lg shadow-rose-500/20';
           }
           resetArmTimer = window.setTimeout(() => {
             resetConfirmButtonState();
@@ -6928,12 +6962,43 @@
         <div id="inv-content" class="space-y-3"></div>
       </div>
     </main>
+    <form id="inv-add-form" class="ll-popup hidden space-y-3" novalidate>
+      <p class="text-base font-bold text-white">New Transaction</p>
+      <div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] text-zinc-400 space-y-1">Date<input id="inv-add-date" type="date" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Type<select id="inv-add-type" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option value="buy">Buy</option><option value="sell">Sell</option><option value="dividend">Dividend</option></select></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Symbol<input id="inv-add-symbol" type="text" autocapitalize="characters" autocomplete="off" placeholder="e.g. VFV" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Currency<select id="inv-add-currency" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option>CAD</option><option>USD</option></select></label>
+              <label id="inv-add-qty-wrap" class="text-[11px] text-zinc-400 space-y-1">Shares<input id="inv-add-qty" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+              <label class="text-[11px] text-zinc-400 space-y-1">Total amount<input id="inv-add-cash" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
+            </div>
+      <p id="inv-add-status" role="status" class="text-[11px] text-sky-300"></p>
+      <div class="flex justify-end gap-2">
+        <button id="inv-add-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white cursor-pointer">Cancel</button>
+        <button id="inv-add-btn" type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-950 bg-sky-500 hover:bg-sky-400 cursor-pointer">Add Transaction</button>
+      </div>
+    </form>
     <div id="inv-settings" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         <div class="flex-1 min-h-0 overflow-y-auto p-6 space-y-4 overscroll-contain">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">Settings &amp; Data</h3>
             <button id="inv-settings-close" type="button" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+            <h4 class="text-sm font-bold text-white">USD → CAD Rate</h4>
+            <label for="inv-fx" class="block text-[11px] text-zinc-400">Optional backup, used only for dates with no Bank of Canada rate. Leave blank otherwise.</label>
+            <input id="inv-fx" type="number" step="any" min="0" inputmode="decimal" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
+            <h4 class="text-sm font-bold text-white">Stock Prices</h4>
+            <label for="inv-key" class="block text-[11px] text-zinc-400">Alpha Vantage API key (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-sky-400 underline">get a free one</a>). Saved only in this browser.</label>
+            <input id="inv-key" type="password" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
+            <div class="space-y-2 pt-3 border-t border-zinc-800">
+              <p class="text-[11px] text-zinc-400">CSV of current prices: symbol, currency, price, date.</p>
+              <textarea id="inv-price-box" rows="3" aria-label="Stock Prices" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
+              <div class="grid grid-cols-2 gap-2"><button type="button" id="inv-price-export" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="inv-price-import" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
+            </div>
           </div>
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
               <h4 class="text-sm font-bold text-white">Transactions</h4>
@@ -6943,39 +7008,9 @@
               <label class="block px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer text-center">Import platform files<input id="inv-file" type="file" accept=".csv,text/csv" multiple class="hidden" /></label>
               <p id="inv-export-hint" class="text-[11px] text-zinc-400 leading-relaxed"></p>
               <div id="inv-latest" class="text-xs pt-2 border-t border-zinc-800"></div>
+              <button id="inv-add-open" type="button" class="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold cursor-pointer">Add Transaction</button>
+              <ul id="inv-manual-list" class="space-y-1"></ul>
             </div>
-          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-3">
-            <h4 class="text-sm font-bold text-white">Add a Transaction</h4>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="text-[11px] text-zinc-400 space-y-1">Date<input id="inv-add-date" type="date" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
-              <label class="text-[11px] text-zinc-400 space-y-1">Type<select id="inv-add-type" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option value="buy">Buy</option><option value="sell">Sell</option><option value="dividend">Dividend</option></select></label>
-              <label class="text-[11px] text-zinc-400 space-y-1">Symbol<input id="inv-add-symbol" type="text" autocapitalize="characters" autocomplete="off" placeholder="e.g. VFV" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
-              <label class="text-[11px] text-zinc-400 space-y-1">Currency<select id="inv-add-currency" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"><option>CAD</option><option>USD</option></select></label>
-              <label id="inv-add-qty-wrap" class="text-[11px] text-zinc-400 space-y-1">Shares<input id="inv-add-qty" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
-              <label class="text-[11px] text-zinc-400 space-y-1">Total amount<input id="inv-add-cash" type="number" min="0" step="any" inputmode="decimal" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" /></label>
-            </div>
-            <button id="inv-add-btn" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold cursor-pointer">Add Transaction</button>
-            <p id="inv-add-status" role="status" class="text-[11px] text-sky-300"></p>
-            <ul id="inv-manual-list" class="space-y-1"></ul>
-          </div>
-          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
-              <h4 class="text-sm font-bold text-white">Stock Prices</h4>
-              <p class="text-[11px] text-zinc-400">CSV of current prices: symbol, currency, price, date.</p>
-              <textarea id="inv-price-box" rows="3" aria-label="Stock Prices" placeholder="Paste an export here to import" class="w-full min-w-0 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white"></textarea>
-              <div class="grid grid-cols-2 gap-2"><button type="button" id="inv-price-export" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Copy export</button><button type="button" id="inv-price-import" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white cursor-pointer">Import</button></div>
-            </div>
-          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
-            <h4 class="text-sm font-bold text-white">USD → CAD Rate</h4>
-            <label for="inv-fx" class="block text-[11px] text-zinc-400">Optional backup, used only for dates with no Bank of Canada rate. Leave blank otherwise.</label>
-            <input id="inv-fx" type="number" step="any" min="0" inputmode="decimal" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
-          </div>
-          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2">
-            <h4 class="text-sm font-bold text-white">Price Lookup</h4>
-            <label for="inv-key" class="block text-[11px] text-zinc-400">Alpha Vantage API key (<a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-sky-400 underline">get a free one</a>). Saved only in this browser.</label>
-            <input id="inv-key" type="password" autocomplete="off" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />
-            <div id="inv-extra-keys" class="space-y-2"></div>
-            <button id="inv-add-key" type="button" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white cursor-pointer disabled:opacity-40">Add additional API key</button>
-          </div>
           <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
             <span class="text-xs text-zinc-400">Erase all Investments data, including your key?</span>
             <button id="inv-reset" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold cursor-pointer shrink-0">Reset Everything</button>
@@ -6993,7 +7028,8 @@
       const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
       let state = { txns: [], prices: {}, fx: {}, manualFx: null };
       try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (_e) { /* start empty */ }
-      if (state.history) {
+      if (state.history || state.extraKeys) {
+        delete state.extraKeys;
         delete state.history;
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) { /* try again next time */ }
       }
@@ -7037,31 +7073,23 @@
             } catch (_e) { coins.forEach((h) => missed.push(h.symbol)); }
             render();
           }
-          const keys = [state.apiKey, ...(state.extraKeys || [])].filter(Boolean);
-          let keyIndex = 0;
-          if (stocks.length && !keys.length) {
+          if (stocks.length && !state.apiKey) {
             status('Add a free Alpha Vantage key in Settings to look up stock and ETF prices.');
             return;
           }
           for (let i = 0; i < stocks.length; i++) {
             const h = stocks[i];
             const symbol = h.symbol.replace('.', '-') + (h.currency === 'CAD' ? '.TRT' : '');
-            const ask = () => getJson(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(keys[keyIndex])}`);
+            const ask = () => getJson(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(state.apiKey)}`);
             status(`Updating prices… ${i + 1} of ${stocks.length}`);
             let data = await ask();
-            // A key that is used up or rejected hands over to the next one.
-            while ((data.Note || data.Information) && keyIndex < keys.length - 1) {
-              keyIndex++;
-              await wait(1300);
-              data = await ask();
-            }
             if (data.Note || data.Information) {
               status('Price service is rate limiting. Retrying in a minute…');
               await wait(65000);
               data = await ask();
             }
             if (data.Note || data.Information) {
-              status(`Not all prices were updated: ${stocks.length - i + missed.length} still out of date. The daily limit was reached or the keys were rejected. The oldest will update first next time.`);
+              status(`Not all prices were updated: ${stocks.length - i + missed.length} still out of date. The daily limit was reached or the key was rejected. The oldest will update first next time.`);
               return;
             }
             const quote = data['Global Quote'] || {};
@@ -7506,7 +7534,8 @@
       $('inv-add-type').addEventListener('change', (event) => {
         $('inv-add-qty-wrap').classList.toggle('hidden', event.target.value === 'dividend');
       });
-      $('inv-add-btn').addEventListener('click', () => {
+      $('inv-add-form').addEventListener('submit', (event) => {
+        event.preventDefault();
         const type = $('inv-add-type').value;
         const date = $('inv-add-date').value;
         const symbol = $('inv-add-symbol').value.trim().toUpperCase();
@@ -7524,7 +7553,7 @@
         state.txns.sort((a, b) => a.date.localeCompare(b.date));
         state.txnsUpdatedAt = today();
         ['inv-add-symbol', 'inv-add-qty', 'inv-add-cash'].forEach((id) => { $(id).value = ''; });
-        $('inv-add-status').textContent = `✓ Added ${type} of ${symbol}`;
+        closeAddForm();
         afterEdit();
       });
       $('inv-manual-list').addEventListener('click', (event) => {
@@ -7605,26 +7634,6 @@
         }
       });
 
-      const MAX_KEYS = 10;
-      function renderExtraKeys() {
-        const extra = state.extraKeys || [];
-        $('inv-extra-keys').innerHTML = extra.map((key, i) => `<input type="password" autocomplete="off" data-extra-key="${i}" aria-label="API key ${i + 2}" placeholder="API key ${i + 2}" value="${esc(key)}" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-xs text-white" />`).join('');
-        $('inv-add-key').disabled = extra.length >= MAX_KEYS - 1;
-      }
-      $('inv-add-key').addEventListener('click', () => {
-        const extra = state.extraKeys || [];
-        if (extra.length >= MAX_KEYS - 1) return;
-        state.extraKeys = [...extra, ''];
-        save();
-        renderExtraKeys();
-      });
-      $('inv-extra-keys').addEventListener('change', (event) => {
-        const index = event.target.dataset.extraKey;
-        if (index === undefined) return;
-        state.extraKeys[Number(index)] = event.target.value.trim();
-        save();
-      });
-
       let resetArmed = null;
       function disarmReset() {
         clearTimeout(resetArmed);
@@ -7632,13 +7641,13 @@
         $('inv-reset').textContent = 'Reset Everything';
       }
       function closeSettings() {
+        closeAddForm();
         disarmReset();
         $('inv-settings').classList.add('hidden');
         document.body.style.overflow = '';
       }
       $('inv-settings-btn').addEventListener('click', () => {
         $('inv-key').value = state.apiKey || '';
-        renderExtraKeys();
         $('inv-fx').value = state.manualFx || '';
         $('inv-add-status').textContent = '';
         if (!$('inv-add-date').value) $('inv-add-date').value = today();
@@ -8040,8 +8049,7 @@
       }
       $('nut-settings-btn').addEventListener('click', () => {
         $('nut-settings-body').innerHTML = `<div class="flex items-center justify-between"><h3 class="text-lg font-bold text-white">Settings &amp; Data</h3><button type="button" data-set="close" aria-label="Close" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /> </svg></button></div>
-          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2"><h4 class="text-sm font-bold text-white">Daily Goals</h4><div class="grid grid-cols-2 gap-2">${MAIN.map(([k, label, unit]) => input(`nut-goal-${k}`, `${label} (${unit})`, state.goals[k])).join('')}</div>
-          <button type="button" data-set="goals" class="${main}">Save goals</button></div>
+          <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2"><h4 class="text-sm font-bold text-white">Daily Goals</h4><div class="grid grid-cols-2 gap-2">${MAIN.map(([k, label, unit]) => input(`nut-goal-${k}`, `${label} (${unit})`, state.goals[k])).join('')}</div></div>
           ${[['setup', 'Goals &amp; Ingredients'], ['meals', 'Meals']].map(([kind, title]) => `
           <div class="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800 space-y-2"><h4 class="text-sm font-bold text-white">${title}</h4>
           <textarea id="nut-backup-${kind}" rows="3" aria-label="${title} JSON" placeholder="Paste an export here to import" class="${field}"></textarea>
@@ -8051,6 +8059,17 @@
         $('nut-settings').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       });
+      $('nut-settings').addEventListener('change', (event) => {
+        if (!String(event.target.id).startsWith('nut-goal-')) return;
+        const goals = Object.fromEntries(MAIN.map(([k]) => [k, Number($(`nut-goal-${k}`).value)]));
+        const valid = Object.values(goals).every((v) => v > 0);
+        $('nut-set-status').textContent = valid ? '✓ Saved' : 'Every goal must be above 0.';
+        if (!valid) return;
+        state.goals = goals;
+        save();
+        render();
+        updatePreview();
+      });
       $('nut-settings').addEventListener('click', async (event) => {
         if (event.target === event.currentTarget) return closeSettings();
         const button = event.target.closest('[data-set]');
@@ -8058,12 +8077,7 @@
         const action = button.dataset.set;
         const note = (text) => { $('nut-set-status').textContent = text; };
         if (action === 'close') return closeSettings();
-        if (action === 'goals') {
-          const goals = Object.fromEntries(MAIN.map(([k]) => [k, Number($(`nut-goal-${k}`).value)]));
-          if (Object.values(goals).some((v) => !(v > 0))) return note('Every goal must be above 0.');
-          state.goals = goals;
-          note('✓ Goals saved');
-        } else if (action.startsWith('export-')) {
+        if (action.startsWith('export-')) {
           const kind = action.slice(7);
           const used = new Set(state.meals.flatMap((m) => m.items.map((item) => item.id)));
           // The meals export carries the ingredients it uses, so it also works on its own.
