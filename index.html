@@ -531,6 +531,35 @@
     body:has(section:not(.bc-hidden) .ll-popup:not(.hidden):not(#pq-rewardsSection.hidden *)) #ll-backdrop { display: block; }
     #pq-rewardsSection:has(.ll-popup:not(.hidden)) { z-index: 57; }
   </style>
+  <style>
+    /* The Life Logs launcher effect (lift on hover, press on tap) for everything clickable.
+       Uses translate/scale so it does not overwrite transforms that position an element. */
+    :where(#pq-app-container, #lift-app-container, #inv-app, #nut-app, #ll-backdrop)
+    :is(button, a[href], select, summary, label:has(input[type="file"]), [data-act], [data-pq-trigger-habit], [data-lift-card].cursor-pointer) {
+      transition: translate 0.18s cubic-bezier(0.22, 1, 0.36, 1), scale 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease,
+        box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease !important;
+    }
+    @media (hover: hover) {
+      :where(#pq-app-container, #lift-app-container, #inv-app, #nut-app)
+      :is(button, a[href], select, summary, label:has(input[type="file"]), [data-act], [data-pq-trigger-habit], [data-lift-card].cursor-pointer):not(:disabled):hover {
+        translate: 0 -2px;
+        box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.75);
+      }
+      :where(#pq-app-container, #lift-app-container, #inv-app, #nut-app)
+      :is([data-act]:not(button), [data-pq-trigger-habit], [data-lift-card].cursor-pointer):hover { border-color: #3f3f46; }
+    }
+    :where(#pq-app-container, #lift-app-container, #inv-app, #nut-app)
+    :is(button, a[href], select, summary, label:has(input[type="file"]), [data-act], [data-pq-trigger-habit], [data-lift-card].cursor-pointer):not(:disabled):active {
+      translate: 0 0;
+      scale: 0.97;
+    }
+    /* Habit rows and linked groups already had their own press; avoid doubling it. */
+    .pq-app-wrap [data-pq-trigger-habit]:active { transform: none !important; }
+    .pq-app-wrap [data-pq-habit-group] [data-pq-trigger-habit]:active { scale: 1 !important; }
+    @media (prefers-reduced-motion: reduce) {
+      :where(#pq-app-container, #lift-app-container, #inv-app, #nut-app) :is(button, a, select, [data-act]) { translate: none !important; scale: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- ==================== SECTION 0: LifeLogs SPLASH HUB (#/) ==================== -->
@@ -574,7 +603,7 @@
 
               <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Point Balance</span>
+                  <span class="text-[11px] text-zinc-400 block">Balance</span>
                   <span id="bc-summary-pq-balance" class="text-xs font-bold font-mono text-zinc-400 mt-0.5 block">0 PTS</span>
                 </div>
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
@@ -601,11 +630,11 @@
 
               <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Consecutive Rest Days</span>
+                  <span class="text-[11px] text-zinc-400 block">Rest Days</span>
                   <span id="bc-summary-lift-rest" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
                 </div>
                 <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                  <span class="text-[11px] text-zinc-400 block">Up Next Routine</span>
+                  <span class="text-[11px] text-zinc-400 block">Up Next</span>
                   <span id="bc-summary-lift-routine" class="text-xs font-bold text-white mt-0.5 block truncate">—</span>
                 </div>
               </div>
@@ -640,7 +669,7 @@
             </div>
             <div class="mt-5 grid grid-cols-2 gap-2.5 text-left">
               <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                <span class="text-[11px] text-zinc-400 block">Money-Weighted Return</span>
+                <span class="text-[11px] text-zinc-400 block">Return</span>
                 <span id="bc-summary-inv-return" class="text-xs font-bold font-mono text-white mt-0.5 block">—</span>
               </div>
               <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
@@ -1565,7 +1594,10 @@
           const bal = Number.isFinite(Number(pqState.balance)) ? Number(pqState.balance) : 0;
           bcEls.summaryPqBalance.textContent = `${bal} PTS`;
           bcEls.summaryPqBalance.classList.remove('text-indigo-300', 'text-zinc-400', 'text-rose-400', 'text-emerald-400');
-          bcEls.summaryPqBalance.classList.add(bal > 0 ? 'text-emerald-400' : bal < 0 ? 'text-rose-400' : 'text-zinc-400');
+          // Red below zero, grey until a reward is affordable, green after that.
+          const costs = (Array.isArray(pqState.rewards) ? pqState.rewards : []).map((r) => Number(r.cost)).filter(Number.isFinite);
+          const affordable = costs.length > 0 && bal >= Math.min(...costs);
+          bcEls.summaryPqBalance.classList.add(bal < 0 ? 'text-rose-400' : affordable ? 'text-emerald-400' : 'text-zinc-400');
 
           const habits = Array.isArray(pqState.habits) ? pqState.habits : [];
           const activeTodosCount = habits.filter((h) => h && h.type === 'negative' && !h.completed).length;
@@ -7634,6 +7666,16 @@
         }
       });
 
+      function closeAddForm() {
+        $('inv-add-form').classList.add('hidden');
+      }
+      $('inv-add-open').addEventListener('click', () => {
+        $('inv-add-status').textContent = '';
+        if (!$('inv-add-date').value) $('inv-add-date').value = today();
+        $('inv-add-form').classList.remove('hidden');
+      });
+      $('inv-add-cancel').addEventListener('click', closeAddForm);
+
       let resetArmed = null;
       function disarmReset() {
         clearTimeout(resetArmed);
@@ -7699,7 +7741,7 @@
         <a href="#/" aria-label="Back to LifeLogs" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 text-lg">‹</a>
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center"><svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v5a3 3 0 006 0V3M9 3v18M18 21V3c-2.5 1.5-3.5 4-3.5 7.5 0 2.5 1 3.5 3.5 3.5" /></svg></span>
         <h1 class="text-sm font-bold text-white flex-1">Nutrition</h1>
-        <button id="nut-editor-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl border transition cursor-pointer shrink-0 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700">✎ <span>Editor</span></button>
+        <button id="nut-editor-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap"><svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /> </svg><span>Editor</span></button>
         <button id="nut-settings-btn" type="button" aria-label="Settings" title="Settings" class="p-1.5 sm:p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -7833,7 +7875,7 @@
         meals() {
           const builder = !state.ingredients.length ? '<p class="text-xs text-zinc-400">Add an ingredient first.</p>' : `
             <label class="block text-[11px] text-zinc-400">Meal name<input id="nut-meal-name" value="${esc(draft.name)}" class="${field}" /></label>
-            <select id="nut-meal-ing" class="${field}">${state.ingredients.map((i) => `<option value="${i.id}">${esc(i.name)} (${i.serving} ${esc(i.unit)})</option>`).join('')}</select>
+            <select id="nut-meal-ing" class="${field}">${state.ingredients.map((i) => `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('')}</select>
             ${input('nut-meal-amount', 'Amount, in that ingredient’s unit', '')}
             ${btn('add-item', '', 'Add ingredient')}
             ${draft.items.map((item, n) => { const i = state.ingredients.find((x) => x.id === item.id); return `<p class="flex justify-between gap-2 text-xs"><span>${num(item.amount)} ${esc(i.unit)} ${esc(i.name)}</span>${btn('drop-item', n, '×')}</p>`; }).join('')}
@@ -7909,7 +7951,11 @@
         draft = { name: '', items: [] };
         const button = $('nut-editor-btn');
         button.setAttribute('aria-pressed', String(editor));
-        button.className = `inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl border transition cursor-pointer shrink-0 ${editor ? 'bg-amber-400 hover:bg-amber-300 text-zinc-950 border-amber-200/60' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'}`;
+        button.className = editor
+          ? 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 border border-amber-200/60 transition cursor-pointer whitespace-nowrap'
+          : 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/90 transition cursor-pointer whitespace-nowrap';
+        // Dark icon on the amber button, amber icon otherwise.
+        button.querySelector('svg').classList.toggle('text-amber-400', !editor);
         button.querySelector('span').textContent = editor ? 'Done' : 'Editor';
         say('');
         render();
